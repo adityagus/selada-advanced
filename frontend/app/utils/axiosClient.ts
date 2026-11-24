@@ -8,18 +8,27 @@ const getCookieClient = (name: string): string | null => {
   for (let i = 0; i < ca.length; i++) {
     let c: any = ca[i]
     while (c.charAt(0) === ' ') c = c.substring(1, c.length)
-    if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length)
+    if (c.indexOf(nameEQ) === 0) {
+      try {
+        return decodeURIComponent(c.substring(nameEQ.length, c.length))
+      } catch {
+        return c.substring(nameEQ.length, c.length)
+      }
+    }
   }
   return null
 }
 
 const getApiBaseUrl = () => {
-  if (typeof window !== 'undefined' && window.location && window.location.hostname) {
-    const protocol = window.location.protocol || 'http:'
-    const hostname = window.location.hostname
-    return `${protocol}//${hostname}:3000/api`
+  try {
+    const config = useRuntimeConfig()
+    if (config?.public?.apiBase && config.public.apiBase !== 'http://localhost:3000/api') {
+      return config.public.apiBase
+    }
+  } catch (e) {
+    // Fallback to same-origin /api proxy when Nuxt context is unavailable
   }
-  return 'http://10.10.10.8:3000/api'
+  return '/api'
 }
 
 const axiosClient = axios.create({
@@ -45,6 +54,13 @@ axiosClient.interceptors.request.use((config) => {
     tokenExpiryVal = tokenExpiry.value || null
   } catch (e) {
     tokenVal = getCookieClient('auth_token')
+    tokenExpiryVal = getCookieClient('token_expiry')
+  }
+
+  if (!tokenVal) {
+    tokenVal = getCookieClient('auth_token')
+  }
+  if (!tokenExpiryVal) {
     tokenExpiryVal = getCookieClient('token_expiry')
   }
 

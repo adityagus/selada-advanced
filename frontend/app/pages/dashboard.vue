@@ -1,25 +1,25 @@
 <template>
-  <div class="space-y-6 pb-12 font-sans">
+  <div class="space-y-5 sm:space-y-6 pb-4 font-sans">
     <!-- Header Section -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
           Dashboard
         </h1>
-        <p v-if="isReview && selectedSalesUser" class="text-xs text-slate-500 mt-1 flex items-center gap-2">
+        <p v-if="isReview && selectedSalesUser" class="text-xs text-slate-500 dark:text-slate-400 mt-1 flex flex-wrap items-center gap-2">
           <AppIcon name="user" class="w-4 h-4 text-amber-500" />
           <span>Meninjau Dashboard Sales:</span>
-          <span class="font-semibold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-lg border border-amber-200/60">{{ activeSalesName }}</span>
+          <span class="font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 px-2.5 py-0.5 rounded-lg border border-amber-200/70 dark:border-amber-500/30">{{ activeSalesName }}</span>
         </p>
       </div>
 
       <div class="flex items-center gap-3">
         <NuxtLink
           to="/inquiry"
-          class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition-all shadow-xs"
+          class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition-all shadow-xs"
         >
           <AppIcon name="plus" class="w-4 h-4" />
-          Leads Baru
+          <span>Leads Baru</span>
         </NuxtLink>
       </div>
     </div>

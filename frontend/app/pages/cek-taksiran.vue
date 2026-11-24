@@ -3,16 +3,16 @@
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <h1 class="text-xl md:text-2xl font-semibold text-slate-900 tracking-tight">Cek Taksiran</h1>
+        <h1 class="text-xl md:text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight">Cek Taksiran</h1>
       </div>
       <div class="flex items-center gap-3">
         <!-- Main Mode Switcher: Simulasi vs History -->
-        <div class="flex p-1.5 bg-slate-200/80 rounded-2xl gap-1">
+        <div class="flex p-1.5 bg-slate-200/80 dark:bg-slate-800 rounded-2xl gap-1">
           <button
             type="button"
             @click="mainMode = 'simulasi'"
             class="px-4 py-2 rounded-xl text-xs md:text-sm font-normal transition-all cursor-pointer flex items-center gap-2"
-            :class="mainMode === 'simulasi' ? 'bg-white text-slate-900 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900'"
+            :class="mainMode === 'simulasi' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-amber-400 shadow-sm font-semibold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'"
           >
             <AppIcon name="calculator" class="w-4 h-4 text-amber-500" />
             Simulasi Calculator
@@ -21,7 +21,7 @@
             type="button"
             @click="switchToHistoryMode"
             class="px-4 py-2 rounded-xl text-xs md:text-sm font-normal transition-all cursor-pointer flex items-center gap-2"
-            :class="mainMode === 'history' ? 'bg-white text-slate-900 shadow-sm font-semibold' : 'text-slate-600 hover:text-slate-900'"
+            :class="mainMode === 'history' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-emerald-400 shadow-sm font-semibold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'"
           >
             <AppIcon name="clock" class="w-4 h-4 text-emerald-500" />
             History Taksiran
@@ -31,19 +31,19 @@
     </div>
 
     <!-- API Error Alert -->
-    <p v-if="apiError" role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+    <p v-if="apiError" role="alert" class="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 p-4 text-sm text-rose-700 dark:text-rose-300">
       {{ apiError }}
     </p>
 
     <!-- MAIN MODE 1: SIMULASI CALCULATOR -->
-    <div v-if="mainMode === 'simulasi'" class="bg-white rounded-3xl border border-slate-200/80 p-4 md:p-8 shadow-sm space-y-6">
+    <div v-if="mainMode === 'simulasi'" class="bg-white dark:bg-[#111827] rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 md:p-8 shadow-sm space-y-6 transition-colors">
       <!-- Tab Switcher -->
-      <div class="flex p-1 bg-slate-100 rounded-2xl gap-1 max-w-md">
+      <div class="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl gap-1 max-w-md">
         <button
           type="button"
           @click="activeTab = 'elektronik'"
           class="flex-1 py-2.5 px-2 rounded-xl text-sm font-normal transition-all cursor-pointer flex items-center justify-center gap-2"
-          :class="activeTab === 'elektronik' ? 'bg-white text-amber-700 shadow-sm border border-slate-200/60 font-semibold' : 'text-slate-600 hover:text-slate-900'"
+          :class="activeTab === 'elektronik' ? 'bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-400 shadow-sm border border-slate-200/60 dark:border-slate-700 font-semibold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'"
         >
           <AppIcon name="monitor" class="w-4 h-4" />
           Elektronik
@@ -52,7 +52,7 @@
           type="button"
           @click="activeTab = 'emas'"
           class="flex-1 py-2.5 px-2 rounded-xl text-sm font-normal transition-all cursor-pointer flex items-center justify-center gap-2"
-          :class="activeTab === 'emas' ? 'bg-white text-amber-700 shadow-sm border border-slate-200/60 font-semibold' : 'text-slate-600 hover:text-slate-900'"
+          :class="activeTab === 'emas' ? 'bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-400 shadow-sm border border-slate-200/60 dark:border-slate-700 font-semibold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'"
         >
           <AppIcon name="coin" class="w-4 h-4" />
           Emas
@@ -79,31 +79,31 @@
       </div>
 
       <!-- Save As Lead Option & Submission -->
-      <div class="pt-4 border-t border-slate-100 space-y-4">
+      <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
         <div class="flex items-center justify-between">
           <label class="inline-flex items-center gap-2 cursor-pointer">
             <input type="checkbox" v-model="saveAsLead" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400" />
-            <span class="text-xs md:text-sm font-medium text-slate-800">Simpan Hasil Taksiran Sebagai Inquiry Customer (Leads Baru)</span>
+            <span class="text-xs md:text-sm font-medium text-slate-800 dark:text-slate-200">Simpan Hasil Taksiran Sebagai Inquiry Customer (Leads Baru)</span>
           </label>
         </div>
 
-        <div v-if="saveAsLead" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+        <div v-if="saveAsLead" class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-900/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
           <div>
-            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Nama Customer</label>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Nama Customer</label>
             <input
               v-model="leadCustomerName"
               type="text"
               placeholder="Masukkan nama customer..."
-              class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none"
+              class="w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none"
             />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">No. Handphone / WA</label>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">No. Handphone / WA</label>
             <input
               v-model="leadCustomerPhone"
               type="text"
               placeholder="08xxxxxxxxxx"
-              class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none"
+              class="w-full px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none"
             />
           </div>
         </div>
@@ -112,7 +112,7 @@
           <button
             type="button"
             @click="handleSubmit"
-            class="w-full sm:w-auto px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold transition-all shadow-md shadow-amber-200 flex items-center justify-center gap-2 cursor-pointer"
+            class="w-full sm:w-auto px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
             :disabled="isSubmitting"
           >
             <AppIcon name="loader" v-if="isSubmitting" class="w-4 h-4 animate-spin" />

@@ -20,11 +20,24 @@ func SetupRouter() *gin.Engine {
 	// Public routes
 	r.POST("/api/login", handlers.LoginHandler)
 	r.POST("/api/logout", handlers.LogoutHandler)
+	r.GET("/api/uploads/avatars/:filename", handlers.ServeAvatarHandler)
 
 	// Protected routes group
 	protected := r.Group("/api")
 	protected.Use(middleware.AuthMiddleware())
 	{
+		// User Profile & Avatar
+		protected.GET("/profile/me", handlers.GetMyProfileHandler)
+		protected.PUT("/profile/me", handlers.UpdateMyProfileHandler)
+		protected.POST("/profile/avatar", handlers.UploadAvatarHandler)
+		protected.DELETE("/profile/avatar", handlers.DeleteAvatarHandler)
+
+		// Notifications & Broadcast
+		protected.GET("/notifications", handlers.GetNotificationsHandler)
+		protected.PATCH("/notifications/:id/read", handlers.MarkNotificationReadHandler)
+		protected.POST("/notifications/read-all", handlers.MarkAllNotificationsReadHandler)
+		protected.POST("/notifications/broadcast", handlers.BroadcastNotificationHandler)
+
 		// Dashboard Metrics
 		protected.GET("/dashboard/metrics", handlers.DashboardMetricsHandler)
 

@@ -1,11 +1,11 @@
 <template>
   <div class="space-y-6 pb-12 font-sans max-w-5xl mx-auto">
     <!-- Page Header (Matches v_inputdo.php) -->
-    <div class="border-b border-slate-200 pb-4">
+    <div class="border-b border-slate-200 dark:border-slate-800 pb-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Input SBG</h1>
-          <p class="text-slate-500 text-sm mt-0.5">Input realisasi DO / SBG dari transaksi resmi Sopiga Pro.</p>
+          <h1 class="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">Input SBG</h1>
+          <p class="text-slate-500 dark:text-slate-400 text-sm mt-0.5">Input realisasi DO / SBG dari transaksi resmi Sopiga Pro.</p>
         </div>
         <div>
           <NuxtLink
@@ -20,25 +20,25 @@
     </div>
 
     <!-- Customer Context Notice (if opened from inquiry) -->
-    <div v-if="inqContext.nama" class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+    <div v-if="inqContext.nama" class="bg-blue-50 dark:bg-sky-500/10 border border-blue-200 dark:border-sky-500/30 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
           <AppIcon name="user" class="w-5 h-5" />
         </div>
         <div>
-          <div class="text-xs text-blue-600 font-semibold uppercase tracking-wider">Customer Inquiry</div>
-          <div class="font-bold text-slate-800 text-base">{{ inqContext.nama }} <span v-if="inqContext.hp" class="text-slate-500 font-normal text-sm">({{ inqContext.hp }})</span></div>
-          <div v-if="inqContext.ket_rencana" class="text-xs text-slate-600 mt-0.5">Rencana: {{ inqContext.ket_rencana }}</div>
+          <div class="text-xs text-blue-600 dark:text-sky-400 font-semibold uppercase tracking-wider">Customer Inquiry</div>
+          <div class="font-bold text-slate-800 dark:text-slate-100 text-base">{{ inqContext.nama }} <span v-if="inqContext.hp" class="text-slate-500 dark:text-slate-400 font-normal text-sm">({{ inqContext.hp }})</span></div>
+          <div v-if="inqContext.ket_rencana" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Rencana: {{ inqContext.ket_rencana }}</div>
         </div>
       </div>
-      <div class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-100 text-blue-800 border border-blue-200 self-start sm:self-center">
+      <div class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-100 dark:bg-sky-500/20 text-blue-800 dark:text-sky-300 border border-blue-200 dark:border-sky-500/30 self-start sm:self-center">
         {{ inqContext.nama_hslaktiv || 'Hot Prospect' }}
       </div>
     </div>
 
     <!-- Main Card (Matches col-md-6 Card in v_inputdo.php) -->
     <div class="grid grid-cols-1 gi">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
         <!-- Card Header (bg-primary / text-white) -->
         <div class="bg-blue-600 text-white px-6 py-4 flex items-center gap-2">
           <AppIcon name="document" class="w-5 h-5" />
@@ -49,7 +49,7 @@
         <div class="p-6 space-y-5">
           <!-- 1. No SBG (Select2 Searchable Dropdown Parity) -->
           <div class="space-y-1.5">
-            <label class="block text-sm font-bold text-slate-800">
+            <label class="block text-sm font-bold text-slate-800 dark:text-slate-100">
               No SBG <span class="text-rose-500">*</span>
             </label>
 
@@ -57,14 +57,14 @@
             <div class="relative">
               <div
                 @click="toggleDropdown"
-                class="w-full min-h-[42px] px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm flex items-center justify-between cursor-pointer hover:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100 transition-all"
-                :class="{ 'border-blue-500 ring-2 ring-blue-100': isDropdownOpen }"
+                class="w-full min-h-[42px] px-3.5 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm flex items-center justify-between cursor-pointer hover:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100 dark:focus-within:ring-sky-500/20 transition-all"
+                :class="{ 'border-blue-500 ring-2 ring-blue-100 dark:ring-sky-500/20': isDropdownOpen }"
               >
                 <div class="flex-1 truncate">
-                  <span v-if="selectedSbg" class="font-medium text-slate-800">
+                  <span v-if="selectedSbg" class="font-medium text-slate-800 dark:text-slate-100">
                     {{ selectedSbg.text }}
                   </span>
-                  <span v-else class="text-slate-400">
+                  <span v-else class="text-slate-400 dark:text-slate-500">
                     -- Pilih No SBG --
                   </span>
                 </div>
@@ -74,7 +74,7 @@
                     v-if="selectedSbg"
                     @click.stop="clearSbg"
                     type="button"
-                    class="text-slate-400 hover:text-slate-600 p-0.5 rounded"
+                    class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded"
                     title="Clear"
                   >
                     <AppIcon name="close" class="w-4 h-4" />
@@ -86,10 +86,10 @@
               <!-- Dropdown Panel -->
               <div
                 v-if="isDropdownOpen"
-                class="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden"
+                class="absolute left-0 right-0 top-full mt-1.5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl z-50 overflow-hidden"
               >
                 <!-- Search box within dropdown -->
-                <div class="p-2 border-b border-slate-100 bg-slate-50">
+                <div class="p-2 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
                   <div class="relative">
                     <input
                       ref="searchInputRef"
@@ -97,16 +97,16 @@
                       @input="onSearchInput"
                       type="text"
                       placeholder="Ketik No SBG atau Nama Customer..."
-                      class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-200"
+                      class="w-full pl-8 pr-3 py-1.5 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-100 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-200"
                     />
                     <AppIcon name="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
                   </div>
                 </div>
 
                 <!-- Dropdown items list -->
-                <div class="max-h-60 overflow-y-auto divide-y divide-slate-50 text-xs">
+                <div class="max-h-60 overflow-y-auto divide-y divide-slate-50 dark:divide-slate-800 text-xs">
                   <div v-if="isLoadingSbg" class="py-4 text-center text-slate-400">
-                    <AppIcon name="loader" class="w-4 h-4  text-blue-500   animate-spin mx-auto mb-1" />
+                    <AppIcon name="loader" class="w-4 h-4 text-blue-500 animate-spin mx-auto mb-1" />
                     Memuat data SBG...
                   </div>
                   <div v-else-if="sbgList.length === 0" class="py-4 px-3 text-center text-slate-400">
@@ -117,16 +117,16 @@
                     :key="item.id"
                     @click="selectSbgItem(item)"
                     type="button"
-                    class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50/70 transition-colors flex flex-col gap-0.5 cursor-pointer"
-                    :class="{ 'bg-blue-50 font-semibold text-blue-700': selectedSbg?.id === item.id }"
+                    class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50/70 dark:hover:bg-slate-800/60 transition-colors flex flex-col gap-0.5 cursor-pointer"
+                    :class="{ 'bg-blue-50 dark:bg-sky-500/15 font-semibold text-blue-700 dark:text-sky-300': selectedSbg?.id === item.id }"
                   >
                     <div class="flex items-center justify-between">
-                      <span class="font-bold text-slate-800 font-mono">{{ item.id }}</span>
-                      <span class="text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wider" :class="item.schema_type === 'CICILAN' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'">
+                      <span class="font-bold text-slate-800 dark:text-slate-100 font-mono">{{ item.id }}</span>
+                      <span class="text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wider" :class="item.schema_type === 'CICILAN' ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300' : 'bg-blue-100 dark:bg-sky-500/20 text-blue-800 dark:text-sky-300'">
                         {{ item.schema_type || 'GADAI' }}
                       </span>
                     </div>
-                    <div class="text-slate-600 font-medium">
+                    <div class="text-slate-600 dark:text-slate-300 font-medium">
                       {{ item.nm_customer || '-' }}
                     </div>
                     <div v-if="item.nm_produk" class="text-[11px] text-slate-400">
@@ -145,7 +145,7 @@
 
           <!-- 2. Jenis Transaksi (tipe3 in v_inputdo.php) -->
           <div class="space-y-1.5">
-            <label class="block text-sm font-bold text-slate-800">
+            <label class="block text-sm font-bold text-slate-800 dark:text-slate-100">
               Jenis Transaksi <span class="text-rose-500">*</span>
             </label>
             <select
@@ -153,7 +153,7 @@
               disabled
               v-model="form.jnstrx"
               @change="onJnsTrxChange"
-              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all"
             >
               <option value="0">-- Pilih Jenis Transaksi --</option>
               <option value="1">Gadai</option>
@@ -163,13 +163,13 @@
 
           <!-- 3. Nama Produk (warna3 in v_inputdo.php) -->
           <div class="space-y-1.5">
-            <label class="block text-sm font-bold text-slate-800">
+            <label class="block text-sm font-bold text-slate-800 dark:text-slate-100">
               Nama Produk <span class="text-rose-500">*</span>
             </label>
             <select
               id="warna3"
               v-model="form.produk"
-              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all"
               disabled
             >
               <option value="0">-- Pilih Produk --</option>
@@ -189,18 +189,18 @@
             v-if="alertState.show"
             class="p-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2"
             :class="{
-              'bg-emerald-50 text-emerald-800 border border-emerald-200': alertState.type === 'success',
-              'bg-rose-50 text-rose-800 border border-rose-200': alertState.type === 'danger',
-              'bg-amber-50 text-amber-800 border border-amber-200': alertState.type === 'warning'
+              'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30': alertState.type === 'success',
+              'bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30': alertState.type === 'danger',
+              'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30': alertState.type === 'warning'
             }"
           >
             <span>{{ alertState.message }}</span>
-            <button @click="alertState.show = false" type="button" class="text-slate-400 hover:text-slate-600 font-bold"><AppIcon name="close" class="w-4 h-4" /></button>
+            <button @click="alertState.show = false" type="button" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-bold"><AppIcon name="close" class="w-4 h-4" /></button>
           </div>
         </div>
 
         <!-- Card Footer -->
-        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <div class="px-6 py-4 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-100 dark:border-slate-800 flex justify-end">
           <button
             type="button"
             id="btn-save-sbg"
@@ -208,7 +208,7 @@
             class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold rounded-xl text-sm transition-all shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
             :disabled="!isReady || isSubmitting"
           >
-            <AppIcon name="loader" v-if="isSubmitting" class="w-4 h-4     animate-spin" />
+            <AppIcon name="loader" v-if="isSubmitting" class="w-4 h-4 animate-spin" />
             <AppIcon name="download" v-else class="w-4 h-4" />
             <span>Simpan</span>
           </button>
@@ -219,9 +219,9 @@
     <!-- Modal Konfirmasi Tanggal (modalConfirmTgl in v_inputdo.php) -->
     <div
       v-if="showConfirmDateModal"
-      class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+      class="fixed inset-0 bg-slate-950/65 z-50 flex items-center justify-center p-4"
     >
-      <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="bg-white dark:bg-[#111827] rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <!-- Modal Header (bg-warning text-white) -->
         <div class="bg-amber-500 text-white px-6 py-4 flex items-center justify-between">
           <h3 class="font-bold text-base flex items-center gap-2">
@@ -235,16 +235,16 @@
 
         <!-- Modal Body -->
         <div class="p-6 space-y-2">
-          <p class="text-sm font-semibold text-slate-800">{{ confirmMsg }}</p>
-          <p class="text-xs text-slate-500">Apakah Anda yakin ingin tetap menyimpan data ini?</p>
+          <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">{{ confirmMsg }}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Apakah Anda yakin ingin tetap menyimpan data ini?</p>
         </div>
 
         <!-- Modal Footer -->
-        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+        <div class="px-6 py-4 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3">
           <button
             @click="showConfirmDateModal = false"
             type="button"
-            class="px-4 py-2 border border-slate-300 text-slate-700 font-semibold rounded-xl text-xs hover:bg-slate-100 transition-colors cursor-pointer"
+            class="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold rounded-xl text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             Batal
           </button>
@@ -265,10 +265,12 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useQueryClient } from '@tanstack/vue-query'
 import { useApi } from '~/composables/useApi'
 
 const route = useRoute()
 const router = useRouter()
+const queryClient = useQueryClient()
 
 // Inquiry Context
 const inqContext = reactive({
@@ -557,6 +559,10 @@ const executeSave = async (nosbg: string, diffDays: number) => {
       return
     }
 
+    queryClient.invalidateQueries({ queryKey: ['inquiries'] })
+    queryClient.invalidateQueries({ queryKey: ['inquiry-detail'] })
+    queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] })
+    queryClient.invalidateQueries({ queryKey: ['inquiry-counts'] })
     showAlert('Berhasil menyimpan.', 'success')
     setTimeout(() => {
       router.push('/inquiry')

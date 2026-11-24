@@ -265,7 +265,7 @@ func GetSbgListHandler(c *gin.Context) {
 
 	if searchTerm != "" {
 		likeTerm := "%" + searchTerm + "%"
-		query = query.Where("(LOWER(t.doc_no) LIKE ? OR LOWER(c.full_name) LIKE ? OR LOWER(c.phone) LIKE ? AND t.application_status in ?)",
+		query = query.Where("(LOWER(t.doc_no) LIKE ? OR LOWER(c.full_name) LIKE ? OR LOWER(c.phone) LIKE ?) AND t.application_status IN ?",
 			likeTerm, likeTerm, likeTerm, []string{"NEW", "ADO", "REO"})
 	}
 
@@ -424,10 +424,10 @@ func InputDOHandler(c *gin.Context) {
 
 	var found CustCheck
 	err := config.DBSelada.Table("tb_rencana_det rd").
-		Select("rd.id_rencana, rd.id_rencana_det, c.nama, COALESCE(rd.ro, 0) as ro").
+		Select("rd.id_rencana, rd.id_rencana_det, c.nama, COALESCE(CAST(rd.ro AS TEXT), '0') as ro").
 		Joins("JOIN tb_rencana r ON rd.id_rencana = r.id_rencana").
 		Joins("JOIN tb_customer c ON r.id_customer = c.id_customer").
-		Where("rd.id_rencana_det = ? OR r.id_rencana = ?", req.IDRendet, req.IDRendet).
+		Where("CAST(rd.id_rencana_det AS TEXT) = ? OR CAST(r.id_rencana AS TEXT) = ? OR CAST(r.id_customer AS TEXT) = ?", req.IDRendet, req.IDRendet, req.IDRendet).
 		Order("rd.id_rencana_det DESC").
 		Limit(1).
 		Scan(&found).Error
@@ -453,7 +453,7 @@ func InputDOHandler(c *gin.Context) {
 	}
 
 	// 2. Insert into tb_rencana_det
-	now := time.Now()
+	now := nowWIBWallClock()
 	insertMap := map[string]interface{}{
 		"id_rencana":    found.IDRencana,
 		"tgl_rencana":   now,
@@ -511,7 +511,7 @@ func GetInquiryContextHandler(c *gin.Context) {
 		Joins("JOIN tb_rencana r ON rd.id_rencana = r.id_rencana").
 		Joins("JOIN tb_customer c ON r.id_customer = c.id_customer").
 		Joins("LEFT JOIN tb_hslaktivitas ha ON ha.id_hslaktiv = rd.id_hslaktiv").
-		Where("rd.id_rencana_det = ? OR r.id_rencana = ?", idVal, idVal).
+		Where("CAST(rd.id_rencana_det AS TEXT) = ? OR CAST(r.id_rencana AS TEXT) = ? OR CAST(r.id_customer AS TEXT) = ?", idVal, idVal, idVal).
 		Order("rd.id_rencana_det DESC").
 		Limit(1).
 		Scan(&ctx).Error

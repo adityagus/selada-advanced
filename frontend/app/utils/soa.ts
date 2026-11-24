@@ -4,7 +4,7 @@ export interface MasterItem {
   name: string
 }
 
-// Default fallback items from db_gadaimulia
+// Default fallback items when db_gadaimulia master options are unavailable.
 export const DEFAULT_SOA_ITEMS: MasterItem[] = [
   { id: 6, code: '02', name: 'MARKETING' },
   { id: 8, code: '04', name: 'WALK IN' },
@@ -31,34 +31,95 @@ export const DEFAULT_JENIS_APLIKASI_ITEMS: MasterItem[] = [
 
 export const SOA_LIST = DEFAULT_SOA_ITEMS.map(i => i.name)
 
-export function parseSoaText(val: any, dynamicList?: MasterItem[]): string {
-  if (val === undefined || val === null || val === '') return '-'
+function extractCandidates(val: unknown): string[] {
+  if (val === undefined || val === null || val === '') return []
+  if (typeof val === 'object') {
+    const obj = val as Record<string, unknown>
+    return [obj.id, obj.code, obj.kd_ref_cust, obj.name, obj.nm_ref_cust]
+      .map(v => (v === undefined || v === null ? '' : String(v).trim()))
+      .filter(Boolean)
+  }
+
   const str = String(val).trim()
-  const list = dynamicList && dynamicList.length > 0 ? dynamicList : DEFAULT_SOA_ITEMS
-  const match = list.find(item => String(item.id) === str || item.code.toLowerCase() === str.toLowerCase() || item.name.toLowerCase() === str.toLowerCase())
-  return match ? match.name : str
+  if (!str) return []
+
+  if (str.startsWith('{') && str.endsWith('}')) {
+    try {
+      const parsed = JSON.parse(str) as Record<string, unknown>
+      return extractCandidates(parsed)
+    } catch {
+      return [str]
+    }
+  }
+
+  return [str]
 }
 
-export function parseAktifitasText(val: any, dynamicList?: MasterItem[]): string {
+function findMatchingItem(val: unknown, list: MasterItem[]): MasterItem | undefined {
+  const candidates = extractCandidates(val)
+  for (const cand of candidates) {
+    const lower = cand.toLowerCase()
+    const match = list.find(item =>
+      String(item.id).toLowerCase() === lower ||
+      item.code.toLowerCase() === lower ||
+      item.name.toLowerCase() === lower
+    )
+    if (match) return match
+  }
+  return undefined
+}
+
+export function resolveOptionValue(
+  val: unknown,
+  primaryList?: MasterItem[],
+  fallbackList: MasterItem[] = []
+): string {
+  const candidates = extractCandidates(val)
+  if (candidates.length === 0) return ''
+
+  const activeList = primaryList && primaryList.length > 0 ? primaryList : fallbackList
+  const directMatch = findMatchingItem(val, activeList)
+  if (directMatch) {
+    return String(directMatch.id ?? directMatch.code ?? directMatch.name)
+  }
+
+  if (fallbackList.length > 0 && activeList !== fallbackList) {
+    const fbMatch = findMatchingItem(val, fallbackList)
+    if (fbMatch) {
+      const crossMatch = findMatchingItem(fbMatch, activeList)
+      const resolved = crossMatch ?? fbMatch
+      return String(resolved.id ?? resolved.code ?? resolved.name)
+    }
+  }
+
+  return candidates[0] || ''
+}
+
+function parseLabel(val: unknown, dynamicList: MasterItem[] | undefined, defaults: MasterItem[]): string {
   if (val === undefined || val === null || val === '' || val === '-') return '-'
-  const str = String(val).trim()
-  const list = dynamicList && dynamicList.length > 0 ? dynamicList : DEFAULT_AKTIFITAS_ITEMS
-  const match = list.find(item => String(item.id) === str || item.code.toLowerCase() === str.toLowerCase() || item.name.toLowerCase() === str.toLowerCase())
-  return match ? match.name : str
+  const list = dynamicList && dynamicList.length > 0 ? [...dynamicList, ...defaults] : defaults
+  const match = findMatchingItem(val, list)
+  if (match) return match.name
+  const candidates = extractCandidates(val)
+  return candidates[candidates.length - 1] || '-'
 }
 
-export function parseJenisAplikasiText(val: any, dynamicList?: MasterItem[]): string {
-  if (val === undefined || val === null || val === '') return '-'
-  const str = String(val).trim()
-  const list = dynamicList && dynamicList.length > 0 ? dynamicList : DEFAULT_JENIS_APLIKASI_ITEMS
-  const match = list.find(item => String(item.id) === str || item.code.toLowerCase() === str.toLowerCase() || item.name.toLowerCase() === str.toLowerCase())
-  return match ? match.name : str
+export function parseSoaText(val: unknown, dynamicList?: MasterItem[]): string {
+  return parseLabel(val, dynamicList, DEFAULT_SOA_ITEMS)
 }
 
-export function getAktifitasOptions(soa?: string, dynamicList?: MasterItem[]): MasterItem[] {
+export function parseAktifitasText(val: unknown, dynamicList?: MasterItem[]): string {
+  return parseLabel(val, dynamicList, DEFAULT_AKTIFITAS_ITEMS)
+}
+
+export function parseJenisAplikasiText(val: unknown, dynamicList?: MasterItem[]): string {
+  return parseLabel(val, dynamicList, DEFAULT_JENIS_APLIKASI_ITEMS)
+}
+
+export function getAktifitasOptions(_soa?: string, dynamicList?: MasterItem[]): MasterItem[] {
   return dynamicList && dynamicList.length > 0 ? dynamicList : DEFAULT_AKTIFITAS_ITEMS
 }
 
-export function getJenisAplikasiOptions(soa?: string, dynamicList?: MasterItem[]): MasterItem[] {
+export function getJenisAplikasiOptions(_soa?: string, dynamicList?: MasterItem[]): MasterItem[] {
   return dynamicList && dynamicList.length > 0 ? dynamicList : DEFAULT_JENIS_APLIKASI_ITEMS
 }

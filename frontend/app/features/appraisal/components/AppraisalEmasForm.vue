@@ -1,16 +1,16 @@
 <template>
   <div class="space-y-6">
     <!-- Form Input Barang Emas Card -->
-    <div class="border border-slate-200 rounded-2xl p-4 md:p-6 bg-white space-y-4">
-      <p class="font-bold text-slate-800 text-base md:text-lg">Tambah Barang Emas</p>
+    <div class="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 md:p-6 bg-white dark:bg-[#111827] space-y-4 transition-colors">
+      <p class="font-bold text-slate-800 dark:text-slate-100 text-base md:text-lg">Tambah Barang Emas</p>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Nama Barang</label>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Nama Barang</label>
           <select
             v-model="emasDetailId"
             @change="onEmasDetailChange"
-            class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
           >
             <option value="">Pilih nama barang</option>
             <option
@@ -24,18 +24,18 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Jenis Barang</label>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Jenis Barang</label>
           <input
             type="text"
             v-model="emasCollateralName"
             readonly
             placeholder="Jenis Emas"
-            class="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm text-slate-700 cursor-not-allowed font-medium"
+            class="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-300 cursor-not-allowed font-medium"
           />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Karat (Min: {{ emasMinKarat }}K)</label>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Karat (Min: {{ emasMinKarat }}K)</label>
           <input
             type="number"
             v-model.number="emasKarat"
@@ -44,13 +44,13 @@
             min="1"
             max="24"
             placeholder="0"
-            class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all"
-            :class="isEmasLM ? 'bg-slate-100 cursor-not-allowed' : ''"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+            :class="isEmasLM ? 'bg-slate-100 dark:bg-slate-800/70 cursor-not-allowed' : ''"
           />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Jumlah</label>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Jumlah</label>
           <input
             type="number"
             v-model.number="emasTotal"
@@ -58,41 +58,41 @@
             :readonly="isEmasLM"
             min="1"
             placeholder="0"
-            class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all"
-            :class="isEmasLM ? 'bg-slate-100 cursor-not-allowed' : ''"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+            :class="isEmasLM ? 'bg-slate-100 dark:bg-slate-800/70 cursor-not-allowed' : ''"
           />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Berat Kotor (gr)</label>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Berat Kotor (gr)</label>
           <input
             type="number"
             step="0.01"
             v-model.number="emasGrossWeight"
             placeholder="0"
-            class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
           />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Berat Bersih (gr)</label>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Berat Bersih (gr)</label>
           <input
             type="number"
             step="0.01"
             v-model.number="emasNetWeight"
             @input="calcEmasRowPrice"
             placeholder="0"
-            class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
           />
         </div>
 
         <div class="md:col-span-2">
-          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Keterangan Barang</label>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Keterangan Barang</label>
           <input
             type="text"
             v-model="emasNotes"
             placeholder="Masukkan keterangan"
-            class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
           />
         </div>
 
@@ -109,41 +109,41 @@
       </div>
 
       <!-- Real-Time Row Price Preview -->
-      <div class="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
-        <span class="text-slate-600 font-medium">Nilai Taksir :</span>
-        <span class="text-lg md:text-xl font-extrabold text-amber-600">Rp {{ formatNum(currentEmasRowPrice) }}</span>
+      <div class="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl text-sm">
+        <span class="text-slate-600 dark:text-slate-300 font-medium">Nilai Taksir :</span>
+        <span class="text-lg md:text-xl font-extrabold text-amber-600 dark:text-amber-400">Rp {{ formatNum(currentEmasRowPrice) }}</span>
       </div>
     </div>
 
     <!-- Saved Emas Items List -->
     <div v-if="emasSavedList.length > 0" class="space-y-3 pt-2">
-      <p class="font-bold text-slate-800 text-sm">Daftar Barang ({{ emasSavedList.length }})</p>
+      <p class="font-bold text-slate-800 dark:text-slate-100 text-sm">Daftar Barang ({{ emasSavedList.length }})</p>
 
       <div class="space-y-2.5">
         <div
           v-for="(item, idx) in emasSavedList"
           :key="idx"
-          class="p-4 bg-white border border-slate-200 rounded-2xl shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3"
+          class="p-4 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3"
         >
           <div class="space-y-1">
             <div class="flex items-center gap-2">
-              <strong class="text-slate-800 text-sm">{{ item.name }}</strong>
-              <span v-if="item.notes" class="text-xs text-slate-500"> - ({{ item.notes }})</span>
+              <strong class="text-slate-800 dark:text-slate-100 text-sm">{{ item.name }}</strong>
+              <span v-if="item.notes" class="text-xs text-slate-500 dark:text-slate-400"> - ({{ item.notes }})</span>
             </div>
-            <p class="text-xs text-slate-500 font-medium">
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">
               {{ item.karat }} Karat • Jumlah: {{ item.total }} pcs • Bruto: {{ item.gross_weight }}g • Netto: {{ item.net_weight }}g
             </p>
           </div>
 
-          <div class="flex items-center justify-between md:justify-end gap-4 border-t md:border-t-0 pt-2 md:pt-0 border-slate-100">
+          <div class="flex items-center justify-between md:justify-end gap-4 border-t md:border-t-0 pt-2 md:pt-0 border-slate-100 dark:border-slate-800">
             <div class="text-left md:text-right">
               <span class="text-[10px] text-slate-400 block uppercase">Taksiran</span>
-              <span class="text-base md:text-lg font-extrabold text-amber-600">Rp {{ formatNum(item.price) }}</span>
+              <span class="text-base md:text-lg font-extrabold text-amber-600 dark:text-amber-400">Rp {{ formatNum(item.price) }}</span>
             </div>
             <button
               type="button"
               @click="removeEmasSavedItem(idx)"
-              class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition-all cursor-pointer"
+              class="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 rounded-lg transition-all cursor-pointer"
               title="Hapus barang"
             >
               <AppIcon name="trash" class="w-5 h-5" />
@@ -153,9 +153,9 @@
       </div>
 
       <!-- Total Ringkasan Emas -->
-      <div class="border border-slate-200 p-4 rounded-2xl bg-slate-50/80 flex items-center justify-between">
-        <span class="text-sm font-bold text-slate-800">Total Taksiran :</span>
-        <span class="text-lg md:text-xl font-extrabold text-amber-600">Rp {{ formatNum(totalEmasTaksiran) }}</span>
+      <div class="border border-slate-200 dark:border-slate-800 p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-900/60 flex items-center justify-between">
+        <span class="text-sm font-bold text-slate-800 dark:text-slate-100">Total Taksiran :</span>
+        <span class="text-lg md:text-xl font-extrabold text-amber-600 dark:text-amber-400">Rp {{ formatNum(totalEmasTaksiran) }}</span>
       </div>
     </div>
   </div>

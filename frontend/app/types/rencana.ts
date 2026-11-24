@@ -1,4 +1,5 @@
 export interface RencanaFilterParams {
+  id?: string | number
   start?: number
   length?: number
   search?: string
@@ -30,10 +31,14 @@ export interface InputRencanaPayload {
   kelurahan?: string
   kecamatan?: string
   kota?: string
+  kd_kota?: string
   aktiv?: number
   soa?: string
   aktifitas?: string
   jenis_aplikasi?: string
+  no_sbg?: string
+  url_img?: string
+  name_img?: string
 }
 
 export interface InquiryItem {

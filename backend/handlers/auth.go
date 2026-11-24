@@ -191,6 +191,8 @@ func LoginHandler(c *gin.Context) {
 		Cabang:     user.IDCabang,
 		BranchName: branchName,
 		FkUser:     fkUser,
+		IDJabatan:  user.IDJabatan,
+		NmJabatan:  user.NmJabatan,
 		Expiry:     time.Now().Add(24 * time.Hour),
 	}
 

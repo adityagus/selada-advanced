@@ -39,7 +39,7 @@
     </div>
 
     <!-- RIGHT SIDE: LOGIN FORM CARD -->
-    <div class="lg:col-span-5 flex flex-col justify-between p-6 sm:p-12 bg-slate-50 border-l border-slate-800/60 min-h-screen lg:min-h-0">
+    <div class="lg:col-span-5 flex flex-col justify-between p-6 sm:p-12 bg-slate-50 dark:bg-[#090d16] border-l border-slate-200 dark:border-slate-800/60 min-h-screen lg:min-h-0 transition-colors">
       <div class="my-auto max-w-sm w-full mx-auto">
         <!-- Logo & Header -->
         <div class="mb-8">
@@ -47,13 +47,13 @@
             <img src="/assets/img/logo-gadaimulia.png" alt="Logo Gadai Mulia" class="w-10 h-10 object-contain" />
             <div>
               <span class="text-xs font-semibold text-amber-500 block uppercase tracking-wider">Gadai Mulia</span>
-              <span class="text-xl font-bold text-slate-800 tracking-tight">SELADA <span class="text-amber-500 font-normal">Advanced</span></span>
+              <span class="text-xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">SELADA <span class="text-amber-500 font-normal">Advanced</span></span>
             </div>
           </div>
         </div>  
 
         <!-- Error Message Banner -->
-        <div v-if="errorMessage" role="alert" class="mb-6 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 text-xs flex items-center gap-2.5">
+        <div v-if="errorMessage" role="alert" class="mb-6 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2.5">
           <AppIcon name="warning" class="w-4 h-4 flex-shrink-0" />
           <span>{{ errorMessage }}</span>
         </div>
@@ -61,7 +61,7 @@
         <!-- Form -->
         <form @submit.prevent="handleLogin" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5" for="username">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5" for="username">
               Username
             </label>
             <input
@@ -71,16 +71,16 @@
               @input="validateUsername"
               type="text"
               placeholder="Username"
-              class="w-full bg-white border text-slate-950 placeholder-slate-500 text-sm rounded-xl px-4 py-3 outline-none transition-colors"
-              :class="[usernameError ? 'border-red-500' : 'border-slate-800 focus:border-amber-500']"
+              class="w-full bg-white dark:bg-[#111827] border text-slate-950 dark:text-slate-100 placeholder-slate-500 text-sm rounded-xl px-4 py-3 outline-none transition-colors"
+              :class="[usernameError ? 'border-red-500' : 'border-slate-300 dark:border-slate-700 focus:border-amber-500']"
               :disabled="isLoading"
               autocomplete="username"
             />
-            <span v-if="usernameError" class="text-xs text-red-600 mt-1 block">{{ usernameError }}</span>
+            <span v-if="usernameError" class="text-xs text-red-600 dark:text-red-400 mt-1 block">{{ usernameError }}</span>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5" for="password">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5" for="password">
               Password
             </label>
             <div class="relative">
@@ -91,15 +91,15 @@
                 @input="validatePassword"
                 :type="showPassword ? 'text' : 'password'"
                 placeholder="••••••••"
-                class="w-full bg-white border text-slate-950 placeholder-slate-500 text-sm rounded-xl pl-4 pr-10 py-3 outline-none transition-colors"
-                :class="[passwordError ? 'border-red-500' : 'border-slate-800 focus:border-amber-500']"
+                class="w-full bg-white dark:bg-[#111827] border text-slate-950 dark:text-slate-100 placeholder-slate-500 text-sm rounded-xl pl-4 pr-10 py-3 outline-none transition-colors"
+                :class="[passwordError ? 'border-red-500' : 'border-slate-300 dark:border-slate-700 focus:border-amber-500']"
                 :disabled="isLoading"
                 autocomplete="current-password"
               />
               <button
                 type="button"
                 @click="togglePassword"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer"
                 :disabled="isLoading"
                 :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
                 :aria-pressed="showPassword"

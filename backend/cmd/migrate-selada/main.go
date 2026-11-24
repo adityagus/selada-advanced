@@ -42,6 +42,46 @@ type foreignKey struct {
 func qi(s string) string      { return `"` + strings.ReplaceAll(s, `"`, `""`) + `"` }
 func mi(s string) string      { return "`" + strings.ReplaceAll(s, "`", "``") + "`" }
 func literal(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
+
+func targetSchemaAndTable(srcName string, hasHslAktiv bool) (string, string) {
+	switch strings.ToLower(strings.TrimSpace(srcName)) {
+	case "log_daily_incentive":
+		return "insentive", "log_daily_incentive"
+	case "leaderboard":
+		return "insentive", "leaderboard"
+	case "tb_aktivitas":
+		return "master", "tb_aktivitas"
+	case "tb_target":
+		return "master", "tb_target"
+	case "tb_katcust":
+		return "master", "tb_katcust"
+	case "tb_customer":
+		return "master", "tb_customer"
+	case "tb_hslaktiv":
+		return "master", "tb_hslaktiv"
+	case "tb_hslaktivitas":
+		if !hasHslAktiv {
+			return "master", "tb_hslaktiv"
+		}
+		return "master", "tb_hslaktivitas"
+	case "tb_audittrail":
+		return "audit", "tb_audittrail"
+	case "tb_rencana":
+		return "inquiry", "tb_rencana"
+	case "tb_rencana_det":
+		return "inquiry", "tb_rencana_det"
+	case "tb_img":
+		return "inquiry", "tb_img"
+	case "tb_cronkpi":
+		return "inquiry", "tb_cronkpi"
+	case "report_insentive":
+		return "report", "report_insentive"
+	case "report_performance_sales":
+		return "report", "report_performance_sales"
+	default:
+		return "public", srcName
+	}
+}
 func pgType(c column) (string, error) {
 	switch c.kind {
 	case "tinyint":
@@ -287,11 +327,11 @@ func run(apply bool) error {
 	}
 	defer dt.Rollback()
 	var existing int
-	if err = dt.QueryRow(`SELECT COUNT(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','S','f')`).Scan(&existing); err != nil {
+	if err = dt.QueryRow(`SELECT COUNT(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','insentive','master','audit','inquiry','report') AND c.relkind IN ('r','p','v','m','S','f')`).Scan(&existing); err != nil {
 		return err
 	}
 	if existing != 0 {
-		return fmt.Errorf("destination public schema is not empty; refusing to overwrite existing objects")
+		return fmt.Errorf("destination schemas are not empty; refusing to overwrite existing objects")
 	}
 	if !apply {
 		fmt.Println("Preflight OK. Run with --apply to copy all tables.")
@@ -300,8 +340,22 @@ func run(apply bool) error {
 	if _, err = dt.Exec(`SET LOCAL standard_conforming_strings = on`); err != nil {
 		return err
 	}
+	for _, schemaName := range []string{"insentive", "master", "audit", "inquiry", "report"} {
+		if _, err = dt.Exec("CREATE SCHEMA IF NOT EXISTS " + qi(schemaName)); err != nil {
+			return err
+		}
+	}
+	hasHslAktiv := false
+	for _, t := range tables {
+		if strings.EqualFold(t.name, "tb_hslaktiv") {
+			hasHslAktiv = true
+			break
+		}
+	}
 	var total int64
 	for _, t := range tables {
+		dstSchema, dstTable := targetSchemaAndTable(t.name, hasHslAktiv)
+		qualifiedTable := qi(dstSchema) + "." + qi(dstTable)
 		var defs, names, sourceNames, params []string
 		for i, c := range t.cols {
 			d, _ := definition(c)
@@ -315,10 +369,10 @@ func run(apply bool) error {
 				defs = append(defs, "PRIMARY KEY ("+strings.Join(ix.cols, ",")+")")
 			}
 		}
-		if _, err = dt.Exec("CREATE TABLE public." + qi(t.name) + " (" + strings.Join(defs, ",") + ")"); err != nil {
+		if _, err = dt.Exec("CREATE TABLE " + qualifiedTable + " (" + strings.Join(defs, ",") + ")"); err != nil {
 			return err
 		}
-		insert := "INSERT INTO public." + qi(t.name) + " (" + strings.Join(names, ",") + ") VALUES "
+		insert := "INSERT INTO " + qualifiedTable + " (" + strings.Join(names, ",") + ") VALUES "
 		var batch []any
 		var groups []string
 		flush := func() error {
@@ -373,7 +427,7 @@ func run(apply bool) error {
 			return fmt.Errorf("copy %s: %w", t.name, err)
 		}
 		var count int64
-		if err = dt.QueryRow("SELECT COUNT(*) FROM public." + qi(t.name)).Scan(&count); err != nil {
+		if err = dt.QueryRow("SELECT COUNT(*) FROM " + qualifiedTable).Scan(&count); err != nil {
 			return err
 		}
 		if copied != t.count || count != t.count {
@@ -387,7 +441,7 @@ func run(apply bool) error {
 			if ix.unique {
 				unique = "UNIQUE "
 			}
-			if _, err = dt.Exec("CREATE " + unique + "INDEX " + qi(t.name+"_"+ix.name) + " ON public." + qi(t.name) + " (" + strings.Join(ix.cols, ",") + ")"); err != nil {
+			if _, err = dt.Exec("CREATE " + unique + "INDEX " + qi(dstTable+"_"+ix.name) + " ON " + qualifiedTable + " (" + strings.Join(ix.cols, ",") + ")"); err != nil {
 				return err
 			}
 		}
@@ -397,28 +451,258 @@ func run(apply bool) error {
 				if t.next.Valid {
 					next = t.next.Int64
 				}
-				q := "SELECT setval(pg_get_serial_sequence($1,$2), GREATEST(COALESCE(MAX(" + qi(c.name) + "),0)+1,$3),false) FROM public." + qi(t.name)
-				if _, err = dt.Exec(q, "public."+qi(t.name), c.name, next); err != nil {
+				q := "SELECT setval(pg_get_serial_sequence($1,$2), GREATEST(COALESCE(MAX(" + qi(c.name) + "),0)+1,$3),false) FROM " + qualifiedTable
+				if _, err = dt.Exec(q, qualifiedTable, c.name, next); err != nil {
 					return err
 				}
 			}
 		}
 		total += copied
-		fmt.Printf("Verified %-25s %d rows\n", t.name, copied)
+		fmt.Printf("Verified %-25s -> %-32s %d rows\n", t.name, dstSchema+"."+dstTable, copied)
 	}
 	for _, f := range fks {
-		q := "ALTER TABLE public." + qi(f.table) + " ADD CONSTRAINT " + qi(f.name) + " FOREIGN KEY (" + strings.Join(f.cols, ",") + ") REFERENCES public." + qi(f.target) + " (" + strings.Join(f.refs, ",") + ") ON UPDATE " + f.update + " ON DELETE " + f.delete
+		srcSchema, srcTable := targetSchemaAndTable(f.table, hasHslAktiv)
+		refSchema, refTable := targetSchemaAndTable(f.target, hasHslAktiv)
+		q := "ALTER TABLE " + qi(srcSchema) + "." + qi(srcTable) + " ADD CONSTRAINT " + qi(f.name) + " FOREIGN KEY (" + strings.Join(f.cols, ",") + ") REFERENCES " + qi(refSchema) + "." + qi(refTable) + " (" + strings.Join(f.refs, ",") + ") ON UPDATE " + f.update + " ON DELETE " + f.delete
 		if _, err = dt.Exec(q); err != nil {
 			return err
 		}
 	}
-	for _, alterStmt := range []string{
-		`ALTER TABLE IF EXISTS public."tb_customer" ADD COLUMN IF NOT EXISTS "aktivitas" VARCHAR(255) NOT NULL DEFAULT ''`,
-		`ALTER TABLE IF EXISTS public."tb_customer" ADD COLUMN IF NOT EXISTS "jenis" VARCHAR(255) NOT NULL DEFAULT ''`,
-		`ALTER TABLE IF EXISTS public."tb_rencana" ADD COLUMN IF NOT EXISTS "id_aktivitas" VARCHAR(255) NOT NULL DEFAULT ''`,
-		`ALTER TABLE IF EXISTS public."tb_rencana" ADD COLUMN IF NOT EXISTS "id_jenis" VARCHAR(255) NOT NULL DEFAULT ''`,
+	for _, extraStmt := range []string{
+		`CREATE TABLE IF NOT EXISTS insentive.log_daily_incentive (
+			id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+			tanggal DATE NOT NULL DEFAULT CURRENT_DATE,
+			id_login VARCHAR(100) NOT NULL DEFAULT '',
+			nama_sales VARCHAR(150) NOT NULL DEFAULT '',
+			id_jabatan INTEGER NOT NULL DEFAULT 0,
+			nm_jabatan VARCHAR(100) NOT NULL DEFAULT '',
+			id_cabang INTEGER NOT NULL DEFAULT 0,
+			nm_cabang VARCHAR(100) NOT NULL DEFAULT '',
+			total_emas NUMERIC(18,2) NOT NULL DEFAULT 0,
+			total_non_emas NUMERIC(18,2) NOT NULL DEFAULT 0,
+			gramasi_emas NUMERIC(18,2) NOT NULL DEFAULT 0,
+			biaya_admin_emas NUMERIC(18,2) NOT NULL DEFAULT 0,
+			biaya_admin_non_emas NUMERIC(18,2) NOT NULL DEFAULT 0,
+			poin_total NUMERIC(10,2) NOT NULL DEFAULT 0,
+			target_poin NUMERIC(10,2) NOT NULL DEFAULT 0,
+			is_qualified SMALLINT NOT NULL DEFAULT 0,
+			applied_rate NUMERIC(5,2) NOT NULL DEFAULT 0,
+			bonus_gramasi NUMERIC(18,2) NOT NULL DEFAULT 0,
+			bonus_elektronik NUMERIC(18,2) NOT NULL DEFAULT 0,
+			estimasi_insentif NUMERIC(18,2) NOT NULL DEFAULT 0,
+			total_take_home NUMERIC(18,2) NOT NULL DEFAULT 0,
+			created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+		)`,
+		`CREATE TABLE IF NOT EXISTS insentive.leaderboard (
+			id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+			periode_tahun INTEGER NOT NULL DEFAULT EXTRACT(YEAR FROM CURRENT_DATE)::INT,
+			periode_bulan INTEGER NOT NULL DEFAULT EXTRACT(MONTH FROM CURRENT_DATE)::INT,
+			periode_kode VARCHAR(7) NOT NULL DEFAULT '',
+			rank_position INTEGER NOT NULL DEFAULT 0,
+			sales_employee_id INTEGER NOT NULL DEFAULT 0,
+			id_login VARCHAR(100) NOT NULL DEFAULT '',
+			nama_sales VARCHAR(150) NOT NULL DEFAULT '',
+			id_cabang INTEGER NOT NULL DEFAULT 0,
+			nm_cabang VARCHAR(100) NOT NULL DEFAULT '',
+			total_emas NUMERIC(18,2) NOT NULL DEFAULT 0,
+			total_non_emas NUMERIC(18,2) NOT NULL DEFAULT 0,
+			total_omzet NUMERIC(18,2) NOT NULL DEFAULT 0,
+			points NUMERIC(10,2) NOT NULL DEFAULT 0,
+			gap_to_next NUMERIC(18,2) NOT NULL DEFAULT 0,
+			total_participants INTEGER NOT NULL DEFAULT 0,
+			updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+			CONSTRAINT uq_leaderboard_periode_sales UNIQUE (periode_tahun, periode_bulan, sales_employee_id, id_login)
+		)`,
+		`CREATE TABLE IF NOT EXISTS master.tb_aktivitas (
+			id_aktiv INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+			nama_aktiv VARCHAR(150) NOT NULL DEFAULT '',
+			ket_aktiv VARCHAR(255) NOT NULL DEFAULT '',
+			status SMALLINT NOT NULL DEFAULT 1
+		)`,
+		`CREATE TABLE IF NOT EXISTS master.tb_target (
+			id_target INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+			id_jabatan INTEGER NOT NULL DEFAULT 0,
+			nm_jabatan VARCHAR(100) NOT NULL DEFAULT '',
+			target_poin NUMERIC(10,2) NOT NULL DEFAULT 0,
+			target_omzet NUMERIC(18,2) NOT NULL DEFAULT 0,
+			target_leads INTEGER NOT NULL DEFAULT 0,
+			target_do INTEGER NOT NULL DEFAULT 0,
+			rate_insentif NUMERIC(5,2) NOT NULL DEFAULT 0,
+			bulan INTEGER NOT NULL DEFAULT 0,
+			tahun INTEGER NOT NULL DEFAULT 0,
+			status SMALLINT NOT NULL DEFAULT 1
+		)`,
+		`CREATE TABLE IF NOT EXISTS master.tb_katcust (
+			id_katcust INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+			nama_katcust VARCHAR(100) NOT NULL DEFAULT '',
+			ket_katcust VARCHAR(255) NOT NULL DEFAULT ''
+		)`,
+		`CREATE TABLE IF NOT EXISTS master.tb_customer (
+			id_customer INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+			nama VARCHAR(150) NOT NULL DEFAULT '',
+			hp VARCHAR(50) NOT NULL DEFAULT '',
+			alamat TEXT NOT NULL DEFAULT '',
+			rt VARCHAR(10) NOT NULL DEFAULT '',
+			rw VARCHAR(10) NOT NULL DEFAULT '',
+			kelurahan VARCHAR(100) NOT NULL DEFAULT '',
+			kecamatan VARCHAR(100) NOT NULL DEFAULT '',
+			kota VARCHAR(100) NOT NULL DEFAULT '',
+			kode_pos VARCHAR(20) NOT NULL DEFAULT '',
+			tmp_lahir VARCHAR(100) NOT NULL DEFAULT '',
+			tgl_lahir DATE,
+			identitas VARCHAR(100) NOT NULL DEFAULT '',
+			jenis_kelamin VARCHAR(20) NOT NULL DEFAULT '',
+			telepon_1 VARCHAR(50) NOT NULL DEFAULT '',
+			telepon_2 VARCHAR(50) NOT NULL DEFAULT '',
+			fax VARCHAR(50) NOT NULL DEFAULT '',
+			email VARCHAR(150) NOT NULL DEFAULT '',
+			npwp VARCHAR(100) NOT NULL DEFAULT '',
+			nama_pajak VARCHAR(150) NOT NULL DEFAULT '',
+			alamat_pajak TEXT NOT NULL DEFAULT '',
+			kota_pajak VARCHAR(100) NOT NULL DEFAULT '',
+			tax_person INTEGER NOT NULL DEFAULT 0,
+			sales_person VARCHAR(100) NOT NULL DEFAULT '',
+			plafon NUMERIC(18,2) NOT NULL DEFAULT 0,
+			id_branch INTEGER NOT NULL DEFAULT 0,
+			id_login VARCHAR(100) NOT NULL DEFAULT '',
+			id_katcust VARCHAR(50) NOT NULL DEFAULT '',
+			aktivitas VARCHAR(255) NOT NULL DEFAULT '',
+			jenis VARCHAR(255) NOT NULL DEFAULT '',
+			created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+		)`,
+		`CREATE TABLE IF NOT EXISTS master.tb_hslaktiv (
+			id_hslaktiv INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+			nama_hslaktiv VARCHAR(100) NOT NULL DEFAULT '',
+			ket_hslaktiv VARCHAR(255) NOT NULL DEFAULT '',
+			status SMALLINT NOT NULL DEFAULT 1
+		)`,
+		`DO $$
+		BEGIN
+			IF NOT EXISTS (
+				SELECT 1 FROM information_schema.tables
+				WHERE table_schema = 'master' AND table_name = 'tb_hslaktivitas'
+			) THEN
+				EXECUTE 'CREATE VIEW master.tb_hslaktivitas AS SELECT * FROM master.tb_hslaktiv';
+			END IF;
+		END $$`,
+		`CREATE TABLE IF NOT EXISTS audit.tb_audittrail (
+			id_audit INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+			tgl_audit TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+			id_login VARCHAR(100) NOT NULL DEFAULT '',
+			aksi VARCHAR(100) NOT NULL DEFAULT '',
+			modul VARCHAR(100) NOT NULL DEFAULT '',
+			keterangan TEXT NOT NULL DEFAULT '',
+			ip_address VARCHAR(50) NOT NULL DEFAULT '',
+			user_agent TEXT NOT NULL DEFAULT ''
+		)`,
+		`CREATE TABLE IF NOT EXISTS inquiry.tb_rencana (
+			id_rencana INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+			id_customer INTEGER NOT NULL DEFAULT 0,
+			id_login VARCHAR(100) NOT NULL DEFAULT '',
+			id_sumbercust VARCHAR(100) NOT NULL DEFAULT '',
+			id_aktivitas VARCHAR(255) NOT NULL DEFAULT '',
+			id_jenis VARCHAR(255) NOT NULL DEFAULT '',
+			created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+		)`,
+		`CREATE TABLE IF NOT EXISTS inquiry.tb_rencana_det (
+			id_rencana_det INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+			id_rencana INTEGER NOT NULL DEFAULT 0,
+			tgl_rencana TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+			id_hslaktiv INTEGER NOT NULL DEFAULT 1,
+			id_aktiv INTEGER NOT NULL DEFAULT 0,
+			id_trx VARCHAR(50) NOT NULL DEFAULT '',
+			id_produk VARCHAR(100) NOT NULL DEFAULT '',
+			ket_rencana TEXT NOT NULL DEFAULT '',
+			ket_aktivitas TEXT NOT NULL DEFAULT '',
+			tahun_motor INTEGER NOT NULL DEFAULT 0,
+			status SMALLINT NOT NULL DEFAULT 1,
+			ro VARCHAR(10) NOT NULL DEFAULT '0',
+			no_do VARCHAR(100) NOT NULL DEFAULT '',
+			selisih_hari INTEGER NOT NULL DEFAULT 0
+		)`,
+		`CREATE TABLE IF NOT EXISTS inquiry.tb_img (
+			id_img INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+			detren_img INTEGER NOT NULL DEFAULT 0,
+			name_img VARCHAR(255) NOT NULL DEFAULT '',
+			url_img TEXT NOT NULL DEFAULT '',
+			created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+		)`,
+		`CREATE TABLE IF NOT EXISTS inquiry.tb_cronkpi (
+			id_cronkpi INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+			tanggal DATE,
+			bulan INTEGER NOT NULL DEFAULT 0,
+			tahun INTEGER NOT NULL DEFAULT 0,
+			id_login VARCHAR(100) NOT NULL DEFAULT '',
+			id_cabang INTEGER NOT NULL DEFAULT 0,
+			leads INTEGER NOT NULL DEFAULT 0,
+			prospect INTEGER NOT NULL DEFAULT 0,
+			hot_prospect INTEGER NOT NULL DEFAULT 0,
+			do_sbg INTEGER NOT NULL DEFAULT 0,
+			batal INTEGER NOT NULL DEFAULT 0,
+			poin NUMERIC(10,2) NOT NULL DEFAULT 0,
+			created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+		)`,
+		`CREATE TABLE IF NOT EXISTS report.report_insentive (
+			id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+			periode_tahun INTEGER NOT NULL,
+			periode_bulan INTEGER NOT NULL,
+			periode_kode VARCHAR(7) NOT NULL,
+			id_cabang INTEGER NOT NULL DEFAULT 0,
+			nm_cabang VARCHAR(100) NOT NULL DEFAULT '',
+			id_sales VARCHAR(100) NOT NULL,
+			nama_sales VARCHAR(150) NOT NULL DEFAULT '',
+			id_jabatan INTEGER NOT NULL DEFAULT 0,
+			nm_jabatan VARCHAR(100) NOT NULL DEFAULT '',
+			total_emas NUMERIC(18,2) NOT NULL DEFAULT 0,
+			total_non_emas NUMERIC(18,2) NOT NULL DEFAULT 0,
+			gramasi_emas NUMERIC(18,2) NOT NULL DEFAULT 0,
+			biaya_admin_emas NUMERIC(18,2) NOT NULL DEFAULT 0,
+			biaya_admin_non_emas NUMERIC(18,2) NOT NULL DEFAULT 0,
+			total_admin_alokasi NUMERIC(18,2) NOT NULL DEFAULT 0,
+			poin_emas NUMERIC(10,2) NOT NULL DEFAULT 0,
+			poin_non_emas NUMERIC(10,2) NOT NULL DEFAULT 0,
+			poin_total NUMERIC(10,2) NOT NULL DEFAULT 0,
+			target_poin NUMERIC(10,2) NOT NULL DEFAULT 0,
+			is_qualified BOOLEAN NOT NULL DEFAULT FALSE,
+			applied_rate NUMERIC(5,2) NOT NULL DEFAULT 0,
+			bonus_gramasi NUMERIC(18,2) NOT NULL DEFAULT 0,
+			bonus_elektronik NUMERIC(18,2) NOT NULL DEFAULT 0,
+			estimasi_insentif NUMERIC(18,2) NOT NULL DEFAULT 0,
+			total_take_home NUMERIC(18,2) NOT NULL DEFAULT 0,
+			is_locked BOOLEAN NOT NULL DEFAULT TRUE,
+			snapshot_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+			CONSTRAINT uq_report_insentive_periode_sales UNIQUE (periode_tahun, periode_bulan, id_sales, id_cabang)
+		)`,
+		`CREATE TABLE IF NOT EXISTS report.report_performance_sales (
+			id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+			periode_tahun INTEGER NOT NULL,
+			periode_bulan INTEGER NOT NULL,
+			periode_kode VARCHAR(7) NOT NULL,
+			id_cabang INTEGER NOT NULL DEFAULT 0,
+			nm_cabang VARCHAR(100) NOT NULL DEFAULT '',
+			id_sales VARCHAR(100) NOT NULL,
+			nama_sales VARCHAR(150) NOT NULL DEFAULT '',
+			total_leads INTEGER NOT NULL DEFAULT 0,
+			total_prospect INTEGER NOT NULL DEFAULT 0,
+			total_hot_prospect INTEGER NOT NULL DEFAULT 0,
+			total_sbg_deal INTEGER NOT NULL DEFAULT 0,
+			total_batal INTEGER NOT NULL DEFAULT 0,
+			total_booking INTEGER NOT NULL DEFAULT 0,
+			new_cif INTEGER NOT NULL DEFAULT 0,
+			total_trx_count INTEGER NOT NULL DEFAULT 0,
+			estimasi_up_cair NUMERIC(18,2) NOT NULL DEFAULT 0,
+			realisasi_omzet NUMERIC(18,2) NOT NULL DEFAULT 0,
+			conversion_rate NUMERIC(5,2) NOT NULL DEFAULT 0,
+			is_locked BOOLEAN NOT NULL DEFAULT TRUE,
+			snapshot_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+			CONSTRAINT uq_report_performance_sales_periode UNIQUE (periode_tahun, periode_bulan, id_sales, id_cabang)
+		)`,
+		`ALTER TABLE IF EXISTS master."tb_customer" ADD COLUMN IF NOT EXISTS "aktivitas" VARCHAR(255) NOT NULL DEFAULT ''`,
+		`ALTER TABLE IF EXISTS master."tb_customer" ADD COLUMN IF NOT EXISTS "jenis" VARCHAR(255) NOT NULL DEFAULT ''`,
+		`ALTER TABLE IF EXISTS inquiry."tb_rencana" ADD COLUMN IF NOT EXISTS "id_aktivitas" VARCHAR(255) NOT NULL DEFAULT ''`,
+		`ALTER TABLE IF EXISTS inquiry."tb_rencana" ADD COLUMN IF NOT EXISTS "id_jenis" VARCHAR(255) NOT NULL DEFAULT ''`,
 	} {
-		if _, err = dt.Exec(alterStmt); err != nil {
+		if _, err = dt.Exec(extraStmt); err != nil {
 			return err
 		}
 	}

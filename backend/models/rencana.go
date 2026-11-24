@@ -14,7 +14,7 @@ type Rencana struct {
 
 // TableName overrides the default table name for Rencana
 func (Rencana) TableName() string {
-	return "tb_rencana"
+	return "inquiry.tb_rencana"
 }
 
 // RencanaDet represents the tb_rencana_det table in PostgreSQL Selada
@@ -26,6 +26,8 @@ type RencanaDet struct {
 	KetRencana   string    `gorm:"column:ket_rencana"`
 	IDHslaktiv   int       `gorm:"column:id_hslaktiv"`
 	Status       int       `gorm:"column:status"`
+	RO           string    `gorm:"column:ro"`
+	NoDO         string    `gorm:"column:no_do"`
 }
 
 type ApplicationSource struct {
@@ -35,10 +37,10 @@ type ApplicationSource struct {
 
 // TableName overrides the default table name for RencanaDet
 func (RencanaDet) TableName() string {
-	return "tb_rencana_det"
+	return "inquiry.tb_rencana_det"
 }
 
-// HslAktivitas represents the tb_hslaktivitas table in PostgreSQL Selada
+// HslAktivitas represents the master.tb_hslaktiv table in PostgreSQL Selada
 type HslAktivitas struct {
 	IDHslaktiv   int    `gorm:"column:id_hslaktiv;primaryKey"`
 	NamaHslaktiv string `gorm:"column:nama_hslaktiv"`
@@ -46,7 +48,7 @@ type HslAktivitas struct {
 
 // TableName overrides the default table name for HslAktivitas
 func (HslAktivitas) TableName() string {
-	return "tb_hslaktivitas"
+	return "master.tb_hslaktiv"
 }
 
 // CronDetPointFn represents the tb_crondetpointfn table in PostgreSQL Selada

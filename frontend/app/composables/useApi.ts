@@ -39,7 +39,7 @@ const redirectToLogin = (reason = 'timeout') => {
 }
 
 export const useApi = async <T = any>(endpoint: string, options: FetchOptions = {}) => {
-  let apiBase = 'http://10.10.10.8:3000/api'
+  let apiBase = '/api'
   
   // Try getting runtime config safely
   try {
@@ -48,17 +48,11 @@ export const useApi = async <T = any>(endpoint: string, options: FetchOptions = 
       apiBase = config.public.apiBase
     }
   } catch (e) {
-    // Context lost - use default
+    // Context lost - use default '/api' proxy
   }
 
   if (!apiBase || apiBase === 'http://localhost:3000/api') {
-    if (typeof window !== 'undefined' && window.location && window.location.hostname) {
-      const protocol = window.location.protocol || 'http:'
-      const hostname = window.location.hostname
-      apiBase = `${protocol}//${hostname}:3000/api`
-    } else {
-      apiBase = 'http://10.10.10.8:3000/api'
-    }
+    apiBase = '/api'
   }
 
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : '/' + endpoint

@@ -27,7 +27,7 @@
       />
 
       <!-- Page Content Slot -->
-      <main class="flex-1 p-4 md:p-8 pb-20 md:pb-8 overflow-y-auto">
+      <main class="flex-1 p-3.5 sm:p-6 md:p-8 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-8 overflow-y-auto">
         <slot />
       </main>
     </div>
@@ -41,6 +41,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useCookie, navigateTo } from '#app'
 import { useApi } from '~/composables/useApi'
+import { useProfile } from '~/composables/useProfile'
 import { isTokenExpired, clearAuthCookies } from '~/utils/auth'
 import Sidebar from '~/components/Sidebar.vue'
 import Navbar from '~/components/Navbar.vue'
@@ -50,6 +51,7 @@ const tokenExpiry = useCookie('token_expiry')
 const userName = useCookie('user_name')
 const userBranch = useCookie('user_branch')
 const userBranchName = useCookie('user_branch_name')
+const { fetchProfile } = useProfile()
 
 const displayBranch = computed(() => {
   const bName = (userBranchName.value || '').trim()
@@ -97,7 +99,7 @@ onMounted(async () => {
     }
   }
 
-  // Always sync the latest branch name from the backend API so stale cookies are updated
+  // Always sync the latest branch name & user profile from the backend API
   try {
     const { data } = await useApi<any>('/branch/current')
     if (data?.branch_name) {
@@ -106,6 +108,9 @@ onMounted(async () => {
     if (data?.cabang) {
       userBranch.value = data.cabang
     }
+  } catch {}
+  try {
+    await fetchProfile()
   } catch {}
 })
 

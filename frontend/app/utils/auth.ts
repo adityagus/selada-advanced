@@ -1,12 +1,12 @@
 /**
  * Idle timeout duration: 30 minutes in milliseconds
  */
-export const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000 // 1,800,000 ms
+export const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000 // 1800000 ms
 
 /**
  * Cookie Max-Age: 30 minutes in seconds
  */
-export const SESSION_MAX_AGE_SEC = 30 * 60 // 1,800 s
+export const SESSION_MAX_AGE_SEC = 30 * 60 // 1800 s
 
 /**
  * Safely parses JWT base64url payload on both Node (SSR) and Browser environments.

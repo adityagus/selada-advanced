@@ -27,6 +27,9 @@ func PostgresDSN(prefix, database string) (string, error) {
 	q := u.Query()
 	q.Set("sslmode", getEnv(prefix+"_SSLMODE", "disable"))
 	q.Set("connect_timeout", "5")
+	if prefix == "DB_PG2" && database != "postgres" {
+		q.Set("search_path", "public,inquiry,master,insentive,audit,report")
+	}
 	u.RawQuery = q.Encode()
 	return u.String(), nil
 }

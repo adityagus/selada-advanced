@@ -17,8 +17,11 @@
       <!-- Sidebar Collapse Toggle Button -->
       <button
         @click="$emit('toggle-sidebar')"
-        class="w-7 h-7 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white flex items-center justify-center transition-all flex-shrink-0 cursor-pointer"
+        type="button"
+        class="w-9 h-9 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white flex items-center justify-center transition-all flex-shrink-0"
         :title="isExpanded ? 'Collapse Sidebar' : 'Expand Sidebar'"
+        :aria-label="isExpanded ? 'Tutup Sidebar' : 'Buka Sidebar'"
+        :aria-expanded="isExpanded"
         v-show="isExpanded"
       >
         <AppIcon name="chevrons-left" class="w-4 h-4 transition-transform duration-300" :class="{ 'rotate-180': !isExpanded }" />
@@ -108,15 +111,17 @@
 
     <!-- Sidebar User Footer -->
     <div class="p-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 overflow-hidden">
-        <div class="w-9 h-9 rounded-full border border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 flex-shrink-0">
-          <AppIcon name="user" class="w-4 h-4" />
-        </div>
+      <NuxtLink to="/profile" class="flex items-center gap-2.5 overflow-hidden min-w-0 hover:opacity-85 transition-opacity" title="Profil Saya">
+        <UserAvatar
+          :src="profile?.avatar_url"
+          :name="profile?.display_name || userName || 'User'"
+          size="md"
+        />
         <div v-show="isExpanded" class="flex flex-col min-w-0">
-          <span class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{{ userName || 'User' }}</span>
+          <span class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{{ profile?.display_name || userName || 'User' }}</span>
           <span class="text-[11px] text-slate-400 dark:text-slate-500 truncate">{{ displayBranchText }}</span>
         </div>
-      </div>
+      </NuxtLink>
       <button
         @click="$emit('logout')"
         class="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800/60 hover:bg-red-50 dark:hover:bg-red-950/40 text-slate-400 hover:text-red-600 dark:hover:text-red-400 border border-slate-200 dark:border-slate-700 hover:border-red-200 dark:hover:border-red-800 flex items-center justify-center transition-all flex-shrink-0 cursor-pointer"
@@ -131,6 +136,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRoute } from '#app'
+import { useProfile } from '~/composables/useProfile'
+import UserAvatar from '~/components/UserAvatar.vue'
+
+const { profile } = useProfile()
 
 const props = defineProps<{
   isExpanded: boolean
@@ -169,7 +178,7 @@ const isReportGroupOpen = ref(true)
   border: 1px solid transparent;
 }
 
-:deep(.dark) .sidebar-nav-item {
+:global(.dark) .sidebar-nav-item {
   color: #94a3b8;
 }
 
@@ -178,7 +187,7 @@ const isReportGroupOpen = ref(true)
   color: #0f172a;
 }
 
-:deep(.dark) .sidebar-nav-item:hover {
+:global(.dark) .sidebar-nav-item:hover {
   background-color: rgba(30, 41, 59, 0.6);
   color: #f8fafc;
 }
@@ -190,7 +199,7 @@ const isReportGroupOpen = ref(true)
   border-color: rgba(245, 158, 11, 0.25);
 }
 
-:deep(.dark) .sidebar-nav-item.active {
+:global(.dark) .sidebar-nav-item.active {
   background-color: rgba(217, 119, 6, 0.18);
   color: #fbbf24;
   font-weight: 600;
@@ -207,7 +216,7 @@ const isReportGroupOpen = ref(true)
   font-weight: 500;
 }
 
-:deep(.dark) .subnav-item {
+:global(.dark) .subnav-item {
   color: #94a3b8;
 }
 
@@ -216,7 +225,7 @@ const isReportGroupOpen = ref(true)
   background-color: #f8fafc;
 }
 
-:deep(.dark) .subnav-item:hover {
+:global(.dark) .subnav-item:hover {
   color: #f8fafc;
   background-color: rgba(30, 41, 59, 0.6);
 }
@@ -227,7 +236,7 @@ const isReportGroupOpen = ref(true)
   background-color: #fef3c7;
 }
 
-:deep(.dark) .subnav-active {
+:global(.dark) .subnav-active {
   color: #fbbf24;
   background-color: rgba(217, 119, 6, 0.2);
 }

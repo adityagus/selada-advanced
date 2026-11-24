@@ -3,11 +3,11 @@
     <!-- Header Section -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-semibold text-slate-800 tracking-tight">Inquiry & Rencana Aktivitas</h1>
-        <p class="text-slate-500 text-sm">Kelola pipeline sales, update status prospek, dan catat janji temu customer.</p>
+        <h1 class="text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight">Inquiry & Rencana Aktivitas</h1>
+        <p class="text-slate-500 dark:text-slate-400 text-sm">Kelola pipeline sales, update status prospek, dan catat janji temu customer.</p>
       </div>
       <div class="flex items-center gap-3">
-        <button @click="openModal = true" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-medium px-5 py-2.5 rounded-xl text-sm transition-all shadow-md shadow-amber-200 cursor-pointer">
+        <button @click="openModal = true" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-medium px-5 py-2.5 rounded-xl text-sm transition-all shadow-xs cursor-pointer">
           <AppIcon name="plus" class="w-4 h-4" />
           Add Leads Baru
         </button>
@@ -16,43 +16,43 @@
 
     <!-- Summary Metrics Bar -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-      <div @click="selectedStatus = 'Leads'; fetchInquiries()" class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs hover:border-amber-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-amber-400 bg-amber-50/20': selectedStatus === 'Leads' }">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Leads</span>
-        <div class="text-2xl font-bold text-amber-600 mt-1">{{ summaryCounts.leads }}</div>
+      <div @click="selectedStatus = 'Leads'; fetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-amber-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-amber-400 bg-amber-50/20 dark:bg-amber-500/10': selectedStatus === 'Leads' }">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Leads</span>
+        <div class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">{{ summaryCounts.leads }}</div>
       </div>
-      <div @click="selectedStatus = 'Prospect'; fetchInquiries()" class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs hover:border-blue-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-blue-400 bg-blue-50/20': selectedStatus === 'Prospect' }">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Prospect</span>
-        <div class="text-2xl font-bold text-blue-600 mt-1">{{ summaryCounts.prospect }}</div>
+      <div @click="selectedStatus = 'Prospect'; fetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-blue-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-blue-400 bg-blue-50/20 dark:bg-sky-500/10': selectedStatus === 'Prospect' }">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Prospect</span>
+        <div class="text-2xl font-bold text-blue-600 dark:text-sky-400 mt-1">{{ summaryCounts.prospect }}</div>
       </div>
-      <div @click="selectedStatus = 'Hot Prospect'; fetchInquiries()" class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs hover:border-rose-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-rose-400 bg-rose-50/20': selectedStatus === 'Hot Prospect' }">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Hot Prospect</span>
-        <div class="text-2xl font-bold text-rose-600 mt-1">{{ summaryCounts.hotProspect }}</div>
+      <div @click="selectedStatus = 'Hot Prospect'; fetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-rose-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-rose-400 bg-rose-50/20 dark:bg-rose-500/10': selectedStatus === 'Hot Prospect' }">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Hot Prospect</span>
+        <div class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">{{ summaryCounts.hotProspect }}</div>
       </div>
-      <div @click="selectedStatus = 'all'; fetchInquiries()" class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-xs hover:border-emerald-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-emerald-400 bg-emerald-50/20': selectedStatus === 'all' }">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Semua Active</span>
-        <div class="text-2xl font-bold text-emerald-600 mt-1">{{ summaryCounts.leads + summaryCounts.prospect + summaryCounts.hotProspect }}</div>
+      <div @click="selectedStatus = 'all'; fetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-emerald-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-emerald-400 bg-emerald-50/20 dark:bg-emerald-500/10': selectedStatus === 'all' }">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Semua Active</span>
+        <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{{ summaryCounts.leads + summaryCounts.prospect + summaryCounts.hotProspect }}</div>
       </div>
     </div>
 
     <!-- Search & Filter Card -->
-    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row gap-4 justify-between items-end">
+    <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col md:flex-row gap-4 justify-between items-end transition-colors">
       <div class="flex-1 w-full md:w-auto">
-        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Cari Customer / Kontak</label>
+        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Cari Customer / Kontak</label>
         <div class="relative">
           <input
             v-model="searchQuery"
             @input="debounceFetch"
             type="text"
             placeholder="Ketik nama atau nomor handphone..."
-            class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all"
+            class="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
           />
           <AppIcon name="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
         </div>
       </div>
 
       <div class="w-full md:w-56">
-        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Filter Status</label>
-        <select v-model="selectedStatus" @change="fetchInquiries" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all">
+        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Filter Status</label>
+        <select v-model="selectedStatus" @change="fetchInquiries" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all">
           <option value="all">Semua Status Aktif</option>
           <option value="Leads">Leads</option>
           <option value="Prospect">Prospect</option>
@@ -61,8 +61,8 @@
       </div>
 
       <div class="w-full md:w-48">
-        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Sumber Leads</label>
-        <select v-model="selectedSource" @change="fetchInquiries" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all">
+        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Sumber Leads</label>
+        <select v-model="selectedSource" @change="fetchInquiries" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all">
           <option value="all">Semua Sumber</option>
           <option v-for="s in sourcesList" :key="s" :value="s">{{ s }}</option>
         </select>
@@ -70,11 +70,11 @@
     </div>
 
     <!-- Data Table Card -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden transition-colors">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
-            <tr class="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <tr class="bg-slate-50/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               <th class="px-5 py-3.5">Tanggal</th>
               <th class="px-5 py-3.5">Nama Customer</th>
               <th class="px-5 py-3.5 text-center">Sumber</th>
@@ -84,26 +84,24 @@
               <th class="px-5 py-3.5 text-center">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 text-slate-700">
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
             <tr v-if="isLoadingTable">
               <td colspan="7" class="text-center py-8">
-                <AppIcon name="loader" class="w-6 h-6  text-amber-500   animate-spin mx-auto" />
+                <AppIcon name="loader" class="w-6 h-6 text-amber-500 animate-spin mx-auto" />
               </td>
             </tr>
             <tr v-else-if="inquiries.length === 0">
-              <td colspan="7" class="text-center py-8 text-slate-400 font-medium">
+              <td colspan="7" class="text-center py-8 text-slate-400 dark:text-slate-500 font-medium">
                 Tidak ada data inquiry ditemukan.
               </td>
             </tr>
-            <!-- <pre>{{ inquiries }}</pre> -->
-            <tr v-for="item in inquiries" :key="item.id_rencana" v-show="!isLoadingTable" class="hover:bg-amber-50/30 transition-all">
-              <td class="px-5 py-3.5 whitespace-nowrap text-slate-500">{{ formatDate(item.tgl_rencana) }}</td>
-              <td class="px-5 py-3.5 font-semibold text-slate-800">
+            <tr v-for="item in inquiries" :key="item.id_rencana" v-show="!isLoadingTable" class="hover:bg-amber-50/30 dark:hover:bg-slate-800/40 transition-all">
+              <td class="px-5 py-3.5 whitespace-nowrap text-slate-500 dark:text-slate-400">{{ formatDate(item.tgl_rencana) }}</td>
+              <td class="px-5 py-3.5 font-semibold text-slate-800 dark:text-slate-100">
                 {{ item.nama }}
-                <!-- <span v-if="item.hp" class="block text-xs font-normal text-slate-400">{{ item.hp }}</span> -->
               </td>
               <td class="px-5 py-3.5">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                   {{ item.source }}
                 </span>
               </td>
@@ -114,29 +112,29 @@
               </td>
               <td class="px-5 py-3.5">
                 <div class="flex flex-col gap-1 max-w-xs">
-                  <p v-if="item.keterangan_aktivitas || item.ket_aktivitas" class="text-xs text-slate-600 line-clamp-2 leading-relaxed font-normal" :title="item.keterangan_aktivitas || item.ket_aktivitas">
+                  <p v-if="item.keterangan_aktivitas || item.ket_aktivitas" class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed font-normal" :title="item.keterangan_aktivitas || item.ket_aktivitas">
                     {{ item.keterangan_aktivitas || item.ket_aktivitas }}
                   </p>
-                  <span v-else-if="!item.aktivitas || item.aktivitas === '-'" class="text-xs text-slate-400">-</span>
+                  <span v-else-if="!item.aktivitas || item.aktivitas === '-'" class="text-xs text-slate-400 dark:text-slate-500">-</span>
                 </div>
               </td>
               <td class="px-5 py-3.5">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200">
                   {{ item.keterangan_barang || '-' }}
                 </span>
               </td>
               <td class="px-5 py-3.5 text-center">
                 <div class="inline-flex items-center gap-1.5" >
-                  <NuxtLink :to="`/input-sbg?id=${item.id_rencana || item.id_customer}`" class="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg border border-emerald-200 transition-all" title="Submit SBG" v-if="item.id_hslaktiv == 3">
+                  <NuxtLink :to="`/input-sbg?id=${item.id_rencana || item.id_customer}`" class="p-1.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 rounded-lg border border-emerald-200 dark:border-emerald-500/30 transition-all" title="Submit SBG" v-if="item.id_hslaktiv == 3">
                     <AppIcon name="check-circle" class="w-4 h-4" />
                   </NuxtLink>
-                  <NuxtLink :to="`/input-rencana?id=${item.id_rencana || item.id_customer}`" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg border border-amber-200 transition-all" title="Buka Halaman Progress & Form SBG" v-if="item.id_hslaktiv != 3">
+                  <NuxtLink :to="`/input-rencana?id=${item.id_rencana || item.id_customer}`" class="p-1.5 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/15 rounded-lg border border-amber-200 dark:border-amber-500/30 transition-all" title="Buka Halaman Progress & Form SBG" v-if="item.id_hslaktiv != 3">
                     <AppIcon name="edit" class="w-4 h-4" />
                   </NuxtLink>
-                  <button @click="showDetail(item)" class="p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg border border-slate-200 transition-all" title="Detail">
+                  <button @click="showDetail(item)" class="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 transition-all" title="Detail">
                     <AppIcon name="eye" class="w-4 h-4" />
                   </button>
-                  <button @click="handleDelete(item.id_rencana)" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 transition-all" title="Hapus">
+                  <button @click="handleDelete(item.id_rencana)" class="p-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 rounded-lg border border-rose-200 dark:border-rose-500/30 transition-all" title="Hapus">
                     <AppIcon name="trash" class="w-4 h-4" />
                   </button>
                 </div>
@@ -150,22 +148,22 @@
     <!-- MODAL: BUAT RENCANA LEADS BARU -->
     <ClientOnly>
       <Teleport to="body">
-        <div v-if="openModal" class="fixed inset-0 w-screen h-screen min-h-screen top-0 left-0 right-0 bottom-0 z-[9999] bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4 !mt-0 overflow-y-auto">
-          <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto my-auto">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 class="font-semibold text-slate-800 text-base">Buat Rencana Leads Baru</h3>
-              <button @click="closeFormModal" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"><AppIcon name="close" class="w-4 h-4" /></button>
+        <div v-if="openModal" class="fixed inset-0 w-screen h-screen min-h-screen top-0 left-0 right-0 bottom-0 z-[9999] bg-slate-950/65 flex items-center justify-center p-4 !mt-0 overflow-y-auto">
+          <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 class="font-semibold text-slate-800 dark:text-slate-100 text-base">Buat Rencana Leads Baru</h3>
+              <button @click="closeFormModal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 cursor-pointer"><AppIcon name="close" class="w-4 h-4" /></button>
             </div>
 
             <form @submit.prevent="handleSubmitRencana" class="space-y-4">
               <div>
-                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Tipe Customer</label>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Tipe Customer</label>
                 <div class="grid grid-cols-2 gap-3">
-                  <label class="flex items-center gap-2 p-3 border rounded-xl cursor-pointer transition-all" :class="form.cust === 'Baru' ? 'border-amber-500 bg-amber-50/50 text-amber-900 font-semibold' : 'border-slate-200 text-slate-600'">
+                  <label class="flex items-center gap-2 p-3 border rounded-xl cursor-pointer transition-all" :class="form.cust === 'Baru' ? 'border-amber-500 bg-amber-50/50 dark:bg-amber-500/10 text-amber-900 dark:text-amber-300 font-semibold' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'">
                     <input type="radio" v-model="form.cust" value="Baru" class="text-amber-500 focus:ring-amber-400" />
                     <span class="text-xs">Customer Baru</span>
                   </label>
-                  <label class="flex items-center gap-2 p-3 border rounded-xl cursor-pointer transition-all" :class="form.cust === 'Lama' ? 'border-amber-500 bg-amber-50/50 text-amber-900 font-semibold' : 'border-slate-200 text-slate-600'">
+                  <label class="flex items-center gap-2 p-3 border rounded-xl cursor-pointer transition-all" :class="form.cust === 'Lama' ? 'border-amber-500 bg-amber-50/50 dark:bg-amber-500/10 text-amber-900 dark:text-amber-300 font-semibold' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'">
                     <input type="radio" v-model="form.cust" value="Lama" class="text-amber-500 focus:ring-amber-400" />
                     <span class="text-xs">Pelanggan Lama</span>
                   </label>
@@ -174,19 +172,19 @@
 
               <template v-if="form.cust === 'Baru'">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nama Lengkap</label>
-                  <input v-model="form.nm" type="text" placeholder="Masukkan nama lengkap customer" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm" required />
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Nama Lengkap</label>
+                  <input v-model="form.nm" type="text" placeholder="Masukkan nama lengkap customer" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100" required />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">No. Handphone / WA</label>
-                  <input v-model="form.hp" type="text" placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm" required />
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">No. Handphone / WA</label>
+                  <input v-model="form.hp" type="text" placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100" required />
                 </div>
               </template>
 
               <template v-else>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Pilih Customer Existing</label>
-                  <select v-model="form.custlama" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm" required>
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Pilih Customer Existing</label>
+                  <select v-model="form.custlama" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100" required>
                     <option value="">- Pilih Customer -</option>
                     <option v-for="c in existingCustomers" :key="c.id_customer" :value="c.id_customer">
                       {{ c.nama }} ({{ c.hp }})
@@ -194,49 +192,50 @@
                   </select>
                 </div>
               </template>
-              <!-- 3 Inputan Vertical: SOA, Aktifitas, Jenis Aplikasi -->
               <div class="space-y-4 pt-1">
-                <!-- Input 1: SOA -->
                 <div>
-                  <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
                     SOA <span class="text-rose-500">*</span>
                   </label>
-                  <select v-model="form.soa" @change="onSoaChange" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all" required>
+                  <select v-model="form.soa" @change="onSoaChange" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all" required>
                     <option value="">- Pilih SOA -</option>
-                    <option v-for="soaOpt in soaList" :key="soaOpt.id || soaOpt.code || soaOpt.name || soaOpt" :value="String(soaOpt.id || soaOpt.code || soaOpt.name || soaOpt)">{{ typeof soaOpt === 'object' ? (soaOpt.name || soaOpt.nm_ref_cust || soaOpt.code) : soaOpt }}</option>
+                    <option v-for="soaOpt in soaList" :key="soaOpt.id || soaOpt.code || soaOpt.name" :value="String(soaOpt.id || soaOpt.code || soaOpt.name)">
+                      {{ soaOpt.name || soaOpt.nm_ref_cust || soaOpt.code }}
+                    </option>
                   </select>
                 </div>
 
-                <!-- Input 2: Aktifitas -->
                 <div>
-                  <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
                     Aktifitas <span class="text-rose-500">*</span>
                   </label>
-                  <select v-model="form.aktifitas" :disabled="!form.soa" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all disabled:bg-slate-100 disabled:cursor-not-allowed" required>
+                  <select v-model="form.aktifitas" :disabled="!form.soa" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed" required>
                     <option value="">- Pilih Aktifitas -</option>
-                    <option v-for="aktOpt in availableAktifitasOptions" :key="aktOpt.id || aktOpt.code || aktOpt.name || aktOpt" :value="String(aktOpt.id || aktOpt.code || aktOpt.name || aktOpt)">{{ typeof aktOpt === 'object' ? (aktOpt.name || aktOpt.nm_ref_cust || aktOpt.code) : aktOpt }}</option>
+                    <option v-for="aktOpt in availableAktifitasOptions" :key="aktOpt.id || aktOpt.code || aktOpt.name" :value="String(aktOpt.id || aktOpt.code || aktOpt.name)">
+                      {{ aktOpt.name || aktOpt.nm_ref_cust || aktOpt.code }}
+                    </option>
                   </select>
                 </div>
 
-                <!-- Input 3: Jenis Aplikasi -->
                 <div>
-                  <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
                     Jenis Aplikasi <span class="text-rose-500">*</span>
                   </label>
-                  <select v-model="form.jenisAplikasi" :disabled="!form.soa" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all disabled:bg-slate-100 disabled:cursor-not-allowed" required>
+                  <select v-model="form.jenisAplikasi" :disabled="!form.soa" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed" required>
                     <option value="">- Pilih Jenis Aplikasi -</option>
-                    <option v-for="jenisOpt in availableJenisAplikasiOptions" :key="jenisOpt.id || jenisOpt.code || jenisOpt.name || jenisOpt" :value="String(jenisOpt.id || jenisOpt.code || jenisOpt.name || jenisOpt)">{{ typeof jenisOpt === 'object' ? (jenisOpt.name || jenisOpt.code) : jenisOpt }}</option>
+                    <option v-for="jenisOpt in availableJenisAplikasiOptions" :key="jenisOpt.id || jenisOpt.code || jenisOpt.name" :value="String(jenisOpt.id || jenisOpt.code || jenisOpt.name)">
+                      {{ jenisOpt.name || jenisOpt.code }}
+                    </option>
                   </select>
                 </div>
               </div>
 
-
-              <div v-if="modalError" class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-600">
+              <div v-if="modalError" class="p-3 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 rounded-xl text-xs text-rose-600 dark:text-rose-300">
                 {{ modalError }}
               </div>
 
               <div class="flex justify-end gap-3 pt-2">
-                <button type="button" @click="closeFormModal" class="px-4 py-2 border border-slate-300 text-slate-600 rounded-xl text-sm font-medium cursor-pointer">Batal</button>
+                <button type="button" @click="closeFormModal" class="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-sm font-medium cursor-pointer">Batal</button>
                 <button type="submit" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-medium shadow-sm cursor-pointer" :disabled="isSubmitting">
                   <span v-if="isSubmitting">Menyimpan...</span>
                   <span v-else>Simpan Rencana</span>
@@ -253,40 +252,37 @@
       <Teleport to="body">
         <div
           v-if="selectedItem"
-          class="fixed inset-0 w-screen h-screen min-h-screen top-0 left-0 right-0 bottom-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 !mt-0 overflow-y-auto"
+          class="fixed inset-0 w-screen h-screen min-h-screen top-0 left-0 right-0 bottom-0 z-[9999] bg-slate-950/65 flex items-center justify-center p-4 !mt-0 overflow-y-auto"
           @click.self="closeDetailModal"
         >
           <div
-            class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 flex flex-col max-h-[90vh] overflow-hidden my-auto"
+            class="bg-white dark:bg-[#111827] rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh] overflow-hidden my-auto"
             @click.stop
           >
-            <!-- MODAL HEADER -->
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <div>
-                <h3 class="font-semibold text-slate-800 text-base">Detail Aktivitas</h3>
+                <h3 class="font-semibold text-slate-800 dark:text-slate-100 text-base">Detail Aktivitas</h3>
                 <span class="text-xs text-slate-400">ID Rencana: #{{ selectedItem.id_rencana || selectedItem.id_customer }}</span>
               </div>
               <button
                 type="button"
                 @click="closeDetailModal"
-                class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-all cursor-pointer"
+                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
                 title="Tutup (ESC)"
               >
                 <AppIcon name="close" class="w-4 h-4" />
               </button>
             </div>
 
-            <!-- MODAL BODY -->
             <div class="p-6 overflow-y-auto space-y-5 text-xs sm:text-sm">
-              <!-- INFORMASI UTAMA & STATUS -->
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 border-b border-slate-100 pb-5">
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">Nama Customer</span>
-                  <span class="font-semibold text-slate-800">{{ selectedItem.nama }}</span>
+                  <span class="font-semibold text-slate-800 dark:text-slate-100">{{ selectedItem.nama }}</span>
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">No. Handphone</span>
-                  <span class="font-medium text-slate-700">{{ selectedItem.hp || '-' }}</span>
+                  <span class="font-medium text-slate-700 dark:text-slate-300">{{ selectedItem.hp || '-' }}</span>
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">Status</span>
@@ -296,72 +292,69 @@
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">Sumber Lead</span>
-                  <span class="text-slate-700">{{ selectedItem.source || 'Walk In' }}</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.source || 'Walk In' }}</span>
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">Tanggal Rencana</span>
-                  <span class="text-slate-700">{{ formatDate(selectedItem.tgl_rencana) }}</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ formatDate(selectedItem.tgl_rencana) }}</span>
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">Jam Rencana</span>
-                  <span class="text-slate-700">{{ selectedItem.jam_rencana ? selectedItem.jam_rencana + ' WIB' : '-' }}</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.jam_rencana ? selectedItem.jam_rencana + ' WIB' : '-' }}</span>
                 </div>
               </div>
 
-              <!-- SOA, AKTIVITAS & DOMISILI -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-b border-slate-100 pb-5">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">SOA</span>
-                  <span class="font-medium text-slate-800">{{ parseSoaText(selectedItem.soa || selectedItem.SOA || selectedItem.id_sumbercust, dynamicSoaList) }}</span>
+                  <span class="font-medium text-slate-800 dark:text-slate-100">{{ parseSoaText(selectedItem.soa || selectedItem.SOA || selectedItem.id_sumbercust, dynamicSoaList) }}</span>
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">Aktifitas</span>
-                  <span class="font-medium text-slate-800">{{ parseAktifitasText(selectedItem.aktifitas || selectedItem.aktivitas, dynamicAktifitasList) }}</span>
+                  <span class="font-medium text-slate-800 dark:text-slate-100">{{ parseAktifitasText(selectedItem.aktifitas || selectedItem.aktivitas, dynamicAktifitasList) }}</span>
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">Jenis Aplikasi</span>
-                  <span class="font-medium text-slate-800">{{ parseJenisAplikasiText(selectedItem.jenis_aplikasi || selectedItem.jenisAplikasi || selectedItem.jenis, dynamicJenisList) }}</span>
+                  <span class="font-medium text-slate-800 dark:text-slate-100">{{ parseJenisAplikasiText(selectedItem.jenis_aplikasi || selectedItem.jenisAplikasi || selectedItem.jenis, dynamicJenisList) }}</span>
                 </div>
                 <div class="sm:col-span-2">
                   <span class="text-xs text-slate-400 block mb-0.5">Alamat</span>
-                  <span class="text-slate-700">{{ selectedItem.alamat || '-' }}</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.alamat || '-' }}</span>
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">RT / RW</span>
-                  <span class="text-slate-700">{{ selectedItem.rt || '-' }} / {{ selectedItem.rw || '-' }}</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.rt || '-' }} / {{ selectedItem.rw || '-' }}</span>
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">Kelurahan</span>
-                  <span class="text-slate-700">{{ selectedItem.kelurahan || '-' }}</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.kelurahan || '-' }}</span>
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">Kecamatan</span>
-                  <span class="text-slate-700">{{ selectedItem.kecamatan || '-' }}</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.kecamatan || '-' }}</span>
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">Kota</span>
-                  <span class="text-slate-700">{{ selectedItem.kota || '-' }}</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.kota || '-' }}</span>
                 </div>
               </div>
 
-              <!-- KETERANGAN BARANG & CATATAN -->
-              <div class="space-y-4 border-b border-slate-100 pb-5">
+              <div class="space-y-4 border-b border-slate-100 dark:border-slate-800 pb-5">
                 <div>
                   <span class="text-xs text-slate-400 block mb-1">Keterangan Barang Jaminan</span>
-                  <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 text-xs">
+                  <div class="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 text-xs">
                     {{ selectedItem.keterangan_barang || '-' }}
                   </div>
                 </div>
 
                 <div>
                   <span class="text-xs text-slate-400 block mb-1">Catatan Keterangan Progres</span>
-                  <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-xs leading-relaxed whitespace-pre-wrap">
+                  <div class="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-700 dark:text-slate-300 text-xs leading-relaxed whitespace-pre-wrap">
                     {{ selectedItem.keterangan || selectedItem.ket || '-' }}
                   </div>
                 </div>
               </div>
 
-              <!-- FOTO BARANG JAMINAN -->
               <div>
                 <span class="text-xs text-slate-400 block mb-1.5">Foto Barang Jaminan</span>
                 <div v-if="detailFotoUrl" class="inline-block">
@@ -369,7 +362,7 @@
                     :src="detailFotoUrl"
                     alt="Foto Barang Jaminan"
                     @click="openLightbox"
-                    class="max-h-56 rounded-xl border border-slate-200 object-contain cursor-pointer hover:opacity-90 transition-opacity bg-slate-50 p-1"
+                    class="max-h-56 rounded-xl border border-slate-200 dark:border-slate-700 object-contain cursor-pointer hover:opacity-90 transition-opacity bg-slate-50 dark:bg-slate-900 p-1"
                     title="Klik untuk memperbesar foto"
                   />
                   <span class="block text-[11px] text-slate-400 mt-1 cursor-pointer" @click="openLightbox">
@@ -382,12 +375,11 @@
               </div>
             </div>
 
-            <!-- MODAL FOOTER -->
-            <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50/50 flex justify-end">
+            <div class="px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/60 flex justify-end">
               <button
                 type="button"
                 @click="closeDetailModal"
-                class="px-5 py-2 border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+                class="px-5 py-2 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold transition-all cursor-pointer"
               >
                 Tutup
               </button>
@@ -499,6 +491,7 @@ const fetchDynamicSoaOptions = async () => {
           code: s.code || s.kd_ref_cust,
           name: s.name || s.nm_ref_cust
         }))
+        sourcesList.value = dynamicSoaList.value.map((s: any) => s.name)
       }
       if (Array.isArray(data.aktifitas) && data.aktifitas.length > 0) {
         dynamicAktifitasList.value = data.aktifitas.map((a: any) => ({
@@ -525,14 +518,13 @@ const onSoaChange = () => {
   form.jenisAplikasi = ''
 }
 
-const sourcesList = ref<string[]>(['Walk In', 'Media Sosial', 'Event', 'Referensi'])
+const sourcesList = ref<string[]>(DEFAULT_SOA_ITEMS.map((s) => s.name))
 
-onMounted(() => {
-  fetchDynamicSoaOptions()
+onMounted(async () => {
+  await fetchDynamicSoaOptions()
   fetchSummaryCounts()
   fetchInquiries()
   fetchExistingCustomers()
-  fetchSources()
   if (typeof window !== 'undefined') {
     window.addEventListener('keydown', handleKeydown)
   }
@@ -558,24 +550,11 @@ const fetchSummaryCounts = async () => {
   }
 }
 
-const fetchSources = async () => {
-  const { data } = await useApi('/sumbercust')
-  if (data && Array.isArray(data) && data.length > 0) {
-    sourcesList.value = data.map((s: any) => s.nm_ref_cust || s.kd_ref_cust)
-    if (sourcesList.value.length > 0) {
-      form.sumbercust = sourcesList.value[0]
-    }
-  }
-}
-
 const fetchInquiries = async () => {
   isLoadingTable.value = true
   const statusParam = selectedStatus.value === 'all' ? '' : selectedStatus.value
 
   try {
-    const appSource = await useApi('/sumbercust')
-    const sourcesData = Array.isArray(appSource?.data) ? appSource.data : []
-
     const { data, error, unauthorized } = await useApi('/inquiry/filter', {
       params: {
         status: statusParam,
@@ -597,8 +576,7 @@ const fetchInquiries = async () => {
 
     if (rawList && rawList.length >= 0) {
       let list = rawList.map((i: any) => {
-        const sourceObj = sourcesData.find((value: any) => String(value.id) === String(i.id_sumbercust) || value.kd_ref_cust === i.id_sumbercust || value.code === i.id_sumbercust)
-        const source = parseSoaText(sourceObj?.nm_ref_cust || sourceObj?.name || i.id_sumbercust || 'Walk In')
+        const source = parseSoaText(i.id_sumbercust, dynamicSoaList.value)
         const statusName = i.nama_hslaktiv || (Number(i.id_hslaktiv) === 1 ? 'Leads' : Number(i.id_hslaktiv) === 2 ? 'Prospect' : Number(i.id_hslaktiv) === 3 ? 'Hot Prospect' : Number(i.id_hslaktiv) === 7 ? 'SBG' : 'Leads')
         const details = getRencanaDetails(i)
         const rawAkt = details.aktifitas || i.aktivitas || '-'
@@ -608,10 +586,10 @@ const fetchInquiries = async () => {
           nama: i.nama || i.nm_customer || i.name || 'Customer',
           hp: i.hp || i.phone || i.no_hp || '-',
           status: statusName,
-          source: source,
+          source: source === '-' ? 'Walk In' : source,
           foto: i.url_img || i.foto || i.gambar || '',
           ...details,
-          aktivitas: parseAktifitasText(rawAkt),
+          aktivitas: parseAktifitasText(rawAkt, dynamicAktifitasList.value),
           keterangan_aktivitas: i.ket_aktivitas || details.keterangan_aktivitas || '',
           keterangan: i.ket_aktivitas || details.keterangan_aktivitas || '-',
         }
@@ -704,7 +682,7 @@ const handleSubmitRencana = async () => {
   const payload: any = {
     cust: form.cust,
     sumbercust: form.soa,
-    hslaktiv: 1, // Default status Leads
+    hslaktiv: 1,
     katcust: '1',
     ket: form.ket,
     aktiv: form.aktiv,
@@ -712,8 +690,6 @@ const handleSubmitRencana = async () => {
     aktifitas: form.aktifitas,
     jenis_aplikasi: form.jenisAplikasi
   }
-
-  console.log('payload', payload);
 
   if (form.cust === 'Lama') {
     payload.custlama = Number(form.custlama)

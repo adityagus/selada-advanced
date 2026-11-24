@@ -3,8 +3,8 @@
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-semibold text-slate-800 tracking-tight">Laporan Performance Sales</h1>
-        <p class="text-slate-500 text-sm">Monitoring realisasi aktivitas inquiry & rencana sales, tingkat konversi, dan rekapitulasi per periode.</p>
+        <h1 class="text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight">Laporan Performance Sales</h1>
+        <p class="text-slate-500 dark:text-slate-400 text-sm">Monitoring realisasi aktivitas inquiry & rencana sales, tingkat konversi, dan rekapitulasi per periode.</p>
       </div>
       <div class="flex items-center gap-3">
         <button @click="exportExcel" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition-all shadow-xs cursor-pointer">
@@ -16,47 +16,42 @@
 
     <!-- Summary Performance Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-3 gap-4">
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Booking Periodik</span>
-        <div class="text-2xl font-bold text-slate-800 mt-1">{{ summaryMetrics.totalBookings }}</div>
+      <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs transition-colors">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Booking Periodik</span>
+        <div class="text-2xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">{{ summaryMetrics.totalBookings }}</div>
       </div>
 
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pencairan SBG (Deal)</span>
-        <div class="text-2xl font-bold text-emerald-600 mt-1">{{ summaryMetrics.totalSbg }}</div>
+      <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs transition-colors">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pencairan SBG (Deal)</span>
+        <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">{{ summaryMetrics.totalSbg }}</div>
       </div>
 
-      <!-- <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Conversion Rate</span>
-        <div class="text-2xl font-bold text-amber-600 mt-1">{{ summaryMetrics.conversionRate }}%</div>
-      </div> -->
-
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Estimasi UP Terkumpul</span>
-        <div class="text-xl font-bold text-blue-600 mt-1">Rp {{ formatNum(summaryMetrics.totalEstimatedUp) }}</div>
+      <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs transition-colors">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Estimasi UP Terkumpul</span>
+        <div class="text-xl font-bold text-blue-600 dark:text-sky-400 mt-1 tabular-nums">Rp {{ formatNum(summaryMetrics.totalEstimatedUp) }}</div>
       </div>
     </div>
 
     <!-- Main Report Card -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-6">
+    <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-xs space-y-6 transition-colors">
       <!-- Tabs -->
-      <div class="flex gap-6 border-b border-slate-200">
+      <div class="flex gap-6 border-b border-slate-200 dark:border-slate-800">
         <button
           v-for="t in tabs"
           :key="t"
           @click="activeTab = t"
           class="pb-3 text-sm font-medium transition-all cursor-pointer relative"
-          :class="activeTab === t ? 'text-amber-600 border-b-2 border-amber-500 font-semibold' : 'text-slate-500 hover:text-slate-800'"
+          :class="activeTab === t ? 'text-amber-600 dark:text-amber-400 border-b-2 border-amber-500 font-semibold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
         >
           {{ t }}
         </button>
       </div>
 
       <!-- Filter Controls Bar -->
-      <div class="flex flex-col sm:flex-row items-end gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+      <div class="flex flex-col sm:flex-row items-end gap-4 bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
         <div class="w-full sm:w-48">
-          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1" for="month-select">Bulan</label>
-          <select id="month-select" v-model="inputMonth" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800">
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1" for="month-select">Bulan</label>
+          <select id="month-select" v-model="inputMonth" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100">
             <option v-for="(m, idx) in months" :key="idx" :value="idx + 1">
               {{ m }}
             </option>
@@ -64,27 +59,15 @@
         </div>
 
         <div class="w-full sm:w-36">
-          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1" for="year-select">Tahun</label>
-          <select id="year-select" v-model="inputYear" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800">
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1" for="year-select">Tahun</label>
+          <select id="year-select" v-model="inputYear" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100">
             <option v-for="y in years" :key="y" :value="y">
               {{ y }}
             </option>
           </select>
         </div>
 
-        <!-- <div class="w-full sm:w-48">
-          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Status Lead</label>
-          <select v-model="inputStatus" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800">
-            <option value="all">Semua Status</option>
-            <option value="Leads">Leads</option>
-            <option value="Prospect">Prospect</option>
-            <option value="Hot Prospect">Hot Prospect</option>
-            <option value="SBG">SBG (Deal)</option>
-            <option value="Batal">Batal</option>
-          </select>
-        </div> -->
-
-        <button @click="applyFilter" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-xl text-sm transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
+        <button @click="applyFilter" class="w-full sm:w-auto px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-xl text-sm transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
           <AppIcon name="search" class="w-4 h-4" />
           Apply Filter
         </button>
@@ -92,10 +75,10 @@
 
       <!-- TAB CONTENT 1: DAFTAR BOOKING -->
       <div v-if="activeTab === 'Daftar Booking'">
-        <div v-if="showTable" class="overflow-x-auto border border-slate-200/80 rounded-xl">
+        <div v-if="showTable" class="overflow-x-auto border border-slate-200/80 dark:border-slate-800 rounded-xl">
           <table class="w-full text-left border-collapse text-sm">
             <thead>
-              <tr class="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <tr class="bg-slate-50/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 <th class="px-5 py-3.5">No</th>
                 <th class="px-5 py-3.5">Nama Customer</th>
                 <th class="px-5 py-3.5">Tanggal Rencana / Booking</th>
@@ -104,23 +87,23 @@
                 <th class="px-5 py-3.5 text-center">Aksi Detail</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700">
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               <tr v-if="isLoading">
                 <td colspan="6" class="text-center py-8">
-                  <AppIcon name="loader" class="w-6 h-6  text-amber-500   animate-spin mx-auto" />
+                  <AppIcon name="loader" class="w-6 h-6 text-amber-500 animate-spin mx-auto" />
                 </td>
               </tr>
               <tr v-else-if="filteredBookings.length === 0">
-                <td colspan="6" class="text-center py-8 text-slate-400 font-medium">
+                <td colspan="6" class="text-center py-8 text-slate-400 dark:text-slate-500 font-medium">
                   Tidak ada data booking/rencana untuk periode yang dipilih.
                 </td>
               </tr>
-              <tr v-for="(row, idx) in filteredBookings" :key="idx" class="hover:bg-amber-50/30 transition-all">
-                <td class="px-5 py-3.5 text-slate-500">{{ idx + 1 }}</td>
-                <td class="px-5 py-3.5 font-semibold text-slate-800">{{ row.nama }}</td>
-                <td class="px-5 py-3.5 text-slate-600 whitespace-nowrap">{{ formatDate(row.tgl_rencana) }}</td>
+              <tr v-for="(row, idx) in filteredBookings" :key="idx" class="hover:bg-amber-50/30 dark:hover:bg-slate-800/40 transition-all">
+                <td class="px-5 py-3.5 text-slate-500 dark:text-slate-400">{{ idx + 1 }}</td>
+                <td class="px-5 py-3.5 font-semibold text-slate-800 dark:text-slate-100">{{ row.nama }}</td>
+                <td class="px-5 py-3.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">{{ formatDate(row.tgl_rencana) }}</td>
                 <td class="px-5 py-3.5">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                     {{ row.source || 'Walk In' }}
                   </span>
                 </td>
@@ -130,7 +113,7 @@
                   </span>
                 </td>
                 <td class="px-5 py-3.5 text-center">
-                  <button @click="showDetail(row)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-lg text-xs font-medium transition-all inline-flex items-center gap-1 cursor-pointer">
+                  <button @click="showDetail(row)" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium transition-all inline-flex items-center gap-1 cursor-pointer">
                     Detail <AppIcon name="eye" width="12" height="12" />
                   </button>
                 </td>
@@ -138,51 +121,51 @@
             </tbody>
           </table>
         </div>
-        <div v-else class="text-center py-12 border-2 border-dashed border-slate-200 rounded-xl text-slate-400 font-medium">
+        <div v-else class="text-center py-12 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl text-slate-400 dark:text-slate-500 font-medium">
           Silakan pilih periode Bulan & Tahun lalu klik "Apply Filter" untuk melihat data laporan.
         </div>
       </div>
 
       <!-- TAB CONTENT 2: RINGKASAN PERFORMANCE -->
       <div v-else class="space-y-6">
-        <h3 class="text-base font-semibold text-slate-800">Breakdown Performa Leads Berdasarkan Sumber</h3>
+        <h3 class="text-base font-semibold text-slate-800 dark:text-slate-100">Breakdown Performa Leads Berdasarkan Sumber</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-            <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Sumber Leads Breakdown</h4>
+          <div class="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
+            <h4 class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sumber Leads Breakdown</h4>
             <div class="space-y-2">
-              <div class="flex justify-between text-xs font-medium text-slate-700">
+              <div class="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300">
                 <span>Walk In (Kunjungan Outlet)</span>
                 <span>{{ getSourceCount('Walk In') }} Leads</span>
               </div>
-              <div class="w-full bg-slate-200 rounded-full h-2">
+              <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2">
                 <div class="bg-amber-500 h-2 rounded-full" :style="{ width: `${getSourcePct('Walk In')}%` }"></div>
               </div>
 
-              <div class="flex justify-between text-xs font-medium text-slate-700 pt-1">
+              <div class="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300 pt-1">
                 <span>Media Sosial (FB / IG / WA)</span>
                 <span>{{ getSourceCount('Media Sosial') }} Leads</span>
               </div>
-              <div class="w-full bg-slate-200 rounded-full h-2">
+              <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2">
                 <div class="bg-blue-500 h-2 rounded-full" :style="{ width: `${getSourcePct('Media Sosial')}%` }"></div>
               </div>
 
-              <div class="flex justify-between text-xs font-medium text-slate-700 pt-1">
+              <div class="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300 pt-1">
                 <span>Referensi Pelanggan</span>
                 <span>{{ getSourceCount('Referensi') }} Leads</span>
               </div>
-              <div class="w-full bg-slate-200 rounded-full h-2">
+              <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2">
                 <div class="bg-emerald-500 h-2 rounded-full" :style="{ width: `${getSourcePct('Referensi')}%` }"></div>
               </div>
             </div>
           </div>
 
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-            <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Status Konversi</h4>
+          <div class="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
+            <h4 class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status Konversi</h4>
             <div class="space-y-2 text-xs">
-              <div class="flex justify-between text-slate-700"><span>Leads Terkumpul:</span> <strong class="font-semibold text-slate-800">{{ filteredBookings.length }}</strong></div>
-              <div class="flex justify-between text-slate-700"><span>Prospek Berminat:</span> <strong class="font-semibold text-blue-600">{{ getStatusCount('Prospect') }}</strong></div>
-              <div class="flex justify-between text-slate-700"><span>Hot Prospect:</span> <strong class="font-semibold text-rose-600">{{ getStatusCount('Hot Prospect') }}</strong></div>
-              <div class="flex justify-between text-slate-700"><span>SBG Deal (Pencairan):</span> <strong class="font-semibold text-emerald-600">{{ getStatusCount('SBG') }}</strong></div>
+              <div class="flex justify-between text-slate-700 dark:text-slate-300"><span>Leads Terkumpul:</span> <strong class="font-semibold text-slate-800 dark:text-white">{{ filteredBookings.length }}</strong></div>
+              <div class="flex justify-between text-slate-700 dark:text-slate-300"><span>Prospek Berminat:</span> <strong class="font-semibold text-blue-600 dark:text-sky-400">{{ getStatusCount('Prospect') }}</strong></div>
+              <div class="flex justify-between text-slate-700 dark:text-slate-300"><span>Hot Prospect:</span> <strong class="font-semibold text-rose-600 dark:text-rose-400">{{ getStatusCount('Hot Prospect') }}</strong></div>
+              <div class="flex justify-between text-slate-700 dark:text-slate-300"><span>SBG Deal (Pencairan):</span> <strong class="font-semibold text-emerald-600 dark:text-emerald-400">{{ getStatusCount('SBG') }}</strong></div>
             </div>
           </div>
         </div>
@@ -190,24 +173,24 @@
     </div>
 
     <!-- DETAIL MODAL -->
-    <div v-if="selectedItem" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 class="font-semibold text-slate-800 text-base">Detail Laporan Booking</h3>
-          <button @click="selectedItem = null" class="text-slate-400 hover:text-slate-600 p-1"><AppIcon name="close" class="w-4 h-4" /></button>
+    <div v-if="selectedItem" class="fixed inset-0 bg-slate-950/65 z-50 flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <h3 class="font-semibold text-slate-800 dark:text-slate-100 text-base">Detail Laporan Booking</h3>
+          <button @click="selectedItem = null" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1"><AppIcon name="close" class="w-4 h-4" /></button>
         </div>
         <div class="space-y-3 text-sm">
-          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500 font-medium">Customer:</span> <span class="font-semibold text-slate-800">{{ selectedItem.nama }}</span></div>
-          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500 font-medium">Status:</span> <span class="font-semibold" :class="getStatusBadgeClass(selectedItem.status)">{{ selectedItem.status }}</span></div>
-          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500 font-medium">Sumber:</span> <span class="text-slate-700">{{ selectedItem.source || 'Walk In' }}</span></div>
-          <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-500 font-medium">Tanggal:</span> <span class="text-slate-700">{{ formatDate(selectedItem.tgl_rencana) }}</span></div>
+          <div class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500 dark:text-slate-400 font-medium">Customer:</span> <span class="font-semibold text-slate-800 dark:text-slate-100">{{ selectedItem.nama }}</span></div>
+          <div class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500 dark:text-slate-400 font-medium">Status:</span> <span class="font-semibold" :class="getStatusBadgeClass(selectedItem.status)">{{ selectedItem.status }}</span></div>
+          <div class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500 dark:text-slate-400 font-medium">Sumber:</span> <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.source || 'Walk In' }}</span></div>
+          <div class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800"><span class="text-slate-500 dark:text-slate-400 font-medium">Tanggal:</span> <span class="text-slate-700 dark:text-slate-300">{{ formatDate(selectedItem.tgl_rencana) }}</span></div>
           <div class="py-1">
-            <span class="text-slate-500 font-medium block mb-1">Catatan Keterangan:</span>
-            <p class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-xs leading-relaxed whitespace-pre-wrap">{{ selectedItem.keterangan || '-' }}</p>
+            <span class="text-slate-500 dark:text-slate-400 font-medium block mb-1">Catatan Keterangan:</span>
+            <p class="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-700 dark:text-slate-300 text-xs leading-relaxed whitespace-pre-wrap">{{ selectedItem.keterangan || '-' }}</p>
           </div>
         </div>
         <div class="flex justify-end pt-2">
-          <button @click="selectedItem = null" class="px-5 py-2 border border-slate-300 text-slate-600 rounded-xl text-sm font-medium">Tutup</button>
+          <button @click="selectedItem = null" class="px-5 py-2 border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-sm font-medium">Tutup</button>
         </div>
       </div>
     </div>

@@ -29,8 +29,8 @@ func (r *repository) FindReferenceSources(ctx context.Context) ([]ReferenceSourc
 	var sources []ReferenceSource
 	err := r.dbPG.WithContext(ctx).
 		Table("master.reference_sources").
-		Select("id, code, name, is_active").
-		Where("is_active = ?", true).
+		Select("id, code, name, COALESCE(is_active, true) AS is_active").
+		Where("COALESCE(is_active, true) = ?", true).
 		Order("name ASC").
 		Find(&sources).Error
 
@@ -45,8 +45,8 @@ func (r *repository) FindApplicationSources(ctx context.Context) ([]ApplicationS
 	var sources []ApplicationSource
 	err := r.dbPG.WithContext(ctx).
 		Table("master.application_sources").
-		Select("id, code, name, is_active").
-		Where("is_active = ?", true).
+		Select("id, code, name, COALESCE(is_active, true) AS is_active").
+		Where("COALESCE(is_active, true) = ?", true).
 		Order("name ASC").
 		Find(&sources).Error
 
@@ -61,8 +61,8 @@ func (r *repository) FindApplicationTypes(ctx context.Context) ([]ApplicationTyp
 	var types []ApplicationType
 	err := r.dbPG.WithContext(ctx).
 		Table("master.application_types").
-		Select("id, code, name, is_active").
-		Where("is_active = ?", true).
+		Select("id, code, name, COALESCE(is_active, true) AS is_active").
+		Where("COALESCE(is_active, true) = ?", true).
 		Order("name ASC").
 		Find(&types).Error
 

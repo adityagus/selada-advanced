@@ -43,5 +43,5 @@ type Customer struct {
 
 // TableName overrides the default table name for Customer
 func (Customer) TableName() string {
-	return "tb_customer"
+	return "master.tb_customer"
 }

@@ -45,7 +45,9 @@ export interface NonEmasCardInfo {
 export interface LeaderboardPerformer {
   rank: number
   employee_id: number
+  username?: string
   name: string
+  avatar_url?: string
   total_omzet: number
   total_emas?: number
   total_non_emas?: number

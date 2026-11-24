@@ -51,112 +51,208 @@
     </div>
 
     <!-- Search Box Card -->
-    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
-      <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Cari Data Customer & CIF</label>
-      <div class="relative max-w-md">
+    <div class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
+      <label for="customer-search-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Cari Data Customer & CIF</label>
+      <div class="relative w-full md:max-w-md">
         <input
+          id="customer-search-input"
           v-model="searchQuery"
           @input="debounceFetch"
           type="text"
           placeholder="Ketik CIF, nama, nomor handphone, atau kota..."
-          class="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900/50 transition-all"
+          class="w-full pl-10 pr-9 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900/50 transition-all"
         />
-        <AppIcon name="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+        <AppIcon name="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <button
+          v-if="searchQuery"
+          type="button"
+          @click="searchQuery = ''; fetchCustomers()"
+          aria-label="Hapus pencarian"
+          class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+        >
+          <AppIcon name="close" class="w-3.5 h-3.5" />
+        </button>
       </div>
     </div>
 
-    <!-- Table Card -->
+    <!-- Customer List / Table -->
     <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
-          <thead>
-            <tr class="bg-slate-50/80 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              <th class="px-5 py-3.5">No</th>
-              <th class="px-5 py-3.5">No. CIF / Identitas</th>
-              <th class="px-5 py-3.5">Nama Customer</th>
-              <th class="px-5 py-3.5">No. Handphone</th>
-              <th class="px-5 py-3.5">Alamat / Kota</th>
-              <th class="px-5 py-3.5">Sumber Leads</th>
-              <th class="px-5 py-3.5">Status Terakhir</th>
-              <th class="px-5 py-3.5 text-center">Total Inquiry</th>
-              <th class="px-5 py-3.5 text-center">Aksi / Hubungi</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-slate-700 dark:text-slate-300">
-            <tr v-if="isLoading">
-              <td colspan="9" class="text-center py-12">
-                <AppIcon name="loader" class="w-7 h-7  text-amber-500   animate-spin mx-auto mb-2" />
-                <span class="text-xs font-medium text-slate-400">Memuat data Customer & CIF dari database...</span>
-              </td>
-            </tr>
-            <tr v-else-if="customers.length === 0">
-              <td colspan="9" class="text-center py-12 text-slate-400 font-medium">
-                Tidak ada data customer ditemukan.
-              </td>
-            </tr>
-            <tr v-for="(c, idx) in customers" :key="c.id_customer || idx" class="hover:bg-amber-50/30 dark:hover:bg-amber-950/20 transition-all">
-              <td class="px-5 py-3.5 text-slate-400 font-medium text-xs">{{ idx + 1 }}</td>
-              <td class="px-5 py-3.5 font-mono text-xs font-semibold text-amber-700 dark:text-amber-400">
-                <span class="px-2 py-1 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-lg inline-block">
-                  {{ c.cif || ('CIF-' + c.id_customer) }}
-                </span>
-              </td>
-              <td class="px-5 py-3.5 font-semibold text-slate-800 dark:text-slate-100">
-                <button @click="openHistoryModal(c)" class="hover:text-amber-600 dark:hover:text-amber-400 text-left underline underline-offset-2 decoration-amber-300 cursor-pointer transition-colors">
+      <!-- Loading State -->
+      <div v-if="isLoading" class="py-12 px-4 text-center">
+        <AppIcon name="loader" class="w-7 h-7 text-amber-500 animate-spin mx-auto mb-2" />
+        <span class="text-xs font-medium text-slate-400">Memuat data Customer & CIF dari database...</span>
+      </div>
+
+      <!-- Empty State -->
+      <div v-else-if="customers.length === 0" class="py-12 px-4 text-center text-slate-400 text-sm font-medium">
+        Tidak ada data customer ditemukan.
+      </div>
+
+      <template v-else>
+        <!-- Mobile & Tablet Card List (< lg) -->
+        <div class="lg:hidden divide-y divide-slate-100 dark:divide-slate-700/60">
+          <div
+            v-for="(c, idx) in customers"
+            :key="c.id_customer || idx"
+            class="p-4 space-y-3 hover:bg-amber-50/20 dark:hover:bg-amber-950/10 transition-colors"
+          >
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-semibold text-slate-400 tabular-nums">#{{ idx + 1 }}</span>
+                  <span class="px-2 py-0.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-md font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                    {{ c.cif || ('CIF-' + c.id_customer) }}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  @click="openHistoryModal(c)"
+                  class="mt-1 text-sm font-bold text-slate-800 dark:text-slate-100 hover:text-amber-600 dark:hover:text-amber-400 text-left underline underline-offset-2 decoration-amber-300 cursor-pointer block truncate max-w-full"
+                >
                   {{ c.nama }}
                 </button>
-              </td>
-              <td class="px-5 py-3.5 text-slate-600 dark:text-slate-300 font-mono text-xs">{{ c.hp || '-' }}</td>
-              <td class="px-5 py-3.5 text-xs text-slate-500 dark:text-slate-400 max-w-[180px] truncate">
-                {{ formatAddress(c.alamat, c.kota) }}
-              </td>
-              <td class="px-5 py-3.5">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                  {{ c.source_name || 'Tidak diketahui' }}
-                </span>
-              </td>
-              <td class="px-5 py-3.5">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide" :class="getStatusBadgeClass(c.latest_status)">
-                  {{ c.latest_status }}
-                </span>
-              </td>
-              <td class="px-5 py-3.5 text-center font-bold text-slate-800 dark:text-white">
-                <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  {{ c.total_inquiries || 0 }} Rencana
-                </span>
-              </td>
-              <td class="px-5 py-3.5 text-center">
-                <div class="inline-flex items-center gap-1.5">
+              </div>
+              <span
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap"
+                :class="getStatusBadgeClass(c.latest_status)"
+              >
+                {{ c.latest_status }}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs bg-slate-50 dark:bg-slate-900/50 rounded-xl p-3 border border-slate-100 dark:border-slate-700/60">
+              <div class="min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">No. HP</span>
+                <span class="font-mono font-medium text-slate-700 dark:text-slate-200 truncate block">{{ c.hp || '-' }}</span>
+              </div>
+              <div class="min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Sumber Leads</span>
+                <span class="font-medium text-slate-700 dark:text-slate-200 truncate block">{{ c.source_name || 'Tidak diketahui' }}</span>
+              </div>
+              <div class="col-span-2 min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Alamat / Kota</span>
+                <span class="text-slate-600 dark:text-slate-300 line-clamp-1">{{ formatAddress(c.alamat, c.kota) }}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                {{ c.total_inquiries || 0 }} Rencana
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  @click="openHistoryModal(c)"
+                  class="min-h-[38px] px-3 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                >
+                  <AppIcon name="eye" class="w-3.5 h-3.5" />
+                  <span>Detail</span>
+                </button>
+                <button
+                  type="button"
+                  @click="openWaModal(c)"
+                  title="Kirim WhatsApp"
+                  class="min-h-[38px] min-w-[38px] p-2 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-xl transition-all flex items-center justify-center cursor-pointer"
+                >
+                  <AppIcon name="message" class="w-4 h-4" />
+                </button>
+                <a
+                  :href="`tel:${cleanPhone(c.hp)}`"
+                  title="Telepon Direct"
+                  class="min-h-[38px] min-w-[38px] p-2 bg-slate-50 hover:bg-slate-100 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-xl transition-all flex items-center justify-center"
+                >
+                  <AppIcon name="phone" class="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Table (lg+) -->
+        <div class="hidden lg:block overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50/80 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                <th class="w-12 px-3.5 py-3.5 text-center">No</th>
+                <th class="px-4 py-3.5">Customer & CIF</th>
+                <th class="px-3.5 py-3.5">No. Handphone</th>
+                <th class="px-4 py-3.5">Alamat / Kota</th>
+                <th class="px-3.5 py-3.5">Sumber Leads</th>
+                <th class="px-3.5 py-3.5">Status</th>
+                <th class="px-3.5 py-3.5 text-center">Inquiry</th>
+                <th class="px-4 py-3.5 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-slate-700 dark:text-slate-300">
+              <tr v-for="(c, idx) in customers" :key="c.id_customer || idx" class="hover:bg-amber-50/30 dark:hover:bg-amber-950/20 transition-colors">
+                <td class="px-3.5 py-3 text-center text-slate-400 font-medium text-xs tabular-nums whitespace-nowrap">{{ idx + 1 }}</td>
+                <td class="px-4 py-3 min-w-[180px] max-w-[240px]">
                   <button
+                    type="button"
                     @click="openHistoryModal(c)"
-                    title="Lihat Detail & Riwayat Inquiry"
-                    class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer"
+                    class="font-semibold text-slate-800 dark:text-slate-100 hover:text-amber-600 dark:hover:text-amber-400 text-left underline underline-offset-2 decoration-amber-300 cursor-pointer transition-colors truncate block max-w-full"
+                    :title="c.nama"
                   >
-                    <AppIcon name="eye" class="w-3.5 h-3.5" />
-                    Detail Inquiry
+                    {{ c.nama }}
                   </button>
+                  <span class="mt-1 px-2 py-0.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-md font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400 inline-block whitespace-nowrap">
+                    {{ c.cif || ('CIF-' + c.id_customer) }}
+                  </span>
+                </td>
+                <td class="px-3.5 py-3 text-slate-600 dark:text-slate-300 font-mono text-xs whitespace-nowrap">{{ c.hp || '-' }}</td>
+                <td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 max-w-[200px] truncate" :title="formatAddress(c.alamat, c.kota)">
+                  {{ formatAddress(c.alamat, c.kota) }}
+                </td>
+                <td class="px-3.5 py-3 whitespace-nowrap">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                    {{ c.source_name || 'Tidak diketahui' }}
+                  </span>
+                </td>
+                <td class="px-3.5 py-3 whitespace-nowrap">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide" :class="getStatusBadgeClass(c.latest_status)">
+                    {{ c.latest_status }}
+                  </span>
+                </td>
+                <td class="px-3.5 py-3 text-center whitespace-nowrap">
+                  <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+                    {{ c.total_inquiries || 0 }} Rencana
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-center whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      @click="openHistoryModal(c)"
+                      title="Lihat Detail & Riwayat Inquiry"
+                      class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <AppIcon name="eye" class="w-3.5 h-3.5" />
+                      <span>Detail</span>
+                    </button>
 
-                  <button
-                    @click="openWaModal(c)"
-                    title="Kirim WhatsApp"
-                    class="p-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg transition-all cursor-pointer"
-                  >
-                    <AppIcon name="message" class="w-3.5 h-3.5" />
-                  </button>
+                    <button
+                      type="button"
+                      @click="openWaModal(c)"
+                      title="Kirim WhatsApp"
+                      class="p-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg transition-all cursor-pointer"
+                    >
+                      <AppIcon name="message" class="w-3.5 h-3.5" />
+                    </button>
 
-                  <a
-                    :href="`tel:${cleanPhone(c.hp)}`"
-                    title="Telepon Direct"
-                    class="p-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition-all"
-                  >
-                    <AppIcon name="phone" class="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                    <a
+                      :href="`tel:${cleanPhone(c.hp)}`"
+                      title="Telepon Direct"
+                      class="p-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition-all"
+                    >
+                      <AppIcon name="phone" class="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
     </div>
 
     <!-- WHATSAPP MESSAGE MODAL WITH PRESETS -->

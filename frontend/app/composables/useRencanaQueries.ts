@@ -1,7 +1,7 @@
+import { computed, type Ref, type ComputedRef } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { rencanaService } from '~/services/rencanaService'
 import type { RencanaFilterParams } from '~/types/rencana'
-import type { Ref, ComputedRef } from 'vue'
 
 export function useInquiriesQuery(paramsRef?: Ref<RencanaFilterParams> | ComputedRef<RencanaFilterParams>) {
   return useQuery({
@@ -17,7 +17,7 @@ export function useInquiryDetailQuery(idRef: Ref<string | null> | ComputedRef<st
     queryFn: async () => {
       const id = idRef.value
       if (!id) return null
-      const res = await rencanaService.getInquiries({ search: id, start: 0, length: 100 })
+      const res = await rencanaService.getInquiries({ id, search: id, start: 0, length: 100 })
       let rawList = Array.isArray(res) ? res : (res?.data || [])
       if (!rawList || rawList.length === 0) {
         const fallback = await rencanaService.getInquiries({ start: 0, length: 500 })

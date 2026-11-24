@@ -21,6 +21,8 @@ type TokenClaims struct {
 	Cabang     string    `json:"cabang"`
 	BranchName string    `json:"branch_name"`
 	FkUser     string    `json:"fk_user"`
+	IDJabatan  int       `json:"id_jabatan,omitempty"`
+	NmJabatan  string    `json:"nm_jabatan,omitempty"`
 	Expiry     time.Time `json:"expiry"`
 }
 
@@ -124,6 +126,8 @@ func AuthMiddleware() gin.HandlerFunc {
 		c.Set("cabang", claims.Cabang)
 		c.Set("branch_name", claims.BranchName)
 		c.Set("fk_user", claims.FkUser)
+		c.Set("id_jabatan", claims.IDJabatan)
+		c.Set("nm_jabatan", claims.NmJabatan)
 
 		c.Next()
 	}

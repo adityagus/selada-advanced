@@ -1,27 +1,52 @@
 <template>
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
-      <NuxtLink to="/dashboard" class="bottom-nav-item" :class="{ active: currentRoute === '/dashboard' }">
+      <NuxtLink
+        to="/dashboard"
+        class="bottom-nav-item"
+        :class="{ active: currentRoute === '/dashboard' }"
+        :aria-current="currentRoute === '/dashboard' ? 'page' : undefined"
+      >
         <AppIcon name="dashboard" width="20" height="20" />
         <span>Dashboard</span>
       </NuxtLink>
 
-      <NuxtLink to="/inquiry" class="bottom-nav-item" :class="{ active: currentRoute === '/inquiry' }">
+      <NuxtLink
+        to="/inquiry"
+        class="bottom-nav-item"
+        :class="{ active: currentRoute === '/inquiry' }"
+        :aria-current="currentRoute === '/inquiry' ? 'page' : undefined"
+      >
         <AppIcon name="inquiry" width="20" height="20" />
         <span>Inquiry</span>
       </NuxtLink>
 
-      <NuxtLink to="/data-customer" class="bottom-nav-item" :class="{ active: currentRoute === '/data-customer' }">
+      <NuxtLink
+        to="/data-customer"
+        class="bottom-nav-item"
+        :class="{ active: currentRoute === '/data-customer' }"
+        :aria-current="currentRoute === '/data-customer' ? 'page' : undefined"
+      >
         <AppIcon name="users" width="20" height="20" />
         <span>Customer</span>
       </NuxtLink>
 
-      <NuxtLink to="/cek-taksiran" class="bottom-nav-item" :class="{ active: currentRoute === '/cek-taksiran' }">
+      <NuxtLink
+        to="/cek-taksiran"
+        class="bottom-nav-item"
+        :class="{ active: currentRoute === '/cek-taksiran' }"
+        :aria-current="currentRoute === '/cek-taksiran' ? 'page' : undefined"
+      >
         <AppIcon name="calculator" width="20" height="20" />
         <span>CeTar</span>
       </NuxtLink>
 
-      <NuxtLink to="/report" class="bottom-nav-item" :class="{ active: currentRoute === '/report' }">
+      <NuxtLink
+        to="/report"
+        class="bottom-nav-item"
+        :class="{ active: currentRoute === '/report' }"
+        :aria-current="currentRoute === '/report' ? 'page' : undefined"
+      >
         <AppIcon name="chart" width="20" height="20" />
         <span>Report</span>
       </NuxtLink>
@@ -41,7 +66,7 @@ const currentRoute = computed(() => route.path)
 .bottom-nav {
   display: none;
   position: fixed;
-  bottom: 0.75rem;
+  bottom: calc(0.625rem + env(safe-area-inset-bottom));
   left: 0.75rem;
   right: 0.75rem;
   z-index: 50;
@@ -57,17 +82,18 @@ const currentRoute = computed(() => route.path)
   display: flex;
   justify-content: space-around;
   align-items: center;
+  gap: 0.25rem;
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 1.25rem;
+  border-radius: 1rem;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
-  padding: 0.35rem 0.5rem;
-  height: 4.25rem;
-  transition: all 0.3s ease;
+  padding: 0.35rem 0.4rem;
+  min-height: 4.25rem;
+  transition: all 0.2s ease;
 }
 
-:deep(.dark) .bottom-nav-inner {
+:global(.dark) .bottom-nav-inner {
   background: rgba(15, 23, 42, 0.95);
   border-color: rgba(30, 41, 59, 0.9);
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
@@ -79,14 +105,16 @@ const currentRoute = computed(() => route.path)
   align-items: center;
   justify-content: center;
   flex: 1;
-  padding: 0.35rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.4rem 0.25rem;
   color: #64748b;
   transition: all 0.2s ease;
-  border-radius: 0.85rem;
+  border-radius: 0.75rem;
   gap: 0.2rem;
 }
 
-:deep(.dark) .bottom-nav-item {
+:global(.dark) .bottom-nav-item {
   color: #94a3b8;
 }
 
@@ -101,7 +129,7 @@ const currentRoute = computed(() => route.path)
   font-weight: 700;
 }
 
-:deep(.dark) .bottom-nav-item.active {
+:global(.dark) .bottom-nav-item.active {
   background: rgba(217, 119, 6, 0.25);
   color: #fbbf24;
 }
@@ -110,7 +138,7 @@ const currentRoute = computed(() => route.path)
   color: #0f172a;
 }
 
-:deep(.dark) .bottom-nav-item:not(.active):hover {
+:global(.dark) .bottom-nav-item:not(.active):hover {
   color: #f8fafc;
 }
 </style>

@@ -2,6 +2,7 @@ package source
 
 import (
 	"context"
+	"log"
 )
 
 type Service interface {
@@ -71,9 +72,28 @@ func (s *service) GetApplicationTypes(ctx context.Context) ([]ApplicationTypeRes
 }
 
 func (s *service) GetSoaOptions(ctx context.Context) (SoaOptionsResponse, error) {
-	appSources, _ := s.GetApplicationSources(ctx)
-	refSources, _ := s.GetReferenceSources(ctx)
-	appTypes, _ := s.GetApplicationTypes(ctx)
+	appSources, errApp := s.GetApplicationSources(ctx)
+	if errApp != nil {
+		log.Printf("GetSoaOptions: gagal memuat application_sources dari db_gadaimulia: %v", errApp)
+	}
+	refSources, errRef := s.GetReferenceSources(ctx)
+	if errRef != nil {
+		log.Printf("GetSoaOptions: gagal memuat reference_sources dari db_gadaimulia: %v", errRef)
+	}
+	appTypes, errType := s.GetApplicationTypes(ctx)
+	if errType != nil {
+		log.Printf("GetSoaOptions: gagal memuat application_types dari db_gadaimulia: %v", errType)
+	}
+
+	if appSources == nil {
+		appSources = []ApplicationSourceResponse{}
+	}
+	if refSources == nil {
+		refSources = []SumberCustResponse{}
+	}
+	if appTypes == nil {
+		appTypes = []ApplicationTypeResponse{}
+	}
 
 	return SoaOptionsResponse{
 		SOA:           appSources,

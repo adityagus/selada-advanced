@@ -2,27 +2,27 @@
   <div class="space-y-6 pb-12 font-sans">
     <!-- Header with Back Button & Quick Actions -->
     <div
-      class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-4"
+      class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-4"
     >
       <div class="flex items-center gap-3">
         <NuxtLink
           to="/inquiry"
-          class="p-2.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-slate-600 transition-all flex items-center gap-1 text-sm font-medium shadow-2xs"
+          class="p-2.5 bg-white dark:bg-[#111827] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-600 dark:text-slate-300 transition-all flex items-center gap-1 text-sm font-medium shadow-2xs"
         >
           <AppIcon name="arrow-left" class="w-5 h-5" />
         </NuxtLink>
         <div>
-          <h1 class="text-2xl font-bold text-slate-800 tracking-tight">
+          <h1 class="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">
             Progress Sales
           </h1>
-          <p class="text-xs text-slate-500">
+          <p class="text-xs text-slate-500 dark:text-slate-400">
             Kelola status inquiry dari Leads hingga Realisasi.
           </p>
         </div>
       </div>
       <div class="flex items-center gap-2">
         <span
-          class="text-xs font-semibold px-3 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-xl font-mono shadow-2xs"
+          class="text-xs font-semibold px-3 py-1.5 bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 rounded-xl font-mono shadow-2xs"
         >
           ID Rencana: #{{ idRencana || "Baru" }}
         </span>
@@ -32,20 +32,20 @@
     <!-- Loading State -->
     <div
       v-if="isLoading"
-      class="bg-white p-12 rounded-2xl border border-slate-200/80 text-center shadow-xs"
+      class="bg-white dark:bg-[#111827] p-12 rounded-2xl border border-slate-200/80 dark:border-slate-800 text-center shadow-xs"
     >
       <AppIcon
         name="loader"
         class="w-8 h-8 text-amber-500 animate-spin mx-auto mb-3"
       />
-      <p class="text-slate-500 text-sm font-medium">
+      <p class="text-slate-500 dark:text-slate-400 text-sm font-medium">
         Memuat data inquiry & riwayat customer ID #{{ idRencana }}...
       </p>
     </div>
 
     <template v-else>
       <!-- STEPPER WIZARD TRACKER (Leads -> Prospect -> Hot Prospect -> SBG) -->
-      <div class="rounded-2xlp-6 shadow-xs space-y-6">
+      <div class="rounded-2xl p-4 sm:p-6 shadow-xs space-y-6 bg-white/60 dark:bg-[#111827]/60 border border-slate-200/70 dark:border-slate-800">
         <div
           class="flex flex-col sm:flex-row sm:items-center justify-end gap-3"
         >
@@ -63,7 +63,7 @@
         <div class="py-2 px-2 max-w-2xl mx-auto">
           <div class="flex items-center justify-between relative">
             <div
-              class="absolute left-1 right-8 top-1/2 -translate-y-1/2 h-1 bg-slate-300 -z-0 -mt-[10px]"
+              class="absolute left-1 right-8 top-1/2 -translate-y-1/2 h-1 bg-slate-300 dark:bg-slate-700 -z-0 -mt-[10px]"
             ></div>
             <div
               class="absolute left-1 top-1/2 -translate-y-1/2 h-1 bg-amber-500 transition-all duration-500 -z-0 -mt-[10px]"
@@ -80,8 +80,8 @@
                 class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all"
                 :class="
                   isStepActive('Leads', activeTab)
-                    ? 'bg-amber-500 text-white shadow-md shadow-amber-200 ring-4 ring-amber-100'
-                    : 'bg-slate-100 text-slate-400'
+                    ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20 ring-4 ring-amber-100 dark:ring-amber-500/20'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
                 "
               >
                 1
@@ -90,8 +90,8 @@
                 class="text-xs font-semibold uppercase tracking-wider"
                 :class="
                   activeTab === 'Leads'
-                    ? 'text-amber-700 font-bold'
-                    : 'text-slate-500'
+                    ? 'text-amber-700 dark:text-amber-400 font-bold'
+                    : 'text-slate-500 dark:text-slate-400'
                 "
                 >1. Leads</span
               >
@@ -107,8 +107,8 @@
                 class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all"
                 :class="
                   isStepActive('Prospect', activeTab)
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-200 ring-4 ring-blue-100'
-                    : 'bg-slate-100 text-slate-400'
+                    ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20 ring-4 ring-blue-100 dark:ring-sky-500/20'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
                 "
               >
                 2
@@ -117,8 +117,8 @@
                 class="text-xs font-semibold uppercase tracking-wider"
                 :class="
                   activeTab === 'Prospect'
-                    ? 'text-blue-700 font-bold'
-                    : 'text-slate-400'
+                    ? 'text-blue-700 dark:text-sky-400 font-bold'
+                    : 'text-slate-400 dark:text-slate-500'
                 "
                 >2. Prospek</span
               >
@@ -134,8 +134,8 @@
                 class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all"
                 :class="
                   isStepActive('Hot Prospect', activeTab)
-                    ? 'bg-rose-600 text-white shadow-md shadow-rose-200 ring-4 ring-rose-100'
-                    : 'bg-slate-100 text-slate-400'
+                    ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20 ring-4 ring-rose-100 dark:ring-rose-500/20'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
                 "
               >
                 3
@@ -144,8 +144,8 @@
                 class="text-xs font-semibold uppercase tracking-wider"
                 :class="
                   activeTab === 'Hot Prospect'
-                    ? 'text-rose-700 font-bold'
-                    : 'text-slate-400'
+                    ? 'text-rose-700 dark:text-rose-400 font-bold'
+                    : 'text-slate-400 dark:text-slate-500'
                 "
                 >3. Hot Prospek</span
               >
@@ -161,8 +161,8 @@
                 class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all"
                 :class="
                   isStepActive('SBG', activeTab)
-                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-200 ring-4 ring-emerald-100'
-                    : 'bg-slate-100 text-slate-400'
+                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/20 ring-4 ring-emerald-100 dark:ring-emerald-500/20'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
                 "
               >
                 4
@@ -171,8 +171,8 @@
                 class="text-xs font-semibold uppercase tracking-wider"
                 :class="
                   activeTab === 'SBG'
-                    ? 'text-emerald-700 font-bold'
-                    : 'text-slate-400'
+                    ? 'text-emerald-700 dark:text-emerald-400 font-bold'
+                    : 'text-slate-400 dark:text-slate-500'
                 "
                 >4. SBG</span
               >
@@ -183,11 +183,11 @@
         <!-- Warning Alert Banner -->
         <div
           v-if="stepWarning"
-          class="p-3.5 bg-amber-50 border border-amber-300 rounded-xl text-xs font-medium text-amber-800 flex items-center gap-2.5"
+          class="p-3.5 bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/30 rounded-xl text-xs font-medium text-amber-800 dark:text-amber-300 flex items-center gap-2.5"
         >
           <AppIcon
             name="warning"
-            class="w-4 h-4 text-amber-600 flex-shrink-0"
+            class="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0"
           />
           <span>{{ stepWarning }}</span>
         </div>
@@ -196,30 +196,30 @@
       <!-- RIWAYAT FOLLOW-UP & LOG AKTIVITAS -->
       <div
         v-if="historyList.length > 0"
-        class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4"
+        class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-xs space-y-4 transition-colors"
       >
         <div
-          class="flex items-center justify-between border-b border-slate-100 pb-3"
+          class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3"
         >
           <div>
-            <h2 class="font-semibold text-slate-800 text-base">
+            <h2 class="font-semibold text-slate-800 dark:text-slate-100 text-base">
               Riwayat Aktivitas
             </h2>
           </div>
           <span
-            class="text-xs font-semibold px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-full"
+            class="text-xs font-semibold px-3 py-1 bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 rounded-full"
           >
             {{ historyList.length }} Catatan Aktivitas
           </span>
         </div>
 
-        <div class="relative border-l-2 border-slate-200 ml-3 space-y-4 py-1">
+        <div class="relative border-l-2 border-slate-200 dark:border-slate-700 ml-3 space-y-4 py-1">
           <div v-for="(h, idx) in historyList" :key="idx" class="relative pl-6">
             <div
-              class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-white border-2 border-amber-500"
+              class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-white dark:bg-[#111827] border-2 border-amber-500"
             ></div>
             <div
-              class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-1"
+              class="bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 rounded-xl p-3 space-y-1"
             >
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -231,7 +231,7 @@
                   </span>
                   <span
                     v-if="h.aktivitas && h.aktivitas !== '-'"
-                    class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-700 uppercase"
+                    class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 uppercase"
                   >
                     {{ h.aktivitas }}
                   </span>
@@ -240,7 +240,7 @@
                   h.tgl
                 }}</span>
               </div>
-              <p class="text-xs text-slate-700 leading-relaxed font-medium">
+              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
                 {{ h.keterangan }}
               </p>
               <span class="text-[11px] text-slate-400 block"
@@ -251,35 +251,33 @@
         </div>
       </div>
 
-      <!-- ========================================================================= -->
       <!-- PANEL 1: LEADS (DATA KONTAK AWAL) -->
-      <!-- ========================================================================= -->
       <div
         v-if="activeTab === 'Leads'"
-        class="bg-white rounded-2xl border border-amber-200 p-6 shadow-xs space-y-5"
+        class="bg-white dark:bg-[#111827] rounded-2xl border border-amber-200 dark:border-amber-500/30 p-6 shadow-xs space-y-5 transition-colors"
       >
         <div
-          class="flex items-center justify-between border-b border-slate-100 pb-3"
+          class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3"
         >
           <div class="flex items-center gap-2">
             <span
               class="w-7 h-7 rounded-full bg-amber-500 text-white font-bold text-xs flex items-center justify-center"
               >1</span
             >
-            <h2 class="font-bold text-slate-800 text-base">
+            <h2 class="font-bold text-slate-800 dark:text-slate-100 text-base">
               PANEL STEP 1 — LEADS (Data Kontak Awal)
             </h2>
           </div>
           <span
-            class="text-xs font-medium text-amber-800 bg-amber-50 px-3 py-1 rounded-lg border border-amber-200"
+            class="text-xs font-medium text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 px-3 py-1 rounded-lg border border-amber-200 dark:border-amber-500/30"
             >Status: Leads</span
           >
         </div>
 
         <div
-          class="p-3.5 bg-amber-50/60 border border-amber-200 rounded-xl text-xs text-amber-900 flex items-center gap-2"
+          class="p-3.5 bg-amber-50/60 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-xl text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2"
         >
-          <AppIcon name="info" class="w-4 h-4 text-amber-600 flex-shrink-0" />
+          <AppIcon name="info" class="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
           <span
             >Isi data kontak awal customer. Nomor HP dari sistem dikunci
             (readonly) demi validasi.</span
@@ -289,98 +287,94 @@
         <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
           <div>
             <label
-              class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1"
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
               >Nama Lengkap Customer <span class="text-rose-500">*</span></label
             >
             <input
               v-model="customerInfo.nama"
               type="text"
-              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-800"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100"
             />
           </div>
 
           <div>
             <label
-              class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1"
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
               >No. Handphone / WhatsApp (Readonly)</label
             >
             <input
               v-model="customerInfo.hp"
               type="text"
-              class="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 cursor-not-allowed"
+              class="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 cursor-not-allowed"
               readonly
             />
           </div>
         </div>
 
-        <!-- 3 Inputan Vertical: SOA, Aktifitas, Jenis Aplikasi (Baris ke Bawah) -->
         <div class="space-y-4 pt-1">
-          <!-- Input 1: SOA -->
           <div>
             <label
-              class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1"
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
             >
               SOA <span class="text-rose-500">*</span>
             </label>
             <select
               v-model="customerInfo.soa"
               @change="onCustomerSoaChange"
-              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
               required
             >
               <option value="">- Pilih SOA -</option>
               <option
                 v-for="soaOpt in soaList"
-                :key="soaOpt.id || soaOpt.code || soaOpt"
-                :value="String(soaOpt.id || soaOpt.code || soaOpt)"
+                :key="soaOpt.id || soaOpt.code || soaOpt.name || soaOpt"
+                :value="String(soaOpt.id || soaOpt.code || soaOpt.name || soaOpt)"
               >
-                {{ soaOpt.name || soaOpt }}
+                {{ typeof soaOpt === 'object' ? (soaOpt.name || soaOpt.nm_ref_cust || soaOpt.code) : soaOpt }}
               </option>
             </select>
           </div>
 
-          <!-- Input 2: Aktifitas -->
           <div>
             <label
-              class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1"
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
             >
               Aktifitas <span class="text-rose-500">*</span>
             </label>
             <select
               v-model="customerInfo.aktifitas"
-              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
               required
             >
               <option value="">- Pilih Aktifitas -</option>
               <option
                 v-for="aktOpt in availableCustomerAktifitasOptions"
-                :key="aktOpt.id || aktOpt.code || aktOpt"
-                :value="String(aktOpt.id || aktOpt.code || aktOpt)"
+                :key="aktOpt.id || aktOpt.code || aktOpt.name || aktOpt"
+                :value="String(aktOpt.id || aktOpt.code || aktOpt.name || aktOpt)"
               >
-                {{ aktOpt.name || aktOpt }}
+                {{ typeof aktOpt === 'object' ? (aktOpt.name || aktOpt.nm_ref_cust || aktOpt.code) : aktOpt }}
               </option>
             </select>
           </div>
 
-          <!-- Input 3: Jenis Aplikasi -->
           <div>
             <label
-              class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1"
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
             >
               Jenis Aplikasi <span class="text-rose-500">*</span>
             </label>
             <select
               v-model="customerInfo.jenisAplikasi"
-              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-all"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
               required
             >
               <option value="">- Pilih Jenis Aplikasi -</option>
               <option
                 v-for="jenisOpt in availableCustomerJenisAplikasiOptions"
-                :key="jenisOpt.id || jenisOpt.code || jenisOpt"
-                :value="String(jenisOpt.id || jenisOpt.code || jenisOpt)"
+                :key="jenisOpt.id || jenisOpt.code || jenisOpt.name || jenisOpt"
+                :value="String(jenisOpt.id || jenisOpt.code || jenisOpt.name || jenisOpt)"
               >
-                {{ jenisOpt.name || jenisOpt }}
+                {{ typeof jenisOpt === 'object' ? (jenisOpt.name || jenisOpt.code) : jenisOpt }}
               </option>
             </select>
           </div>
@@ -436,35 +430,33 @@
         </div>
       </div>
 
-      <!-- ========================================================================= -->
-      <!-- PANEL 2: PROSPEK (DATA ALAMAT & SERVE CONSULTATION)                       -->
-      <!-- ========================================================================= -->
+      <!-- PANEL 2: PROSPEK (DATA ALAMAT & SERVE CONSULTATION) -->
       <div
         v-else-if="activeTab === 'Prospect'"
-        class="bg-white rounded-2xl border border-blue-200 p-6 shadow-xs space-y-5"
+        class="bg-white dark:bg-[#111827] rounded-2xl border border-blue-200 dark:border-sky-500/30 p-6 shadow-xs space-y-5 transition-colors"
       >
         <div
-          class="flex items-center justify-between border-b border-slate-100 pb-3"
+          class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3"
         >
           <div class="flex items-center gap-2">
             <span
               class="w-7 h-7 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center"
               >2</span
             >
-            <h2 class="font-bold text-slate-800 text-base">
+            <h2 class="font-bold text-slate-800 dark:text-slate-100 text-base">
               PANEL STEP 2 — PROSPEK (Alamat & Konsultasi Taksiran)
             </h2>
           </div>
           <span
-            class="text-xs font-medium text-blue-800 bg-blue-50 px-3 py-1 rounded-lg border border-blue-200"
+            class="text-xs font-medium text-blue-800 dark:text-sky-300 bg-blue-50 dark:bg-sky-500/15 px-3 py-1 rounded-lg border border-blue-200 dark:border-sky-500/30"
             >Status: Prospek</span
           >
         </div>
 
         <div
-          class="p-3.5 bg-blue-50/60 border border-blue-200 rounded-xl text-xs text-blue-900 flex items-center gap-2"
+          class="p-3.5 bg-blue-50/60 dark:bg-sky-500/10 border border-blue-200 dark:border-sky-500/30 rounded-xl text-xs text-blue-900 dark:text-sky-200 flex items-center gap-2"
         >
-          <AppIcon name="pin" class="w-4 h-4 text-blue-600 flex-shrink-0" />
+          <AppIcon name="pin" class="w-4 h-4 text-blue-600 dark:text-sky-400 flex-shrink-0" />
           <span
             >Lengkapi alamat domisili customer dan catatan hasil konsultasi awal
             taksiran barang.</span
@@ -475,7 +467,7 @@
         <div class="space-y-4">
           <div>
             <label
-              class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1"
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
               >Jalan / Alamat Lengkap
               <span class="text-rose-500">*</span></label
             >
@@ -483,31 +475,31 @@
               v-model="customerInfo.alamat"
               type="text"
               placeholder="Jalan, Perumahan, No. Rumah"
-              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100"
             />
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-medium text-slate-500 mb-1"
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1"
                 >RT</label
               >
               <input
                 v-model="customerInfo.rt"
                 type="text"
                 placeholder="001"
-                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm"
+                class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100"
               />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-500 mb-1"
+              <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1"
                 >RW</label
               >
               <input
                 v-model="customerInfo.rw"
                 type="text"
                 placeholder="002"
-                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm"
+                class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100"
               />
             </div>
           </div>
@@ -516,10 +508,10 @@
             <!-- Search Select Kelurahan -->
             <div class="relative col-span-2 md:col-span-1">
               <label
-                class="text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1 flex items-center justify-between"
+                class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1 flex items-center justify-between"
               >
                 <span>Kelurahan</span>
-                <span class="text-amber-600 text-[10px] lowercase font-normal"
+                <span class="text-amber-600 dark:text-amber-400 text-[10px] lowercase font-normal"
                   >Cari Master</span
                 >
               </label>
@@ -531,7 +523,7 @@
                   @blur="onKelurahanBlur"
                   type="text"
                   placeholder="Ketik kelurahan..."
-                  class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-amber-200 focus:border-amber-500 outline-none"
+                  class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 focus:border-amber-500 outline-none"
                 />
                 <AppIcon
                   name="loader"
@@ -547,23 +539,23 @@
                   kelurahanList &&
                   kelurahanList.length > 0
                 "
-                class="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto divide-y divide-slate-100"
+                class="absolute left-0 right-0 top-full mt-1 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg z-50 max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"
               >
                 <div
                   v-for="(k, idx) in kelurahanList"
                   :key="idx"
                   @mousedown.prevent="onSelectKelurahan(k)"
-                  class="p-2.5 hover:bg-amber-50 cursor-pointer transition-all text-xs"
+                  class="p-2.5 hover:bg-amber-50 dark:hover:bg-slate-800 cursor-pointer transition-all text-xs"
                 >
-                  <div class="font-bold text-slate-800">
+                  <div class="font-bold text-slate-800 dark:text-slate-100">
                     {{ k.nm_kelurahan }}
                   </div>
                   <div
-                    class="text-slate-500 text-[11px] flex items-center gap-1"
+                    class="text-slate-500 dark:text-slate-400 text-[11px] flex items-center gap-1"
                   >
                     <span>Kec. {{ k.nm_kecamatan }}</span>
                     <span>•</span>
-                    <span class="text-amber-700 font-medium">{{
+                    <span class="text-amber-700 dark:text-amber-400 font-medium">{{
                       k.nm_kota
                     }}</span>
                   </div>
@@ -574,12 +566,12 @@
             <!-- Auto-filled Kecamatan -->
             <div>
               <label
-                class="block text-xs font-medium text-slate-500 mb-1 flex items-center justify-between"
+                class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1 flex items-center justify-between"
               >
                 <span>Kecamatan</span>
                 <span
                   v-if="customerInfo.kecamatan"
-                  class="text-[10px] text-emerald-600 font-semibold"
+                  class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold"
                   >Auto</span
                 >
               </label>
@@ -588,19 +580,19 @@
                 type="text"
                 placeholder="Kecamatan"
                 disabled
-                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-800"
+                class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-200"
               />
             </div>
 
             <!-- Auto-filled Kota -->
             <div class="col-span-2 md:col-span-1">
               <label
-                class="text-xs font-medium text-slate-500 mb-1 flex items-center justify-between"
+                class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1 flex items-center justify-between"
               >
                 <span>Kota / Kab</span>
                 <span
                   v-if="customerInfo.kd_kota || customerInfo.kota"
-                  class="text-[10px] text-emerald-600 font-semibold"
+                  class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold"
                   >Kode: {{ customerInfo.kd_kota || customerInfo.kota }}</span
                 >
               </label>
@@ -609,7 +601,7 @@
                 type="text"
                 placeholder="Kota / Kab"
                 disabled
-                class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-800"
+                class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-200"
               />
             </div>
           </div>
@@ -617,33 +609,33 @@
 
         <div>
           <label
-            class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1"
+            class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
             >Keterangan Aktivitas Prospek</label
           >
           <textarea
             v-model="customerInfo.keterangan"
             rows="2"
             placeholder="Hasil konsultasi taksiran atau respon customer..."
-            class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100"
           ></textarea>
         </div>
 
         <!-- Step Warning in Panel 2 -->
         <div
           v-if="stepWarning"
-          class="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center gap-2"
+          class="p-3 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 rounded-xl text-xs flex items-center gap-2"
         >
-          <AppIcon name="info" class="w-4 h-4 flex-shrink-0 text-rose-500" />
+          <AppIcon name="info" class="w-4 h-4 flex-shrink-0 text-rose-500 dark:text-rose-400" />
           <span>{{ stepWarning }}</span>
         </div>
 
         <div
-          class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100"
+          class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800"
         >
           <button
             @click="prevStep"
             type="button"
-            class="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
+            class="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <AppIcon name="arrow-left" class="w-4 h-4" />
             <span>Kembali</span>
@@ -654,7 +646,7 @@
             <button
               @click="submitWithStatus('Prospect', false, true)"
               type="button"
-              class="px-4 py-2 bg-blue-50 hover:bg-blue-100 active:scale-95 text-blue-800 border border-blue-200 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+              class="px-4 py-2 bg-blue-50 dark:bg-sky-500/15 hover:bg-blue-100 dark:hover:bg-sky-500/25 active:scale-95 text-blue-800 dark:text-sky-300 border border-blue-200 dark:border-sky-500/30 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
               :disabled="isSubmitting"
             >
               <AppIcon
@@ -688,36 +680,34 @@
         </div>
       </div>
 
-      <!-- ========================================================================= -->
-      <!-- PANEL 3: HOT PROSPEK (Detail Transaksi, Produk & Barang Jaminan DB)      -->
-      <!-- ========================================================================= -->
+      <!-- PANEL 3: HOT PROSPEK (Detail Transaksi, Produk & Barang Jaminan DB) -->
       <div
         v-else-if="activeTab === 'Hot Prospect'"
-        class="bg-white rounded-2xl border border-rose-200 p-6 shadow-xs space-y-6"
+        class="bg-white dark:bg-[#111827] rounded-2xl border border-rose-200 dark:border-rose-500/30 p-6 shadow-xs space-y-6 transition-colors"
       >
         <div
-          class="flex items-center justify-between border-b border-slate-100 pb-3"
+          class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3"
         >
           <div class="flex items-center gap-2">
             <span
               class="w-7 h-7 rounded-full bg-rose-600 text-white font-bold text-xs flex items-center justify-center"
               >3</span
             >
-            <h2 class="font-bold text-slate-800 text-base">
+            <h2 class="font-bold text-slate-800 dark:text-slate-100 text-base">
               PANEL STEP 3 — HOT PROSPEK (Detail Transaksi & Barang Jaminan DB)
             </h2>
           </div>
           <span
-            class="text-xs font-bold text-rose-800 bg-rose-50 px-3 py-1 rounded-lg border border-rose-200"
+            class="text-xs font-bold text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 px-3 py-1 rounded-lg border border-rose-200 dark:border-rose-500/30"
           >
             Status DB: {{ dbStatus }}
           </span>
         </div>
 
         <div
-          class="p-3.5 bg-rose-50/60 border border-rose-200 rounded-xl text-xs text-rose-900 flex items-center gap-2"
+          class="p-3.5 bg-rose-50/60 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 rounded-xl text-xs text-rose-900 dark:text-rose-200 flex items-center gap-2"
         >
-          <AppIcon name="flame" class="w-4 h-4 text-rose-600 flex-shrink-0" />
+          <AppIcon name="flame" class="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0" />
           <span
             >Langkah final sebelum realisasi SBG. Data produk & barang jaminan
             terhubung langsung ke Master Database Selada.</span
@@ -727,7 +717,7 @@
         <!-- 1. Pilihan Kartu Jenis Gadai (Gadai vs Cicilan) -->
         <div class="space-y-2">
           <label
-            class="block text-xs font-semibold text-slate-700 uppercase tracking-wider"
+            class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider"
           >
             Jenis Gadai <span class="text-rose-500">*</span>
           </label>
@@ -737,18 +727,18 @@
               class="p-4 rounded-xl border-2 text-center cursor-pointer transition-all"
               :class="
                 sbgData.jenisTransaksi === 'Gadai'
-                  ? 'border-amber-500 bg-amber-50/60 shadow-xs'
-                  : 'border-slate-200 hover:border-slate-300 bg-white'
+                  ? 'border-amber-500 bg-amber-50/60 dark:bg-amber-500/15 shadow-xs'
+                  : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-900'
               "
             >
-              <div class="text-2xl mb-1">
+              <div class="text-2xl mb-1 text-slate-800 dark:text-amber-400">
                 <AppIcon
                   name="diamond"
                   class="inline-block w-5 h-5 align-middle"
                 />
               </div>
-              <div class="font-bold text-sm text-slate-800">Gadai</div>
-              <div class="text-xs text-slate-500">Gadai Barang</div>
+              <div class="font-bold text-sm text-slate-800 dark:text-slate-100">Gadai</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Gadai Barang</div>
             </div>
 
             <div
@@ -756,39 +746,39 @@
               class="p-4 rounded-xl border-2 text-center cursor-pointer transition-all"
               :class="
                 sbgData.jenisTransaksi === 'Cicilan'
-                  ? 'border-amber-500 bg-amber-50/60 shadow-xs'
-                  : 'border-slate-200 hover:border-slate-300 bg-white'
+                  ? 'border-amber-500 bg-amber-50/60 dark:bg-amber-500/15 shadow-xs'
+                  : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-900'
               "
             >
-              <div class="text-2xl mb-1">
+              <div class="text-2xl mb-1 text-slate-800 dark:text-amber-400">
                 <AppIcon
                   name="card"
                   class="inline-block w-5 h-5 align-middle"
                 />
               </div>
-              <div class="font-bold text-sm text-slate-800">Cicilan</div>
-              <div class="text-xs text-slate-500">Cicil Barang</div>
+              <div class="font-bold text-sm text-slate-800 dark:text-slate-100">Cicilan</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Cicil Barang</div>
             </div>
           </div>
         </div>
 
         <!-- 2. Nama Produk dari Database (product.product_offerings) -->
         <div
-          class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100"
+          class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800"
         >
           <div>
             <label
-              class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1"
+              class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1"
             >
               Nama Produk <span class="text-rose-500">*</span>
-              <span class="text-[10px] text-amber-600 lowercase font-normal"
+              <span class="text-[10px] text-amber-600 dark:text-amber-400 lowercase font-normal"
                 >(dari Master DB)</span
               >
             </label>
             <select
               v-model="selectedProdukCode"
               @change="onProdukChange"
-              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100"
             >
               <option value="">-- Pilih Produk --</option>
               <option
@@ -802,7 +792,7 @@
           </div>
           <div>
             <label
-              class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1"
+              class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1"
             >
               Jenis Barang Jaminan <span class="text-rose-500">*</span>
             </label>
@@ -814,7 +804,7 @@
                 :class="
                   barangInfo.jenisBarang === 'Emas'
                     ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
                 "
               >
                 <span
@@ -831,7 +821,7 @@
                 :class="
                   barangInfo.jenisBarang === 'Elektronik'
                     ? 'bg-blue-600 text-white border-blue-700 shadow-xs'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
                 "
               >
                 <span
@@ -846,15 +836,15 @@
         </div>
 
         <!-- 3. CARI & PILIH BARANG JAMINAN DARI DATABASE -->
-        <div class="space-y-4 pt-2 border-t border-slate-100">
+        <div class="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800">
           <div class="flex items-center justify-between">
             <label
-              class="block text-xs font-semibold text-slate-700 uppercase tracking-wider"
+              class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider"
             >
               Cari & Pilih Barang Jaminan di Database
               <span class="text-rose-500">*</span>
             </label>
-            <span class="text-xs font-semibold text-slate-500">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {{
                 barangInfo.jenisBarang === "Emas"
                   ? "Master Emas DB"
@@ -865,10 +855,10 @@
 
           <!-- IF EMAS: Multiselect dari /api/taksiran/barang-emas -->
           <div v-if="barangInfo.jenisBarang === 'Emas'" class="space-y-3">
-            <label class="block text-xs font-medium text-slate-600">
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400">
               Pilih Barang Emas dari Database
               <span class="text-rose-500">*</span>
-              <span class="text-[11px] text-amber-600 font-normal ml-1"
+              <span class="text-[11px] text-amber-600 dark:text-amber-400 font-normal ml-1"
                 >(Bisa pilih lebih dari 1 barang)</span
               >
             </label>
@@ -876,12 +866,12 @@
             <!-- Chips barang emas terpilih -->
             <div
               v-if="selectedEmasItems.length > 0"
-              class="flex flex-wrap items-center gap-2 p-3 bg-amber-50/50 border border-amber-200 rounded-xl"
+              class="flex flex-wrap items-center gap-2 p-3 bg-amber-50/50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-xl"
             >
               <span
                 v-for="(it, idx) in selectedEmasItems"
                 :key="it.id_barang_detail || idx"
-                class="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-amber-300 text-amber-900 text-xs font-semibold rounded-lg"
+                class="inline-flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-300 text-xs font-semibold rounded-lg"
               >
                 {{ it.nama_barang }}
                 <button
@@ -896,7 +886,7 @@
 
             <!-- Daftar barang emas (checkbox) -->
             <div
-              class="max-h-56 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100"
+              class="max-h-56 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl divide-y divide-slate-100 dark:divide-slate-800"
             >
               <div
                 v-if="emasDbList.length === 0"
@@ -910,8 +900,8 @@
                 class="flex items-center gap-3 px-3.5 py-2.5 cursor-pointer transition-all text-sm"
                 :class="
                   isEmasSelected(b)
-                    ? 'bg-amber-50 text-amber-900'
-                    : 'hover:bg-slate-50 text-slate-700'
+                    ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-300'
+                    : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'
                 "
               >
                 <input
@@ -933,10 +923,10 @@
           <!-- IF ELEKTRONIK: Modal / Search dari /api/taksiran/barang-umum (Hanya 1 barang) -->
           <div v-else class="space-y-3">
             <div class="flex items-center justify-between">
-              <label class="block text-xs font-medium text-slate-600">
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400">
                 Pilih Barang Elektronik dari Master DB
                 <span class="text-rose-500">*</span>
-                <span class="text-[11px] text-blue-600 font-normal ml-1"
+                <span class="text-[11px] text-blue-600 dark:text-sky-400 font-normal ml-1"
                   >(Hanya 1 barang)</span
                 >
               </label>
@@ -955,12 +945,12 @@
             <!-- Chips list of selected electronic items -->
             <div
               v-if="selectedElekItems.length > 0"
-              class="flex flex-wrap items-center gap-2 p-3 bg-slate-50 border border-slate-200 rounded-xl min-h-[52px]"
+              class="flex flex-wrap items-center gap-2 p-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl min-h-[52px]"
             >
               <span
                 v-for="(it, idx) in selectedElekItems"
                 :key="idx"
-                class="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-blue-200 text-blue-900 text-xs font-semibold rounded-lg shadow-2xs"
+                class="inline-flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-slate-900 border border-blue-200 dark:border-sky-500/30 text-blue-900 dark:text-sky-300 text-xs font-semibold rounded-lg shadow-2xs"
               >
                 <span
                   ><AppIcon
@@ -987,9 +977,9 @@
             <div
               v-else
               @click="openElekDbSearchModal"
-              class="p-4 border-2 border-dashed border-slate-200 hover:border-blue-300 rounded-xl text-center text-slate-400 text-xs cursor-pointer hover:bg-blue-50/40 transition-all flex items-center justify-center gap-2"
+              class="p-4 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-sky-500/50 rounded-xl text-center text-slate-400 text-xs cursor-pointer hover:bg-blue-50/40 dark:hover:bg-sky-500/10 transition-all flex items-center justify-center gap-2"
             >
-              <AppIcon name="plus" class="w-4 h-4 text-blue-500" />
+              <AppIcon name="plus" class="w-4 h-4 text-blue-500 dark:text-sky-400" />
               <span
                 >Belum ada barang elektronik dipilih. Klik untuk mencari &
                 memilih 1 barang dari Master DB</span
@@ -999,15 +989,15 @@
         </div>
 
         <!-- 4. FOTO BARANG (Ambil Foto / Upload) -->
-        <div class="space-y-3 pt-2 border-t border-slate-100">
+        <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
           <label
-            class="block text-xs font-semibold text-slate-700 uppercase tracking-wider"
+            class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider"
           >
             Foto Barang Jaminan <span class="text-rose-500">*</span>
           </label>
           <div class="flex flex-wrap items-center gap-4">
             <div
-              class="w-24 h-24 rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden bg-slate-50"
+              class="w-24 h-24 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center overflow-hidden bg-slate-50 dark:bg-slate-900"
             >
               <img
                 v-if="barangFotoPreview"
@@ -1024,7 +1014,7 @@
             </div>
               <div class="flex items-center gap-2">
                 <label
-                  class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs transition-all"
+                  class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 dark:bg-amber-500 hover:bg-slate-900 dark:hover:bg-amber-600 text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs transition-all"
                 >
                   <AppIcon name="camera" class="w-4 h-4" />
                   {{ barangFotoPreview ? 'Ganti Foto' : 'Ambil / Upload Foto Barang' }}
@@ -1040,7 +1030,7 @@
                   v-if="barangFotoPreview"
                   type="button"
                   @click="removeBarangFoto"
-                  class="px-3 py-2 border border-rose-200 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5"
+                  class="px-3 py-2 border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5"
                   title="Hapus Foto"
                 >
                   <AppIcon name="trash" class="w-3.5 h-3.5" />
@@ -1054,10 +1044,10 @@
           </div>
 
         <!-- 5. KETERANGAN BARANG -->
-        <div class="space-y-4 pt-2 border-t border-slate-100">
+        <div class="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800">
           <div>
             <label
-              class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1"
+              class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1"
             >
               Keterangan Barang <span class="text-rose-500">*</span>
             </label>
@@ -1065,18 +1055,18 @@
               v-model="customerInfo.keteranganBarang"
               type="text"
               placeholder="Masukkan keterangan detail barang jaminan..."
-              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100"
             />
           </div>
         </div>
 
         <div
-          class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100"
+          class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800"
         >
           <button
             @click="prevStep"
             type="button"
-            class="px-4 py-2.5 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
+            class="px-4 py-2.5 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <AppIcon name="arrow-left" class="w-4 h-4" />
             <span>Kembali</span>
@@ -1086,7 +1076,7 @@
             <button
               @click="promptSubmitHotProspect"
               type="button"
-              class="px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-200 flex items-center gap-2 cursor-pointer transition-all"
+              class="px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-2 cursor-pointer transition-all"
               :disabled="isSubmitting"
             >
               <AppIcon
@@ -1101,37 +1091,35 @@
         </div>
       </div>
 
-      <!-- ========================================================================= -->
       <!-- PANEL 4: SBG / DEAL (FORM REALISASI AKAD & TRANSAKSI) -->
-      <!-- ========================================================================= -->
       <div
         v-else-if="activeTab === 'SBG'"
-        class="bg-white rounded-2xl border border-emerald-300 p-6 shadow-xs space-y-5"
+        class="bg-white dark:bg-[#111827] rounded-2xl border border-emerald-300 dark:border-emerald-500/30 p-6 shadow-xs space-y-5 transition-colors"
       >
         <div
-          class="flex items-center justify-between border-b border-slate-100 pb-3"
+          class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3"
         >
           <div class="flex items-center gap-2">
             <span
               class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center"
               >4</span
             >
-            <h2 class="font-bold text-slate-800 text-base">
+            <h2 class="font-bold text-slate-800 dark:text-slate-100 text-base">
               PANEL STEP 4 — SBG (Realisasi Transaksi Deal SBG)
             </h2>
           </div>
           <span
-            class="text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-300"
+            class="text-xs font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-500/15 px-3 py-1 rounded-lg border border-emerald-300 dark:border-emerald-500/30"
             >Status: SBG Deal</span
           >
         </div>
 
         <div
-          class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 flex items-center gap-2"
+          class="p-3.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-xl text-xs text-emerald-900 dark:text-emerald-200 flex items-center gap-2"
         >
           <AppIcon
             name="check-circle"
-            class="w-4 h-4 text-emerald-600 flex-shrink-0"
+            class="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0"
           />
           <span
             >Form pencairan Surat Bukti Gadai (SBG). Pastikan nomor SBG &
@@ -1142,39 +1130,39 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label
-              class="block text-xs font-semibold text-emerald-900 uppercase tracking-wider mb-1"
+              class="block text-xs font-semibold text-emerald-900 dark:text-emerald-300 uppercase tracking-wider mb-1"
               >Nomor SBG Transaksi <span class="text-rose-500">*</span></label
             >
             <input
               v-model="sbgData.noSbg"
               type="text"
               placeholder="SBG-202609-001"
-              class="w-full px-3.5 py-2.5 bg-white border border-emerald-300 rounded-xl text-sm font-mono font-bold text-emerald-900"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-500/40 rounded-xl text-sm font-mono font-bold text-emerald-900 dark:text-emerald-300"
               required
             />
           </div>
 
           <div>
             <label
-              class="block text-xs font-semibold text-emerald-900 uppercase tracking-wider mb-1"
+              class="block text-xs font-semibold text-emerald-900 dark:text-emerald-300 uppercase tracking-wider mb-1"
               >Skema Transaksi</label
             >
             <input
               v-model="sbgData.jenisTransaksi"
               type="text"
-              class="w-full px-3.5 py-2.5 bg-slate-50 border border-emerald-300 rounded-xl text-sm font-medium text-emerald-900"
+              class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border border-emerald-300 dark:border-emerald-500/40 rounded-xl text-sm font-medium text-emerald-900 dark:text-emerald-200"
               readonly
             />
           </div>
 
           <div>
             <label
-              class="block text-xs font-semibold text-emerald-900 uppercase tracking-wider mb-1"
+              class="block text-xs font-semibold text-emerald-900 dark:text-emerald-300 uppercase tracking-wider mb-1"
               >Jenis Produk Gadai</label
             >
             <select
               v-model="sbgData.jenisBarang"
-              class="w-full px-3.5 py-2.5 bg-white border border-emerald-300 rounded-xl text-sm font-medium text-emerald-900"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-500/40 rounded-xl text-sm font-medium text-emerald-900 dark:text-emerald-200"
             >
               <option value="Emas">Emas / Perhiasan</option>
               <option value="Kendaraan">Kendaraan (Motor/Mobil)</option>
@@ -1185,63 +1173,63 @@
 
         <div>
           <label
-            class="block text-xs font-semibold text-emerald-900 uppercase tracking-wider mb-1"
+            class="block text-xs font-semibold text-emerald-900 dark:text-emerald-300 uppercase tracking-wider mb-1"
             >Deskripsi Barang Gadai SBG</label
           >
           <input
             v-model="sbgData.deskripsiBarang"
             type="text"
             placeholder="Deskripsi barang jaminan akad..."
-            class="w-full px-3.5 py-2.5 bg-white border border-emerald-300 rounded-xl text-sm"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-500/40 rounded-xl text-sm text-slate-800 dark:text-slate-100"
           />
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label
-              class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1"
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
               >Tanggal Pencairan SBG</label
             >
             <input
               v-model="sbgData.tglPencairan"
               type="date"
-              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100"
             />
           </div>
 
           <div>
             <label
-              class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1"
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
               >Tanggal Jatuh Tempo</label
             >
             <input
               v-model="sbgData.tglJatuhTempo"
               type="date"
-              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100"
             />
           </div>
         </div>
 
         <div>
           <label
-            class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1"
+            class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
             >Catatan Realisasi SBG / Akad</label
           >
           <textarea
             v-model="sbgData.catatanSbg"
             rows="2"
             placeholder="Catatan transaksi deal SBG..."
-            class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100"
           ></textarea>
         </div>
 
         <div
-          class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100"
+          class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800"
         >
           <button
             @click="prevStep"
             type="button"
-            class="px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
+            class="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <AppIcon name="arrow-left" class="w-4 h-4" />
             <span>Kembali</span>
@@ -1250,7 +1238,7 @@
           <button
             @click="submitWithStatus('SBG', true)"
             type="button"
-            class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-100 flex items-center gap-1.5 cursor-pointer transition-all"
+            class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer transition-all"
             :disabled="isSubmitting"
           >
             <AppIcon
@@ -1263,21 +1251,21 @@
         </div>
       </div>
 
-      <!-- MODAL SEARCH BARANG ELEKTRONIK DARI DATABASE (MULTISELECT) -->
+      <!-- MODAL SEARCH BARANG ELEKTRONIK DARI DATABASE -->
       <ClientOnly>
         <Teleport to="body">
           <div
             v-if="showElekDbModal"
-            class="fixed inset-0 w-screen h-screen min-h-screen top-0 left-0 right-0 bottom-0 z-[9999] bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4 !mt-0 overflow-y-auto"
+            class="fixed inset-0 w-screen h-screen min-h-screen top-0 left-0 right-0 bottom-0 z-[9999] bg-slate-950/65 flex items-center justify-center p-4 !mt-0 overflow-y-auto"
           >
             <div
-              class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col my-auto"
+              class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col my-auto"
             >
               <div
-                class="flex items-center justify-between border-b border-slate-100 pb-3"
+                class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3"
               >
                 <div>
-                  <h3 class="font-bold text-slate-800 text-base">
+                  <h3 class="font-bold text-slate-800 dark:text-slate-100 text-base">
                     Cari & Pilih Barang Elektronik
                   </h3>
                   <p class="text-xs text-slate-400">
@@ -1286,7 +1274,7 @@
                 </div>
                 <button
                   @click="showElekDbModal = false"
-                  class="text-slate-400 hover:text-slate-600 p-1 text-lg cursor-pointer"
+                  class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 text-lg cursor-pointer"
                 >
                   <AppIcon name="close" class="w-4 h-4" />
                 </button>
@@ -1298,7 +1286,7 @@
                   @keyup.enter="searchElekDb"
                   type="text"
                   placeholder="Ketik merk / tipe HP, Laptop, TV, dsb..."
-                  class="flex-1 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                  class="flex-1 px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:focus:ring-sky-500/20"
                 />
                 <button
                   @click="searchElekDb"
@@ -1309,7 +1297,7 @@
               </div>
 
               <div
-                class="flex-1 overflow-y-auto space-y-2 pr-1 divide-y divide-slate-100"
+                class="flex-1 overflow-y-auto space-y-2 pr-1 divide-y divide-slate-100 dark:divide-slate-800"
               >
                 <div
                   v-if="isSearchingElekDb"
@@ -1334,8 +1322,8 @@
                   class="p-3 rounded-xl cursor-pointer transition-all flex items-center justify-between gap-3 border"
                   :class="
                     isElekSelected(item)
-                      ? 'bg-blue-50/80 border-blue-300 text-blue-900'
-                      : 'hover:bg-slate-50 border-transparent text-slate-800'
+                      ? 'bg-blue-50/80 dark:bg-sky-500/15 border-blue-300 dark:border-sky-500/40 text-blue-900 dark:text-sky-200'
+                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/50 border-transparent text-slate-800 dark:text-slate-100'
                   "
                 >
                   <div class="flex items-center gap-3">
@@ -1359,7 +1347,7 @@
                     <span class="text-xs text-slate-400 block"
                       >Taksiran Standar</span
                     >
-                    <span class="text-xs font-bold text-emerald-700"
+                    <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400"
                       >Rp
                       {{
                         Number(
@@ -1372,12 +1360,12 @@
               </div>
 
               <div
-                class="flex items-center justify-between pt-3 border-t border-slate-100"
+                class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800"
               >
-                <span class="text-xs text-slate-500 font-medium truncate">
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
                   <template v-if="selectedElekItems.length > 0">
                     Terpilih:
-                    <strong class="text-blue-600">{{
+                    <strong class="text-blue-600 dark:text-sky-400">{{
                       selectedElekItems[0].nm_barang ||
                       selectedElekItems[0].name
                     }}</strong>
@@ -1387,7 +1375,7 @@
                 <div class="flex items-center gap-2">
                   <button
                     @click="showElekDbModal = false"
-                    class="px-4 py-2 border border-slate-300 text-slate-600 rounded-xl text-xs font-semibold hover:bg-slate-50 cursor-pointer"
+                    class="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 rounded-xl text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
                   >
                     Batal
                   </button>
@@ -1403,38 +1391,38 @@
           </div>
         </Teleport>
       </ClientOnly>
-      <!-- MODAL KONFIRMASI SUBMIT HOT PROSPECT (TIDAK ADA PENGEMBALIAN) -->
+      <!-- MODAL KONFIRMASI SUBMIT HOT PROSPECT -->
       <ClientOnly>
         <Teleport to="body">
           <div
             v-if="showHotProspectConfirmModal"
-            class="fixed inset-0 w-screen h-screen min-h-screen top-0 left-0 right-0 bottom-0 z-[9999] bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4 !mt-0 overflow-y-auto"
+            class="fixed inset-0 w-screen h-screen min-h-screen top-0 left-0 right-0 bottom-0 z-[9999] bg-slate-950/65 flex items-center justify-center p-4 !mt-0 overflow-y-auto"
           >
             <div
-              class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 my-auto"
+              class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 my-auto"
             >
               <div
-                class="flex items-center gap-3 text-rose-600 pb-2 border-b border-rose-100"
+                class="flex items-center gap-3 text-rose-600 dark:text-rose-400 pb-2 border-b border-rose-100 dark:border-rose-500/20"
               >
                 <div
-                  class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0"
+                  class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-500/20 flex items-center justify-center flex-shrink-0"
                 >
-                  <AppIcon name="warning" class="w-6 h-6 text-rose-600" />
+                  <AppIcon name="warning" class="w-6 h-6 text-rose-600 dark:text-rose-400" />
                 </div>
                 <div>
-                  <h3 class="font-bold text-slate-900 text-base">
+                  <h3 class="font-bold text-slate-900 dark:text-slate-100 text-base">
                     Konfirmasi Submit Hot Prospect
                   </h3>
-                  <p class="text-xs text-rose-600 font-semibold">
+                  <p class="text-xs text-rose-600 dark:text-rose-400 font-semibold">
                     Tindakan Ini Tidak Dapat Dibatalkan
                   </p>
                 </div>
               </div>
 
               <div
-                class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-900 leading-relaxed space-y-2"
+                class="p-3.5 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 rounded-xl text-xs text-rose-900 dark:text-rose-200 leading-relaxed space-y-2"
               >
-                <p class="font-bold flex items-center gap-1.5 text-rose-800">
+                <p class="font-bold flex items-center gap-1.5 text-rose-800 dark:text-rose-300">
                   <AppIcon name="warning" class="w-4 h-4" /> Peringatan
                   Penguncian Status:
                 </p>
@@ -1447,19 +1435,19 @@
               </div>
 
               <div
-                class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100"
+                class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100 dark:border-slate-800"
               >
                 <button
                   type="button"
                   @click="showHotProspectConfirmModal = false"
-                  class="px-4 py-2.5 border border-slate-300 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all cursor-pointer"
+                  class="px-4 py-2.5 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-all cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="button"
                   @click="confirmSubmitHotProspect"
-                  class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-200 transition-all cursor-pointer flex items-center gap-1.5"
+                  class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <span>Ya, Submit Hot Prospect</span>
                   <AppIcon name="check" class="w-4 h-4" />
@@ -1474,9 +1462,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, watch, onUnmounted } from "vue";
+import { ref, reactive, computed, watch, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useQueryClient } from "@tanstack/vue-query";
+import { useApi } from "~/composables/useApi";
+import { useInputRencanaMutation } from "~/composables/useRencanaMutations";
+import { useInquiryDetailQuery } from "~/composables/useRencanaQueries";
 import {
   useKelurahanQuery,
   useSumberCustQuery,
@@ -1489,6 +1480,7 @@ import {
   parseSoaText,
   parseAktifitasText,
   parseJenisAplikasiText,
+  resolveOptionValue,
 } from "~/utils/soa";
 import {
   compressImage,
@@ -1546,15 +1538,20 @@ const fetchCustomerHistory = async (targetId: string | number) => {
         let dateStr = "-";
         if (m.tgl_rencana) {
           try {
-            const d = new Date(m.tgl_rencana);
+            const rawStr = String(m.tgl_rencana).trim();
+            const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(rawStr)
+              ? rawStr.replace(" ", "T")
+              : rawStr;
+            const d = new Date(normalized);
             if (!isNaN(d.getTime())) {
-              dateStr = d.toLocaleDateString("id-ID", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              });
+              dateStr =
+                d.toLocaleDateString("id-ID", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }) + " WIB";
             } else {
               dateStr = m.tgl_rencana;
             }
@@ -1599,7 +1596,7 @@ const customerInfo = reactive({
   statusRo: "Baru",
   alamat: "",
   rt: "",
-  hp: 0,
+  hp: "",
   rw: "",
   kelurahan: "",
   kecamatan: "",
@@ -1626,7 +1623,11 @@ const fetchDynamicSoaOptions = async () => {
     const { data } = await useApi<any>("/master/soa-options");
     if (data) {
       if (Array.isArray(data.soa) && data.soa.length > 0) {
-        dynamicSoaList.value = data.soa;
+        dynamicSoaList.value = data.soa.map((s: any) => ({
+          id: s.id,
+          code: s.code || s.kd_ref_cust,
+          name: s.name || s.nm_ref_cust,
+        }));
       }
       if (Array.isArray(data.aktifitas) && data.aktifitas.length > 0) {
         dynamicAktifitasList.value = data.aktifitas.map((a: any) => ({
@@ -1636,7 +1637,32 @@ const fetchDynamicSoaOptions = async () => {
         }));
       }
       if (Array.isArray(data.jenis_aplikasi) && data.jenis_aplikasi.length > 0) {
-        dynamicJenisList.value = data.jenis_aplikasi;
+        dynamicJenisList.value = data.jenis_aplikasi.map((j: any) => ({
+          id: j.id,
+          code: j.code,
+          name: j.name,
+        }));
+      }
+      if (customerInfo.soa) {
+        customerInfo.soa = resolveOptionValue(
+          customerInfo.soa,
+          dynamicSoaList.value,
+          DEFAULT_SOA_ITEMS,
+        );
+      }
+      if (customerInfo.aktifitas) {
+        customerInfo.aktifitas = resolveOptionValue(
+          customerInfo.aktifitas,
+          dynamicAktifitasList.value,
+          DEFAULT_AKTIFITAS_ITEMS,
+        );
+      }
+      if (customerInfo.jenisAplikasi) {
+        customerInfo.jenisAplikasi = resolveOptionValue(
+          customerInfo.jenisAplikasi,
+          dynamicJenisList.value,
+          DEFAULT_JENIS_APLIKASI_ITEMS,
+        );
       }
     }
   } catch (e) {
@@ -1997,6 +2023,8 @@ const isLoading = computed(() => {
   return isPendingInquiry.value;
 });
 
+const loadedInquiryId = ref<string | null>(null);
+
 watch(
   [sourcesQueryData, inquiryQueryData],
   ([sourcesRes, rawList]) => {
@@ -2012,15 +2040,19 @@ watch(
         (i: any) =>
           String(i.id_rencana) === String(id) ||
           String(i.id_customer) === String(id) ||
+          String(i.id_rencana_det) === String(id) ||
           String(i.id) === String(id),
       ) || rawList[0];
 
     if (found) {
+      const foundKey = String(found.id_rencana || found.id_customer || id || "");
+      const isInitialLoad = loadedInquiryId.value !== foundKey;
+
       customerInfo.id_customer =
         found.id_customer || found.id_rencana || found.id || 0;
       customerInfo.nama =
         found.nama || found.nm_customer || found.name || "Customer";
-      customerInfo.hp = found.hp || found.phone || found.no_hp || "";
+      customerInfo.hp = String(found.hp || found.phone || found.no_hp || "");
 
       const matchedSource = sources.find(
         (s: any) => s.kd_ref_cust === found.id_sumbercust,
@@ -2031,23 +2063,48 @@ watch(
         found.source ||
         "Walk In";
       const details = getRencanaDetails(found);
-      customerInfo.keterangan = details.keterangan_aktivitas;
-      customerInfo.keteranganBarang = details.keterangan_barang;
-      customerInfo.soa = details.soa;
-      customerInfo.aktifitas = details.aktifitas;
-      customerInfo.jenisAplikasi = details.jenis_aplikasi;
-      customerInfo.katcust = found.katcust || "1";
-      customerInfo.custType =
-        found.cust === "Baru" ? "Nasabah Baru" : "Pelanggan Lama";
 
-      customerInfo.alamat = found.alamat || "";
-      customerInfo.rt = found.rt || "";
-      customerInfo.rw = found.rw || "";
-      customerInfo.kelurahan = found.nm_kelurahan || found.kelurahan || "";
-      customerInfo.kecamatan = found.nm_kecamatan || found.kecamatan || "";
-      customerInfo.kota = found.kota || "";
-      customerInfo.kd_kota = found.kota || "";
-      customerInfo.nm_kota = found.nm_kota || "";
+      if (isInitialLoad) {
+        customerInfo.keterangan = details.keterangan_aktivitas;
+        customerInfo.keteranganBarang = details.keterangan_barang;
+      }
+
+      if (isInitialLoad || !customerInfo.soa) {
+        customerInfo.soa = resolveOptionValue(
+          details.soa,
+          dynamicSoaList.value,
+          DEFAULT_SOA_ITEMS,
+        );
+      }
+      if (isInitialLoad || !customerInfo.aktifitas) {
+        customerInfo.aktifitas = resolveOptionValue(
+          details.aktifitas,
+          dynamicAktifitasList.value,
+          DEFAULT_AKTIFITAS_ITEMS,
+        );
+      }
+      if (isInitialLoad || !customerInfo.jenisAplikasi) {
+        customerInfo.jenisAplikasi = resolveOptionValue(
+          details.jenis_aplikasi,
+          dynamicJenisList.value,
+          DEFAULT_JENIS_APLIKASI_ITEMS,
+        );
+      }
+
+      if (isInitialLoad) {
+        customerInfo.katcust = found.katcust || "1";
+        customerInfo.custType =
+          found.cust === "Baru" ? "Nasabah Baru" : "Pelanggan Lama";
+
+        customerInfo.alamat = found.alamat || "";
+        customerInfo.rt = found.rt || "";
+        customerInfo.rw = found.rw || "";
+        customerInfo.kelurahan = found.nm_kelurahan || found.kelurahan || "";
+        customerInfo.kecamatan = found.nm_kecamatan || found.kecamatan || "";
+        customerInfo.kota = found.kota || "";
+        customerInfo.kd_kota = found.kota || "";
+        customerInfo.nm_kota = found.nm_kota || "";
+      }
 
       // Restore foto barang jaminan from database (url_img), inquiry object, or client storage
       const existingFoto =
@@ -2056,14 +2113,16 @@ watch(
         found.gambar ||
         getFotoBarang(found.id_rencana) ||
         getFotoBarang(found.id_customer);
-      if (existingFoto) {
+      if (existingFoto && !barangFotoPreview.value) {
         barangFotoPreview.value = existingFoto;
         barangFotoBase64.value = existingFoto;
       }
 
       const statusFromDb = found.nama_hslaktiv || found.status || "Leads";
       dbStatus.value = statusFromDb;
-      form.newStatus = statusFromDb;
+      if (isInitialLoad) {
+        form.newStatus = statusFromDb;
+      }
 
       if (!hasInitializedTab.value) {
         const queryStep = route.query.step as string;
@@ -2117,12 +2176,15 @@ watch(
         }));
       }
 
-      // Init SBG defaults
-      sbgData.noSbg = `SBG-${new Date().getFullYear()}${(new Date().getMonth() + 1).toString().padStart(2, "0")}-${Math.floor(100 + Math.random() * 900)}`;
-      sbgData.deskripsiBarang =
-        customerInfo.keteranganBarang || "Barang Gadai Customer";
-      sbgData.catatanSbg = `Deal SBG untuk ${customerInfo.nama}`;
-      calculateSbgFees();
+      if (isInitialLoad) {
+        // Init SBG defaults
+        sbgData.noSbg = `SBG-${new Date().getFullYear()}${(new Date().getMonth() + 1).toString().padStart(2, "0")}-${Math.floor(100 + Math.random() * 900)}`;
+        sbgData.deskripsiBarang =
+          customerInfo.keteranganBarang || "Barang Gadai Customer";
+        sbgData.catatanSbg = `Deal SBG untuk ${customerInfo.nama}`;
+        calculateSbgFees();
+        loadedInquiryId.value = foundKey;
+      }
     }
   },
   { immediate: true },
@@ -2204,7 +2266,9 @@ const submitWithStatus = (
   form.newStatus = saveStatus;
   const hslAktivVal = statusMap[saveStatus] || 1;
 
-  let noteText = form.note || "";
+  let noteText = (form.note || "").trim();
+  const baseKet = (customerInfo.keterangan || "").trim();
+  let extraSummary = "";
   if (saveStatus === "Hot Prospect") {
     const prodObj = productOfferings.value.find(
       (p) => p.kd_produk === selectedProdukCode.value,
@@ -2219,9 +2283,14 @@ const submitWithStatus = (
           selectedElekItems.value[0]?.name ||
           barangInfo.tipeBarang ||
           "-";
-    noteText += ` | [${sbgData.jenisTransaksi || "Gadai"}${prodName ? " - " + prodName : ""}] ${barangInfo.jenisBarang}: ${itemNames}`;
+    extraSummary = `[${sbgData.jenisTransaksi || "Gadai"}${prodName ? " - " + prodName : ""}] ${barangInfo.jenisBarang}: ${itemNames}`;
   } else if (saveStatus === "SBG") {
-    noteText += ` | [${barangInfo.jenisBarang} - ${barangInfo.tipeBarang}] Nilai Taksiran Rp ${(barangInfo.nilaiTaksiran || 0).toLocaleString("id-ID")} | UP Rp ${(sbgData.nominalUp || 0).toLocaleString("id-ID")} | Sewa Modal Rp ${(sbgData.sewaModal || 0).toLocaleString("id-ID")}`;
+    extraSummary = `[${barangInfo.jenisBarang} - ${barangInfo.tipeBarang}] Nilai Taksiran Rp ${(barangInfo.nilaiTaksiran || 0).toLocaleString("id-ID")} | UP Rp ${(sbgData.nominalUp || 0).toLocaleString("id-ID")} | Sewa Modal Rp ${(sbgData.sewaModal || 0).toLocaleString("id-ID")}${sbgData.catatanSbg ? " | " + sbgData.catatanSbg : ""}`;
+  }
+
+  let finalKet = baseKet || noteText;
+  if (extraSummary) {
+    finalKet = finalKet ? `${finalKet} | ${extraSummary}` : extraSummary;
   }
 
   const payload: any = {
@@ -2231,11 +2300,11 @@ const submitWithStatus = (
       customerInfo.id_customer ||
       (idRencana.value ? Number(idRencana.value) : 0),
     nm: customerInfo.nama,
-    hp: customerInfo.hp,
+    hp: String(customerInfo.hp || ""),
     sumbercust: customerInfo.soa || "Marketing",
     hslaktiv: hslAktivVal,
     katcust: customerInfo.katcust,
-    ket: customerInfo.keterangan.trim() || noteText,
+    ket: finalKet,
     // Always send exactly what the user typed so the backend never copies old metadata into it
     keterangan_barang: (customerInfo.keteranganBarang || "").trim(),
     tgl_rencana: form.tglFollowUp,
@@ -2251,6 +2320,11 @@ const submitWithStatus = (
     soa: customerInfo.soa,
     aktifitas: customerInfo.aktifitas,
     jenis_aplikasi: customerInfo.jenisAplikasi,
+    no_sbg: saveStatus === "SBG" ? sbgData.noSbg : undefined,
+    url_img: barangFotoBase64.value || undefined,
+    name_img: barangFotoBase64.value
+      ? `foto-barang-${idRencana.value || customerInfo.id_customer || Date.now()}.jpg`
+      : undefined,
   };
 
   inputRencanaMutate(payload, {
