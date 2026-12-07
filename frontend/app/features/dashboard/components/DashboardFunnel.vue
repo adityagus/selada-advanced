@@ -1,5 +1,4 @@
 <template>
-<<<<<<< Updated upstream
   <section
     aria-labelledby="sales-funnel-heading"
     class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-xs space-y-5 transition-colors"
@@ -89,97 +88,9 @@
             >
               {{ panel.overallRate }}%
             </span>
-=======
-  <div class="bg-white dark:bg-[#111827] rounded-3xl border border-slate-100 dark:border-slate-800 p-4 sm:p-6 shadow-xs space-y-6 transition-colors">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400">
-          <AppIcon name="user" class="w-4 h-4" />
-        </div>
-        <h3 class="font-semibold text-slate-800 dark:text-slate-100 text-lg">Sales Funnel</h3>
-      </div>
-      <button
-        @click="$emit('refresh')"
-        :disabled="isFetching"
-        class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl transition-all disabled:opacity-50 cursor-pointer"
-      >
-        <AppIcon name="refresh" class="w-3.5 h-3.5" :class="{ 'animate-spin': isFetching }" />
-        <span>{{ isFetching ? "Refetching..." : "Refresh Data" }}</span>
-      </button>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Column 1: Akumulasi Keseluruhan -->
-      <div class="bg-slate-50/80 dark:bg-slate-900/50 rounded-3xl p-4 sm:p-6 border border-slate-100/90 dark:border-slate-800 space-y-5">
-        <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100 text-center">
-          Akumulasi Keseluruhan
-        </h4>
-
-        <div class="flex">
-          <div class="sales-funnel" style="width: 100%; max-width: none">
-            <!-- Stage 1: Leads -->
-            <div class="relative flex items-center justify-between gap-3">
-              <div class="flex-1 flex justify-center">
-                <div
-                  class="bg-[#E50000] text-white text-xs font-bold py-2.5 px-4 rounded-t-md rounded-b-3xl text-center shadow-2xs transition-all duration-300 whitespace-nowrap"
-                  :style="{ width: getFunnelWidth(1, stats.leads, stats.leads) }"
-                >
-                  Leads - {{ stats.leads }}
-                </div>
-              </div>
-            </div>
-
-            <!-- Stage 2: Prospek -->
-            <div class="relative flex items-center justify-between gap-3">
-              <div class="flex-1 flex justify-center">
-                <div
-                  class="bg-[#8B0000] text-white text-xs font-bold py-2.5 px-4 rounded-b-3xl text-center shadow-2xs transition-all duration-300 whitespace-nowrap"
-                  :style="{ width: getFunnelWidth(2, stats.prospect, stats.leads) }"
-                >
-                  Prospek - {{ stats.prospect }}
-                </div>
-              </div>
-            </div>
-
-            <!-- Stage 3: Hot Prospek -->
-            <div class="relative flex items-center justify-between gap-3">
-              <div class="flex-1 flex justify-center">
-                <div
-                  class="bg-[#F59E0B] text-white text-xs font-bold py-2.5 px-4 rounded-b-3xl text-center shadow-2xs transition-all duration-300 whitespace-nowrap"
-                  :style="{ width: getFunnelWidth(3, stats.hotprospect, stats.prospect || stats.leads) }"
-                >
-                  Hot Prospek - {{ stats.hotprospect }}
-                </div>
-              </div>
-            </div>
-
-            <!-- Stage 4: DO -->
-            <div class="relative flex items-center justify-between gap-3">
-              <div class="flex-1 flex justify-center">
-                <div
-                  class="bg-[#00C853] text-white text-xs font-bold py-2.5 px-4 rounded-b-3xl text-center shadow-2xs transition-all duration-300 whitespace-nowrap"
-                  :style="{ width: getFunnelWidth(4, stats.sbg, stats.hotprospect || stats.leads) }"
-                >
-                  DO - {{ stats.sbg }}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="sales-percent flex flex-col justify-around">
-            <div class="w-16 text-right font-semibold text-xs text-red-500 dark:text-red-400 flex items-center justify-end gap-0.5 whitespace-nowrap">
-              {{ calcDrop(stats.prospect, stats.leads) }}
-            </div>
-            <div class="w-16 text-right font-semibold text-xs text-amber-500 dark:text-amber-400 flex items-center justify-end gap-0.5 whitespace-nowrap">
-              {{ calcDrop(stats.hotprospect, stats.prospect) }}
-            </div>
-            <div class="w-16 text-right font-semibold text-xs text-green-500 dark:text-emerald-400 flex items-center justify-end gap-0.5 whitespace-nowrap">
-              {{ calcDrop(stats.sbg, stats.hotprospect) }}
-            </div>
->>>>>>> Stashed changes
           </div>
         </div>
 
-<<<<<<< Updated upstream
         <!-- Empty State -->
         <div
           v-if="panel.totalVolume === 0"
@@ -209,24 +120,6 @@
                   <span class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
                     {{ stage.label }}
                   </span>
-=======
-      <!-- Column 2: Bulan ini -->
-      <div class="bg-slate-50/80 dark:bg-slate-900/50 rounded-3xl p-4 sm:p-6 border border-slate-100/90 dark:border-slate-800 space-y-5">
-        <h4 class="text-sm font-bold text-slate-800 dark:text-slate-100 text-center">
-          Bulan ini
-        </h4>
-
-        <div class="flex">
-          <div class="sales-funnel" style="width: 100%; max-width: none">
-            <!-- Stage 1: Leads -->
-            <div class="relative flex items-center justify-between gap-3">
-              <div class="flex-1 flex justify-center">
-                <div
-                  class="bg-[#E50000] text-white text-xs font-bold py-2.5 px-4 rounded-t-md rounded-b-3xl text-center shadow-2xs transition-all duration-300 whitespace-nowrap"
-                  :style="{ width: getFunnelWidth(1, monthlyFunnel.leads, monthlyFunnel.leads) }"
-                >
-                  Leads - {{ monthlyFunnel.leads }}
->>>>>>> Stashed changes
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0 tabular-nums">
@@ -249,7 +142,6 @@
               </div>
             </div>
 
-<<<<<<< Updated upstream
             <!-- Stage-to-Stage Conversion Connector -->
             <div
               v-if="idx < panel.stages.length - 1"
@@ -271,55 +163,6 @@
               </span>
             </div>
           </template>
-=======
-            <!-- Stage 2: Prospek -->
-            <div class="relative flex items-center justify-between gap-3">
-              <div class="flex-1 flex justify-center">
-                <div
-                  class="bg-[#8B0000] text-white text-xs font-bold py-2.5 px-4 rounded-b-3xl text-center shadow-2xs transition-all duration-300 whitespace-nowrap"
-                  :style="{ width: getFunnelWidth(2, monthlyFunnel.prospect, monthlyFunnel.leads) }"
-                >
-                  Prospek - {{ monthlyFunnel.prospect }}
-                </div>
-              </div>
-            </div>
-
-            <!-- Stage 3: Hot Prospek -->
-            <div class="relative flex items-center justify-between gap-3">
-              <div class="flex-1 flex justify-center">
-                <div
-                  class="bg-[#F59E0B] text-white text-xs font-bold py-2.5 px-4 rounded-b-3xl text-center shadow-2xs transition-all duration-300 whitespace-nowrap"
-                  :style="{ width: getFunnelWidth(3, monthlyFunnel.hotprospect, monthlyFunnel.prospect || monthlyFunnel.leads) }"
-                >
-                  Hot Prospek - {{ monthlyFunnel.hotprospect }}
-                </div>
-              </div>
-            </div>
-
-            <!-- Stage 4: DO -->
-            <div class="relative flex items-center justify-between gap-3">
-              <div class="flex-1 flex justify-center">
-                <div
-                  class="bg-[#00C853] text-white text-xs font-bold py-2.5 px-4 rounded-b-3xl text-center shadow-2xs transition-all duration-300 whitespace-nowrap"
-                  :style="{ width: getFunnelWidth(4, monthlyFunnel.sbg, monthlyFunnel.hotprospect || monthlyFunnel.leads) }"
-                >
-                  DO - {{ monthlyFunnel.sbg }}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="sales-percent flex flex-col justify-around">
-            <div class="w-16 text-right font-semibold text-xs text-red-500 dark:text-red-400 flex items-center justify-end gap-0.5 whitespace-nowrap">
-              {{ calcDrop(monthlyFunnel.prospect, monthlyFunnel.leads) }}
-            </div>
-            <div class="w-16 text-right font-semibold text-xs text-amber-500 dark:text-amber-400 flex items-center justify-end gap-0.5 whitespace-nowrap">
-              {{ calcDrop(monthlyFunnel.hotprospect, monthlyFunnel.prospect) }}
-            </div>
-            <div class="w-16 text-right font-semibold text-xs text-green-500 dark:text-emerald-400 flex items-center justify-end gap-0.5 whitespace-nowrap">
-              {{ calcDrop(monthlyFunnel.sbg, monthlyFunnel.hotprospect) }}
-            </div>
-          </div>
->>>>>>> Stashed changes
         </div>
       </div>
     </div>

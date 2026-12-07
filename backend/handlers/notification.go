@@ -47,8 +47,6 @@ func canUserBroadcast(c *gin.Context) bool {
 	return idJabatan == 74
 }
 
-<<<<<<< Updated upstream
-=======
 func buildFollowUpAlert(namaCustomer string, statusID int, statusName string, remDate time.Time, todayStr string) (nType, title, msg string) {
 	remDateStr := remDate.Format("2006-01-02")
 	formattedDate := remDate.Format("02 Jan 2006")
@@ -76,27 +74,16 @@ func buildFollowUpAlert(namaCustomer string, statusID int, statusName string, re
 	return nType, title, msg
 }
 
->>>>>>> Stashed changes
 func syncDomainNotifications(username, fkUser string) {
 	if config.DBSelada == nil || username == "" {
 		return
 	}
 
-<<<<<<< Updated upstream
-	now := time.Now()
-=======
 	now := nowWIBWallClock()
->>>>>>> Stashed changes
 	todayStr := now.Format("2006-01-02")
 	periodeKode := now.Format("2006-01")
 
 	// 1. Follow-up & Reminder Date Alerts from inquiry.tb_rencana + tb_rencana_det
-<<<<<<< Updated upstream
-	type followUpRow struct {
-		IDRencana    int       `gorm:"column:id_rencana"`
-		IDRencanaDet int       `gorm:"column:id_rencana_det"`
-		TglRencana   time.Time `gorm:"column:tgl_rencana"`
-=======
 	// Uses explicit tgl_followup when set; otherwise falls back to SLA offset from tgl_rencana:
 	// Hot Prospect (3): +1 day, Prospect (2): +2 days, Leads (1): +3 days.
 	effectiveFollowUpExpr := `COALESCE(
@@ -112,62 +99,27 @@ func syncDomainNotifications(username, fkUser string) {
 		IDRencana    int       `gorm:"column:id_rencana"`
 		IDRencanaDet int       `gorm:"column:id_rencana_det"`
 		FollowUpDate time.Time `gorm:"column:effective_followup_at"`
->>>>>>> Stashed changes
 		IDHslAktiv   int       `gorm:"column:id_hslaktiv"`
 		NamaCustomer string    `gorm:"column:nama_customer"`
 		NamaStatus   string    `gorm:"column:nama_hslaktiv"`
 	}
 	var followUps []followUpRow
 	_ = config.DBSelada.Table("inquiry.tb_rencana a").
-<<<<<<< Updated upstream
-		Select("a.id_rencana, rd.id_rencana_det, rd.tgl_rencana, rd.id_hslaktiv, COALESCE(b.nama, 'Customer') AS nama_customer, COALESCE(ha.nama_hslaktiv, '') AS nama_hslaktiv").
-=======
 		Select(fmt.Sprintf("a.id_rencana, rd.id_rencana_det, %s AS effective_followup_at, rd.id_hslaktiv, COALESCE(b.nama, 'Customer') AS nama_customer, COALESCE(ha.nama_hslaktiv, '') AS nama_hslaktiv", effectiveFollowUpExpr)).
->>>>>>> Stashed changes
 		Joins("JOIN master.tb_customer b ON b.id_customer = a.id_customer").
 		Joins("JOIN inquiry.tb_rencana_det rd ON rd.id_rencana = a.id_rencana").
 		Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) AS max_id FROM inquiry.tb_rencana_det GROUP BY id_rencana) latest ON rd.id_rencana_det = latest.max_id").
 		Joins("LEFT JOIN master.tb_hslaktiv ha ON ha.id_hslaktiv = rd.id_hslaktiv").
 		Where("LOWER(COALESCE(a.id_login, '')) = ?", username).
 		Where("rd.id_hslaktiv NOT IN (6, 7)").
-<<<<<<< Updated upstream
-		Where("DATE(rd.tgl_rencana) <= CURRENT_DATE OR rd.id_hslaktiv = 3").
-		Order("rd.tgl_rencana ASC").
-=======
 		Where(fmt.Sprintf("DATE(%s) <= ?", effectiveFollowUpExpr), todayStr).
 		Order("effective_followup_at ASC").
->>>>>>> Stashed changes
 		Limit(15).
 		Scan(&followUps).Error
 
 	for _, fu := range followUps {
-<<<<<<< Updated upstream
-		remDate := fu.TglRencana
-		remDateStr := remDate.Format("2006-01-02")
-		formattedDate := remDate.Format("02 Jan 2006")
-		statusLower := strings.ToLower(fu.NamaStatus)
-
-		nType := "info"
-		title := fmt.Sprintf("Reminder Follow-up (%s)", formattedDate)
-		msg := fmt.Sprintf("Jadwal follow-up customer %s pada %s.", fu.NamaCustomer, formattedDate)
-
-		if remDateStr < todayStr {
-			nType = "urgent"
-			title = fmt.Sprintf("Follow-up Terlewat (%s)", formattedDate)
-			msg = fmt.Sprintf("Prospek %s melewati jadwal follow-up (%s). Segera hubungi kembali!", fu.NamaCustomer, formattedDate)
-		} else if remDateStr == todayStr {
-			nType = "warning"
-			title = fmt.Sprintf("Jadwal Follow-up Hari Ini (%s)", formattedDate)
-			msg = fmt.Sprintf("Hari ini (%s) ada jadwal follow-up dengan %s.", formattedDate, fu.NamaCustomer)
-		} else if fu.IDHslAktiv == 3 || strings.Contains(statusLower, "hot") {
-			nType = "urgent"
-			title = fmt.Sprintf("Hot Prospect • Reminder %s", formattedDate)
-			msg = fmt.Sprintf("Prospek panas %s siap closing. Jadwal follow-up: %s.", fu.NamaCustomer, formattedDate)
-		}
-=======
 		remDate := fu.FollowUpDate
 		nType, title, msg := buildFollowUpAlert(fu.NamaCustomer, fu.IDHslAktiv, fu.NamaStatus, remDate, todayStr)
->>>>>>> Stashed changes
 
 		insertNotificationIfNotExists(models.Notification{
 			RecipientUsername: username,
@@ -177,11 +129,7 @@ func syncDomainNotifications(username, fkUser string) {
 			Message:           msg,
 			CustomerName:      fu.NamaCustomer,
 			ReminderDate:      &remDate,
-<<<<<<< Updated upstream
-			TargetLink:        "/inquiry",
-=======
 			TargetLink:        fmt.Sprintf("/input-rencana?id=%d", fu.IDRencana),
->>>>>>> Stashed changes
 			RefKey:            fmt.Sprintf("followup-%d-%s", fu.IDRencanaDet, todayStr),
 		})
 	}

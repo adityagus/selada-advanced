@@ -1,10 +1,7 @@
 package handlers
 
 import (
-<<<<<<< Updated upstream
-=======
 	"bytes"
->>>>>>> Stashed changes
 	"fmt"
 	"io"
 	"net/http"
@@ -61,19 +58,14 @@ func GetMyProfileHandler(c *gin.Context) {
 	cabang := c.GetString("cabang")
 	branchName := c.GetString("branch_name")
 	fkUser := c.GetString("fk_user")
-<<<<<<< Updated upstream
-=======
 	idJabatan := c.GetInt("id_jabatan")
 	nmJabatan := c.GetString("nm_jabatan")
->>>>>>> Stashed changes
 
 	if username == "" {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
 		return
 	}
 
-<<<<<<< Updated upstream
-=======
 	if config.DBMysqlPos == nil {
 		config.ConnectMySQLPos()
 	}
@@ -105,7 +97,6 @@ func GetMyProfileHandler(c *gin.Context) {
 		branchName = resolved
 	}
 
->>>>>>> Stashed changes
 	profile := models.UserProfile{
 		Username:    username,
 		EmployeeID:  parseEmployeeIDPtr(fkUser),
@@ -128,11 +119,8 @@ func GetMyProfileHandler(c *gin.Context) {
 		"display_name": profile.DisplayName,
 		"cabang":       cabang,
 		"branch_name":  branchName,
-<<<<<<< Updated upstream
-=======
 		"id_jabatan":   idJabatan,
 		"nm_jabatan":   nmJabatan,
->>>>>>> Stashed changes
 		"fk_user":      fkUser,
 		"employee_id":  profile.EmployeeID,
 		"phone":        profile.Phone,
@@ -278,14 +266,10 @@ func UploadAvatarHandler(c *gin.Context) {
 		if existing.AvatarURL != "" {
 			oldName := filepath.Base(strings.TrimPrefix(existing.AvatarURL, "/api/uploads/avatars/"))
 			if oldName != "" && oldName != "." && oldName != "/" {
-<<<<<<< Updated upstream
-				_ = config.DeleteObjectFromMinIO(c.Request.Context(), "avatars/"+oldName)
-=======
 				_ = config.DeleteObjectFromMinIO(c.Request.Context(), config.BuildMinIOObjectKey("avatars/"+oldName))
 				if config.GetMinIORoot() != "" {
 					_ = config.DeleteObjectFromMinIO(c.Request.Context(), "avatars/"+oldName)
 				}
->>>>>>> Stashed changes
 			}
 			removeOldAvatarFile(existing.AvatarURL)
 		}
@@ -296,17 +280,10 @@ func UploadAvatarHandler(c *gin.Context) {
 		safeUser = "user"
 	}
 	filename := fmt.Sprintf("%s_%d%s", safeUser, time.Now().UnixNano(), ext)
-<<<<<<< Updated upstream
-	objectKey := "avatars/" + filename
-
-	// Upload to MinIO under path avatars/<filename>; fallback to local disk if MinIO is unavailable
-	if minioErr := config.UploadObjectToMinIO(c.Request.Context(), objectKey, strings.NewReader(string(imgBytes)), int64(len(imgBytes)), contentType); minioErr != nil {
-=======
 	objectKey := config.BuildMinIOObjectKey("avatars/" + filename)
 
 	// Upload to MinIO under <S3_ROOT>/avatars/<filename>; fallback to local disk if MinIO is unavailable
 	if minioErr := config.UploadObjectToMinIO(c.Request.Context(), objectKey, bytes.NewReader(imgBytes), int64(len(imgBytes)), contentType); minioErr != nil {
->>>>>>> Stashed changes
 		if err := os.MkdirAll(avatarUploadDir, 0755); err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menyiapkan direktori upload"})
 			return
@@ -362,14 +339,10 @@ func DeleteAvatarHandler(c *gin.Context) {
 		if existing.AvatarURL != "" {
 			oldName := filepath.Base(strings.TrimPrefix(existing.AvatarURL, "/api/uploads/avatars/"))
 			if oldName != "" && oldName != "." && oldName != "/" {
-<<<<<<< Updated upstream
-				_ = config.DeleteObjectFromMinIO(c.Request.Context(), "avatars/"+oldName)
-=======
 				_ = config.DeleteObjectFromMinIO(c.Request.Context(), config.BuildMinIOObjectKey("avatars/"+oldName))
 				if config.GetMinIORoot() != "" {
 					_ = config.DeleteObjectFromMinIO(c.Request.Context(), "avatars/"+oldName)
 				}
->>>>>>> Stashed changes
 			}
 			removeOldAvatarFile(existing.AvatarURL)
 		}
@@ -395,18 +368,6 @@ func ServeAvatarHandler(c *gin.Context) {
 		return
 	}
 
-<<<<<<< Updated upstream
-	objectKey := "avatars/" + filename
-	if obj, info, err := config.GetObjectFromMinIO(c.Request.Context(), objectKey); err == nil {
-		defer obj.Close()
-		contentType := info.ContentType
-		if contentType == "" {
-			contentType = "image/jpeg"
-		}
-		c.Header("Cache-Control", "public, max-age=86400")
-		c.DataFromReader(http.StatusOK, info.Size, contentType, obj, nil)
-		return
-=======
 	keysToTry := []string{config.BuildMinIOObjectKey("avatars/" + filename)}
 	if config.GetMinIORoot() != "" {
 		keysToTry = append(keysToTry, "avatars/"+filename)
@@ -422,7 +383,6 @@ func ServeAvatarHandler(c *gin.Context) {
 			c.DataFromReader(http.StatusOK, info.Size, contentType, obj, nil)
 			return
 		}
->>>>>>> Stashed changes
 	}
 
 	fullPath := filepath.Join(avatarUploadDir, filename)

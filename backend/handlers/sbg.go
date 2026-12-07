@@ -425,17 +425,10 @@ func InputDOHandler(c *gin.Context) {
 	}
 
 	var found CustCheck
-<<<<<<< Updated upstream
-	err := config.DBSelada.Table("tb_rencana_det rd").
-		Select("rd.id_rencana, rd.id_rencana_det, c.nama, COALESCE(CAST(rd.ro AS TEXT), '0') as ro").
-		Joins("JOIN tb_rencana r ON rd.id_rencana = r.id_rencana").
-		Joins("JOIN tb_customer c ON r.id_customer = c.id_customer").
-=======
 	err := config.DBSelada.Table("inquiry.tb_rencana_det rd").
 		Select("rd.id_rencana, rd.id_rencana_det, c.nama, COALESCE(CAST(rd.ro AS TEXT), '0') as ro").
 		Joins("JOIN inquiry.tb_rencana r ON rd.id_rencana = r.id_rencana").
 		Joins("JOIN master.tb_customer c ON r.id_customer = c.id_customer").
->>>>>>> Stashed changes
 		Where("CAST(rd.id_rencana_det AS TEXT) = ? OR CAST(r.id_rencana AS TEXT) = ? OR CAST(r.id_customer AS TEXT) = ?", req.IDRendet, req.IDRendet, req.IDRendet).
 		Order("rd.id_rencana_det DESC").
 		Limit(1).
@@ -518,15 +511,9 @@ func GetInquiryContextHandler(c *gin.Context) {
 	var ctx InqCtx
 	err := config.DBSelada.Table("inquiry.tb_rencana_det rd").
 		Select("rd.id_rencana, rd.id_rencana_det, c.nama, c.hp, rd.ket_rencana, rd.ket_aktivitas, rd.id_hslaktiv, ha.nama_hslaktiv").
-<<<<<<< Updated upstream
-		Joins("JOIN tb_rencana r ON rd.id_rencana = r.id_rencana").
-		Joins("JOIN tb_customer c ON r.id_customer = c.id_customer").
-		Joins("LEFT JOIN tb_hslaktivitas ha ON ha.id_hslaktiv = rd.id_hslaktiv").
-=======
 		Joins("JOIN inquiry.tb_rencana r ON rd.id_rencana = r.id_rencana").
 		Joins("JOIN master.tb_customer c ON r.id_customer = c.id_customer").
 		Joins("LEFT JOIN master.tb_hslaktiv ha ON ha.id_hslaktiv = rd.id_hslaktiv").
->>>>>>> Stashed changes
 		Where("CAST(rd.id_rencana_det AS TEXT) = ? OR CAST(r.id_rencana AS TEXT) = ? OR CAST(r.id_customer AS TEXT) = ?", idVal, idVal, idVal).
 		Order("rd.id_rencana_det DESC").
 		Limit(1).

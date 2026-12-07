@@ -23,10 +23,7 @@ func SetupRouter() *gin.Engine {
 	r.POST("/api/login", middleware.LoginRateLimitMiddleware(10, time.Minute), handlers.LoginHandler)
 	r.POST("/api/logout", handlers.LogoutHandler)
 	r.GET("/api/uploads/avatars/:filename", handlers.ServeAvatarHandler)
-<<<<<<< Updated upstream
-=======
 	r.GET("/api/uploads/inquiry/*filepath", handlers.ServeInquiryImageHandler)
->>>>>>> Stashed changes
 
 	// Protected routes group
 	protected := r.Group("/api")

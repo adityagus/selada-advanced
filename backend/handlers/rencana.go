@@ -1,12 +1,9 @@
 package handlers
 
 import (
-<<<<<<< Updated upstream
-=======
 	"bytes"
 	"context"
 	"encoding/base64"
->>>>>>> Stashed changes
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -30,34 +27,10 @@ import (
 	"gorm.io/gorm"
 )
 
-<<<<<<< Updated upstream
-// normalizeMasterScalar converts legacy JSON-encoded master options into a plain scalar value.
-func normalizeMasterScalar(raw string) string {
-	trimmed := strings.TrimSpace(raw)
-	if trimmed == "" || !strings.HasPrefix(trimmed, "{") || !strings.HasSuffix(trimmed, "}") {
-		return trimmed
-	}
-
-	var obj map[string]interface{}
-	if err := json.Unmarshal([]byte(trimmed), &obj); err != nil {
-		return trimmed
-	}
-
-	for _, key := range []string{"id", "code", "kd_ref_cust", "name", "nm_ref_cust"} {
-		if val, ok := obj[key]; ok && val != nil {
-			str := strings.TrimSpace(fmt.Sprintf("%v", val))
-			if str != "" && str != "<nil>" {
-				return str
-			}
-		}
-	}
-	return trimmed
-=======
 func nowWIBWallClock() time.Time {
 	loc := time.FixedZone("WIB", 7*3600)
 	t := time.Now().In(loc)
 	return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), 0, time.UTC)
->>>>>>> Stashed changes
 }
 
 // InquiryCountsHandler returns the counts for badge indicators
@@ -240,21 +213,12 @@ func InquiryListHandler(c *gin.Context) {
 		targetUser = userParam
 	}
 
-<<<<<<< Updated upstream
-	baseQuery := config.DBSelada.Table("tb_rencana a").
-		Joins("JOIN tb_customer b ON b.id_customer = a.id_customer").
-		Joins("JOIN tb_rencana_det rd ON rd.id_rencana = a.id_rencana").
-		Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM tb_rencana_det GROUP BY id_rencana) latest ON rd.id_rencana_det = latest.max_id").
-		Joins("LEFT JOIN tb_hslaktivitas ha ON ha.id_hslaktiv = rd.id_hslaktiv").
-		Joins("LEFT JOIN tb_img img ON img.detren_img = rd.id_rencana_det")
-=======
 	baseQuery := config.DBSelada.Table("inquiry.tb_rencana a").
 		Joins("JOIN master.tb_customer b ON b.id_customer = a.id_customer").
 		Joins("JOIN inquiry.tb_rencana_det rd ON rd.id_rencana = a.id_rencana").
 		Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM inquiry.tb_rencana_det GROUP BY id_rencana) latest ON rd.id_rencana_det = latest.max_id").
 		Joins("LEFT JOIN master.tb_hslaktiv ha ON ha.id_hslaktiv = rd.id_hslaktiv").
 		Joins("LEFT JOIN LATERAL (SELECT i.url_img, i.name_img FROM inquiry.tb_img i JOIN inquiry.tb_rencana_det rd2 ON rd2.id_rencana_det = i.detren_img WHERE rd2.id_rencana = a.id_rencana AND (COALESCE(i.url_img, '') <> '' OR COALESCE(i.name_img, '') <> '') ORDER BY (rd2.id_rencana_det = rd.id_rencana_det) DESC, i.detren_img DESC LIMIT 1) img ON true")
->>>>>>> Stashed changes
 
 	idFilter := strings.TrimSpace(req.ID)
 	if idFilter == "" && searchParam == "" {
@@ -311,9 +275,6 @@ func InquiryListHandler(c *gin.Context) {
 			likeSearch := "%" + searchVal + "%"
 			baseQuery = baseQuery.Where("(b.nama ILIKE ? OR b.hp ILIKE ? OR ha.nama_hslaktiv ILIKE ? OR CAST(a.id_rencana AS TEXT) = ? OR CAST(a.id_customer AS TEXT) = ?)", likeSearch, likeSearch, likeSearch, searchVal, searchVal)
 		}
-<<<<<<< Updated upstream
-	}
-=======
 
 		if strings.EqualFold(c.Query("exclude_sbg"), "true") {
 			baseQuery = baseQuery.Where("rd.id_hslaktiv != ?", 7)
@@ -332,7 +293,7 @@ func InquiryListHandler(c *gin.Context) {
 				baseQuery = baseQuery.Where("LOWER(COALESCE(a.id_sumbercust, '')) IN ?", keys)
 			}
 		}
->>>>>>> Stashed changes
+	}
 
 	var totalRecords int64
 	if err := baseQuery.Session(&gorm.Session{}).Count(&totalRecords).Error; err != nil {
@@ -357,10 +318,7 @@ func InquiryListHandler(c *gin.Context) {
 		items[idx].IDSumbercust = normalizeMasterScalar(items[idx].IDSumbercust)
 		items[idx].Aktivitas = normalizeMasterScalar(items[idx].Aktivitas)
 		items[idx].Jenis = normalizeMasterScalar(items[idx].Jenis)
-<<<<<<< Updated upstream
-=======
 		items[idx].UrlImg = normalizeInquiryImageURL(items[idx].UrlImg, items[idx].NameImg)
->>>>>>> Stashed changes
 	}
 
 	c.JSON(http.StatusOK, gin.H{
@@ -771,10 +729,7 @@ func InputRencanaHandler(c *gin.Context) {
 	newRencanaDet := models.RencanaDet{
 		IDRencana:    targetIDRencana,
 		TglRencana:   nowWIBWallClock(),
-<<<<<<< Updated upstream
-=======
 		TglFollowUp:  tglFollowUp,
->>>>>>> Stashed changes
 		IDHslaktiv:   hslAktiv,
 		Status:       1,
 		KetRencana:   barangDescription,
@@ -801,13 +756,6 @@ func InputRencanaHandler(c *gin.Context) {
 		if err := tx.Table("inquiry.tb_img").Create(&imgRecord).Error; err != nil {
 			_ = tx.RollbackTo("sp_img").Error
 		}
-<<<<<<< Updated upstream
-		_ = tx.SavePoint("sp_img").Error
-		if err := tx.Table("tb_img").Create(&imgRecord).Error; err != nil {
-			_ = tx.RollbackTo("sp_img").Error
-		}
-=======
->>>>>>> Stashed changes
 	}
 
 	if err := tx.Commit().Error; err != nil {
@@ -924,12 +872,6 @@ func resolveSalesNumericIDs(userStr string) []int {
 		}
 	}
 	return result
-}
-
-func nowWIBWallClock() time.Time {
-	wib := time.FixedZone("WIB", 7*3600)
-	t := time.Now().In(wib)
-	return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), 0, time.UTC)
 }
 
 func getLeaderboardPosition(validIDs []int, tgl1Str, tgl2Str string) gin.H {
@@ -1181,15 +1123,9 @@ func fillSeladaPacing(pacingSelada map[string]float64, userStr, tgl1Str, tgl2Str
 		NoDO string `gorm:"column:no_do"`
 	}
 	var seladaRows []seladaBookingRow
-<<<<<<< Updated upstream
-	err := config.DBSelada.Table("tb_rencana_det rd").
-		Select("EXTRACT(DAY FROM rd.tgl_rencana)::int AS tgl_hari, TRIM(rd.no_do) AS no_do").
-		Joins("JOIN tb_rencana r ON rd.id_rencana = r.id_rencana").
-=======
 	err := config.DBSelada.Table("inquiry.tb_rencana_det rd").
 		Select("EXTRACT(DAY FROM rd.tgl_rencana)::int AS tgl_hari, TRIM(rd.no_do) AS no_do").
 		Joins("JOIN inquiry.tb_rencana r ON rd.id_rencana = r.id_rencana").
->>>>>>> Stashed changes
 		Where("r.id_login = ? AND rd.id_hslaktiv = 7 AND COALESCE(TRIM(rd.no_do), '') <> '' AND rd.tgl_rencana BETWEEN ? AND ?", userStr, tgl1Str, tgl2Str).
 		Scan(&seladaRows).Error
 	if err != nil || len(seladaRows) == 0 {
@@ -2010,17 +1946,10 @@ func fetchLiveFeeds(userStr, tgl1Str, tgl2Str string, rateForIncentive float64) 
 		CustomerNama string    `gorm:"column:customer_nama"`
 	}
 	var bookings []seladaBooking
-<<<<<<< Updated upstream
-	_ = config.DBSelada.Table("tb_rencana_det rd").
-		Select("rd.id_rencana_det, TRIM(rd.no_do) AS no_do, rd.tgl_rencana, COALESCE(rd.ket_rencana, '') AS ket_rencana, COALESCE(rd.id_produk, 0) AS id_produk, COALESCE(c.nama, 'Customer') AS customer_nama").
-		Joins("JOIN tb_rencana r ON rd.id_rencana = r.id_rencana").
-		Joins("LEFT JOIN tb_customer c ON r.id_customer = c.id_customer").
-=======
 	_ = config.DBSelada.Table("inquiry.tb_rencana_det rd").
 		Select("rd.id_rencana_det, TRIM(rd.no_do) AS no_do, rd.tgl_rencana, COALESCE(rd.ket_rencana, '') AS ket_rencana, COALESCE(rd.id_produk, 0) AS id_produk, COALESCE(c.nama, 'Customer') AS customer_nama").
 		Joins("JOIN inquiry.tb_rencana r ON rd.id_rencana = r.id_rencana").
 		Joins("LEFT JOIN master.tb_customer c ON r.id_customer = c.id_customer").
->>>>>>> Stashed changes
 		Where("r.id_login = ? AND rd.id_hslaktiv = 7 AND COALESCE(TRIM(rd.no_do), '') <> '' AND rd.tgl_rencana BETWEEN ? AND ?", userStr, tgl1Str, tgl2Str).
 		Order("rd.tgl_rencana DESC, rd.id_rencana_det DESC").
 		Limit(10).

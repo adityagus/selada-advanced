@@ -240,9 +240,6 @@
                   h.tgl
                 }}</span>
               </div>
-<<<<<<< Updated upstream
-              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
-=======
               <div
                 v-if="h.keterangan && h.keterangan.includes(' | ')"
                 class="flex flex-wrap gap-1.5 pt-0.5"
@@ -256,7 +253,6 @@
                 </span>
               </div>
               <p v-else class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
->>>>>>> Stashed changes
                 {{ h.keterangan }}
               </p>
               <span class="text-[11px] text-slate-400 block"
@@ -1495,10 +1491,7 @@ import { ref, reactive, computed, watch, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useQueryClient } from "@tanstack/vue-query";
 import { useApi } from "~/composables/useApi";
-<<<<<<< Updated upstream
-=======
 import { useAlert } from "~/composables/useAlert";
->>>>>>> Stashed changes
 import { useInputRencanaMutation } from "~/composables/useRencanaMutations";
 import { useInquiryDetailQuery } from "~/composables/useRencanaQueries";
 import {
@@ -1713,10 +1706,7 @@ const fetchDynamicSoaOptions = async () => {
           id: s.id,
           code: s.code || s.kd_ref_cust,
           name: s.name || s.nm_ref_cust,
-<<<<<<< Updated upstream
-=======
           application_source_id: s.application_source_id ?? null,
->>>>>>> Stashed changes
         }));
       }
       if (Array.isArray(data.aktifitas) && data.aktifitas.length > 0) {
@@ -1732,40 +1722,25 @@ const fetchDynamicSoaOptions = async () => {
           id: j.id,
           code: j.code,
           name: j.name,
-<<<<<<< Updated upstream
-=======
           application_source_id: j.application_source_id ?? null,
->>>>>>> Stashed changes
         }));
       }
       if (customerInfo.soa) {
         customerInfo.soa = resolveOptionValue(
           customerInfo.soa,
           dynamicSoaList.value,
-<<<<<<< Updated upstream
-          DEFAULT_SOA_ITEMS,
-=======
->>>>>>> Stashed changes
         );
       }
       if (customerInfo.aktifitas) {
         customerInfo.aktifitas = resolveOptionValue(
           customerInfo.aktifitas,
           dynamicAktifitasList.value,
-<<<<<<< Updated upstream
-          DEFAULT_AKTIFITAS_ITEMS,
-=======
->>>>>>> Stashed changes
         );
       }
       if (customerInfo.jenisAplikasi) {
         customerInfo.jenisAplikasi = resolveOptionValue(
           customerInfo.jenisAplikasi,
           dynamicJenisList.value,
-<<<<<<< Updated upstream
-          DEFAULT_JENIS_APLIKASI_ITEMS,
-=======
->>>>>>> Stashed changes
         );
       }
     }
@@ -2172,9 +2147,6 @@ watch(
       const details = getRencanaDetails(found);
 
       if (isInitialLoad) {
-<<<<<<< Updated upstream
-        customerInfo.keterangan = details.keterangan_aktivitas;
-=======
         const rawKetAkt = details.keterangan_aktivitas || "";
         if (rawKetAkt.startsWith("Jalan:") && rawKetAkt.includes("Keterangan:")) {
           const ketMatch = rawKetAkt.split(" | ").find((p: string) => p.startsWith("Keterangan:"));
@@ -2185,7 +2157,6 @@ watch(
         } else {
           customerInfo.keterangan = rawKetAkt;
         }
->>>>>>> Stashed changes
         customerInfo.keteranganBarang = details.keterangan_barang;
       }
 
@@ -2193,30 +2164,18 @@ watch(
         customerInfo.soa = resolveOptionValue(
           details.soa,
           dynamicSoaList.value,
-<<<<<<< Updated upstream
-          DEFAULT_SOA_ITEMS,
-=======
->>>>>>> Stashed changes
         );
       }
       if (isInitialLoad || !customerInfo.aktifitas) {
         customerInfo.aktifitas = resolveOptionValue(
           details.aktifitas,
           dynamicAktifitasList.value,
-<<<<<<< Updated upstream
-          DEFAULT_AKTIFITAS_ITEMS,
-=======
->>>>>>> Stashed changes
         );
       }
       if (isInitialLoad || !customerInfo.jenisAplikasi) {
         customerInfo.jenisAplikasi = resolveOptionValue(
           details.jenis_aplikasi,
           dynamicJenisList.value,
-<<<<<<< Updated upstream
-          DEFAULT_JENIS_APLIKASI_ITEMS,
-=======
->>>>>>> Stashed changes
         );
       }
 
@@ -2233,10 +2192,7 @@ watch(
         customerInfo.kota = found.kota || "";
         customerInfo.kd_kota = found.kota || "";
         customerInfo.nm_kota = found.nm_kota || "";
-<<<<<<< Updated upstream
-=======
         loadedInquiryId.value = foundKey;
->>>>>>> Stashed changes
       }
 
       // Restore foto barang jaminan from database (url_img), inquiry object, or client storage
@@ -2380,32 +2336,6 @@ const submitWithStatus = (
 
   let noteText = (form.note || "").trim();
   const baseKet = (customerInfo.keterangan || "").trim();
-<<<<<<< Updated upstream
-  let extraSummary = "";
-  if (saveStatus === "Hot Prospect") {
-    const prodObj = productOfferings.value.find(
-      (p) => p.kd_produk === selectedProdukCode.value,
-    );
-    const prodName = prodObj?.nm_produk || "";
-    const itemNames =
-      barangInfo.jenisBarang === "Emas"
-        ? selectedEmasItems.value.length > 0
-          ? selectedEmasItems.value.map((i) => i.nama_barang).join(", ")
-          : barangInfo.tipeBarang || "-"
-        : selectedElekItems.value[0]?.nm_barang ||
-          selectedElekItems.value[0]?.name ||
-          barangInfo.tipeBarang ||
-          "-";
-    extraSummary = `[${sbgData.jenisTransaksi || "Gadai"}${prodName ? " - " + prodName : ""}] ${barangInfo.jenisBarang}: ${itemNames}`;
-  } else if (saveStatus === "SBG") {
-    extraSummary = `[${barangInfo.jenisBarang} - ${barangInfo.tipeBarang}] Nilai Taksiran Rp ${(barangInfo.nilaiTaksiran || 0).toLocaleString("id-ID")} | UP Rp ${(sbgData.nominalUp || 0).toLocaleString("id-ID")} | Sewa Modal Rp ${(sbgData.sewaModal || 0).toLocaleString("id-ID")}${sbgData.catatanSbg ? " | " + sbgData.catatanSbg : ""}`;
-  }
-
-  let finalKet = baseKet || noteText;
-  if (extraSummary) {
-    finalKet = finalKet ? `${finalKet} | ${extraSummary}` : extraSummary;
-  }
-=======
   const docName =
     barangFotoName.value ||
     (barangFotoBase64.value
@@ -2414,7 +2344,6 @@ const submitWithStatus = (
 
   // Keep progress note strictly as what the user typed on the relevant step (empty if left blank)
   const finalKet = saveStatus === "Prospect" ? baseKet || noteText : noteText;
->>>>>>> Stashed changes
 
   const payload: any = {
     id_rencana: idRencana.value ? Number(idRencana.value) : undefined,
@@ -2446,13 +2375,7 @@ const submitWithStatus = (
     jenis_aplikasi: customerInfo.jenisAplikasi,
     no_sbg: saveStatus === "SBG" ? sbgData.noSbg : undefined,
     url_img: barangFotoBase64.value || undefined,
-<<<<<<< Updated upstream
-    name_img: barangFotoBase64.value
-      ? `foto-barang-${idRencana.value || customerInfo.id_customer || Date.now()}.jpg`
-      : undefined,
-=======
     name_img: barangFotoBase64.value ? docName : undefined,
->>>>>>> Stashed changes
   };
 
   inputRencanaMutate(payload, {

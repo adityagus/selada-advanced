@@ -117,8 +117,17 @@ func LoginHandler(c *gin.Context) {
 				hasher.Write([]byte(req.Pass))
 				md5Hash := fmt.Sprintf("%x", hasher.Sum(nil))
 
-				if md5Hash == user.Password {
+				if strings.EqualFold(md5Hash, strings.TrimSpace(user.Password)) {
 					passwordIsValid = true
+
+					// Auto-upgrade legacy MD5 hash to bcrypt on successful login
+					if hashedBytes, errHash := bcrypt.GenerateFromPassword([]byte(req.Pass), bcrypt.DefaultCost); errHash == nil {
+						if errUpd := config.DBMysqlPos.Table("tbl_user").
+							Where("LOWER(username) = LOWER(?) AND void = ?", user.Username, 1).
+							Update("password", string(hashedBytes)).Error; errUpd != nil {
+							log.Printf("LoginHandler failed to auto-upgrade MD5 password for %s: %v", user.Username, errUpd)
+						}
+					}
 				}
 			}
 

@@ -74,13 +74,6 @@ func (s *service) GetApplicationTypes(ctx context.Context) ([]ApplicationTypeRes
 }
 
 func (s *service) GetSoaOptions(ctx context.Context) (SoaOptionsResponse, error) {
-<<<<<<< Updated upstream
-	appSources, errApp := s.GetApplicationSources(ctx)
-	if errApp != nil {
-		log.Printf("GetSoaOptions: gagal memuat application_sources dari db_gadaimulia: %v", errApp)
-	}
-=======
->>>>>>> Stashed changes
 	refSources, errRef := s.GetReferenceSources(ctx)
 	if errRef != nil {
 		log.Printf("GetSoaOptions: gagal memuat reference_sources dari db_gadaimulia: %v", errRef)
@@ -90,20 +83,12 @@ func (s *service) GetSoaOptions(ctx context.Context) (SoaOptionsResponse, error)
 		log.Printf("GetSoaOptions: gagal memuat application_types dari db_gadaimulia: %v", errType)
 	}
 
-<<<<<<< Updated upstream
-	if appSources == nil {
-		appSources = []ApplicationSourceResponse{}
-	}
-=======
->>>>>>> Stashed changes
 	if refSources == nil {
 		refSources = []SumberCustResponse{}
 	}
 	if appTypes == nil {
 		appTypes = []ApplicationTypeResponse{}
 	}
-<<<<<<< Updated upstream
-=======
 
 	soaItems := make([]ApplicationSourceResponse, 0, len(refSources))
 	for _, r := range refSources {
@@ -114,7 +99,6 @@ func (s *service) GetSoaOptions(ctx context.Context) (SoaOptionsResponse, error)
 			ApplicationSourceID: r.ApplicationSourceID,
 		})
 	}
->>>>>>> Stashed changes
 
 	return SoaOptionsResponse{
 		SOA:           soaItems,

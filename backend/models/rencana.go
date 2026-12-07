@@ -19,17 +19,6 @@ func (Rencana) TableName() string {
 
 // RencanaDet represents the tb_rencana_det table in PostgreSQL Selada
 type RencanaDet struct {
-<<<<<<< Updated upstream
-	KetAktivitas string    `gorm:"column:ket_aktivitas"`
-	IDRencanaDet int       `gorm:"column:id_rencana_det;primaryKey;autoIncrement"`
-	IDRencana    int       `gorm:"column:id_rencana"`
-	TglRencana   time.Time `gorm:"column:tgl_rencana"`
-	KetRencana   string    `gorm:"column:ket_rencana"`
-	IDHslaktiv   int       `gorm:"column:id_hslaktiv"`
-	Status       int       `gorm:"column:status"`
-	RO           string    `gorm:"column:ro"`
-	NoDO         string    `gorm:"column:no_do"`
-=======
 	KetAktivitas string     `gorm:"column:ket_aktivitas"`
 	IDRencanaDet int        `gorm:"column:id_rencana_det;primaryKey;autoIncrement"`
 	IDRencana    int        `gorm:"column:id_rencana"`
@@ -40,7 +29,6 @@ type RencanaDet struct {
 	Status       int        `gorm:"column:status"`
 	RO           string     `gorm:"column:ro"`
 	NoDO         string     `gorm:"column:no_do"`
->>>>>>> Stashed changes
 }
 
 type ApplicationSource struct {

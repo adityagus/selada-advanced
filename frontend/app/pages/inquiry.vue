@@ -16,23 +16,6 @@
 
     <!-- Summary Metrics Bar -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-<<<<<<< Updated upstream
-      <div @click="selectedStatus = 'Leads'; fetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-amber-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-amber-400 bg-amber-50/20 dark:bg-amber-500/10': selectedStatus === 'Leads' }">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Leads</span>
-        <div class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">{{ summaryCounts.leads }}</div>
-      </div>
-      <div @click="selectedStatus = 'Prospect'; fetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-blue-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-blue-400 bg-blue-50/20 dark:bg-sky-500/10': selectedStatus === 'Prospect' }">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Prospect</span>
-        <div class="text-2xl font-bold text-blue-600 dark:text-sky-400 mt-1">{{ summaryCounts.prospect }}</div>
-      </div>
-      <div @click="selectedStatus = 'Hot Prospect'; fetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-rose-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-rose-400 bg-rose-50/20 dark:bg-rose-500/10': selectedStatus === 'Hot Prospect' }">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Hot Prospect</span>
-        <div class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">{{ summaryCounts.hotProspect }}</div>
-      </div>
-      <div @click="selectedStatus = 'all'; fetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-emerald-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-emerald-400 bg-emerald-50/20 dark:bg-emerald-500/10': selectedStatus === 'all' }">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Semua Active</span>
-        <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{{ summaryCounts.leads + summaryCounts.prospect + summaryCounts.hotProspect }}</div>
-=======
       <div @click="selectedStatus = 'all'; resetAndFetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-emerald-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-emerald-400 bg-emerald-50/20 dark:bg-emerald-500/10': selectedStatus === 'all' }">
         <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Semua Active</span>
         <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{{ summaryCounts.leads + summaryCounts.prospect + summaryCounts.hotProspect }}</div>
@@ -48,7 +31,6 @@
       <div @click="selectedStatus = 'Hot Prospect'; resetAndFetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-rose-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-rose-400 bg-rose-50/20 dark:bg-rose-500/10': selectedStatus === 'Hot Prospect' }">
         <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Hot Prospect</span>
         <div class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">{{ summaryCounts.hotProspect }}</div>
->>>>>>> Stashed changes
       </div>
     </div>
 
@@ -70,11 +52,7 @@
 
       <div class="w-full md:w-56">
         <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Filter Status</label>
-<<<<<<< Updated upstream
-        <select v-model="selectedStatus" @change="fetchInquiries" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all">
-=======
         <select v-model="selectedStatus" @change="resetAndFetchInquiries" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all">
->>>>>>> Stashed changes
           <option value="all">Semua Status Aktif</option>
           <option value="Leads">Leads</option>
           <option value="Prospect">Prospect</option>
@@ -84,11 +62,7 @@
 
       <div class="w-full md:w-48">
         <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Sumber Leads</label>
-<<<<<<< Updated upstream
-        <select v-model="selectedSource" @change="fetchInquiries" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all">
-=======
         <select v-model="selectedSource" @change="resetAndFetchInquiries" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all">
->>>>>>> Stashed changes
           <option value="all">Semua Sumber</option>
           <option v-for="s in sourcesList" :key="s" :value="s">{{ s }}</option>
         </select>
@@ -97,84 +71,10 @@
 
     <!-- Data Table Card -->
     <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden transition-colors">
-<<<<<<< Updated upstream
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
-          <thead>
-            <tr class="bg-slate-50/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              <th class="px-5 py-3.5">Tanggal</th>
-              <th class="px-5 py-3.5">Nama Customer</th>
-              <th class="px-5 py-3.5 text-center">Sumber</th>
-              <th class="px-5 py-3.5 text-center">Status</th>
-              <th class="px-5 py-3.5">Aktivitas Terakhir</th>
-              <th class="px-5 py-3.5">Keterangan Barang</th>
-              <th class="px-5 py-3.5 text-center">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
-            <tr v-if="isLoadingTable">
-              <td colspan="7" class="text-center py-8">
-                <AppIcon name="loader" class="w-6 h-6 text-amber-500 animate-spin mx-auto" />
-              </td>
-            </tr>
-            <tr v-else-if="inquiries.length === 0">
-              <td colspan="7" class="text-center py-8 text-slate-400 dark:text-slate-500 font-medium">
-                Tidak ada data inquiry ditemukan.
-              </td>
-            </tr>
-            <tr v-for="item in inquiries" :key="item.id_rencana" v-show="!isLoadingTable" class="hover:bg-amber-50/30 dark:hover:bg-slate-800/40 transition-all">
-              <td class="px-5 py-3.5 whitespace-nowrap text-slate-500 dark:text-slate-400">{{ formatDate(item.tgl_rencana) }}</td>
-              <td class="px-5 py-3.5 font-semibold text-slate-800 dark:text-slate-100">
-                {{ item.nama }}
-              </td>
-              <td class="px-5 py-3.5">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                  {{ item.source }}
-                </span>
-              </td>
-              <td class="px-5 py-3.5 text-center">
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider" :class="getStatusBadgeClass(item.status)">
-                  {{ item.status }}
-                </span>
-              </td>
-              <td class="px-5 py-3.5">
-                <div class="flex flex-col gap-1 max-w-xs">
-                  <p v-if="item.keterangan_aktivitas || item.ket_aktivitas" class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed font-normal" :title="item.keterangan_aktivitas || item.ket_aktivitas">
-                    {{ item.keterangan_aktivitas || item.ket_aktivitas }}
-                  </p>
-                  <span v-else-if="!item.aktivitas || item.aktivitas === '-'" class="text-xs text-slate-400 dark:text-slate-500">-</span>
-                </div>
-              </td>
-              <td class="px-5 py-3.5">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200">
-                  {{ item.keterangan_barang || '-' }}
-                </span>
-              </td>
-              <td class="px-5 py-3.5 text-center">
-                <div class="inline-flex items-center gap-1.5" >
-                  <NuxtLink :to="`/input-sbg?id=${item.id_rencana || item.id_customer}`" class="p-1.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 rounded-lg border border-emerald-200 dark:border-emerald-500/30 transition-all" title="Submit SBG" v-if="item.id_hslaktiv == 3">
-                    <AppIcon name="check-circle" class="w-4 h-4" />
-                  </NuxtLink>
-                  <NuxtLink :to="`/input-rencana?id=${item.id_rencana || item.id_customer}`" class="p-1.5 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/15 rounded-lg border border-amber-200 dark:border-amber-500/30 transition-all" title="Buka Halaman Progress & Form SBG" v-if="item.id_hslaktiv != 3">
-                    <AppIcon name="edit" class="w-4 h-4" />
-                  </NuxtLink>
-                  <button @click="showDetail(item)" class="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 transition-all" title="Detail">
-                    <AppIcon name="eye" class="w-4 h-4" />
-                  </button>
-                  <button @click="handleDelete(item.id_rencana)" class="p-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 rounded-lg border border-rose-200 dark:border-rose-500/30 transition-all" title="Hapus">
-                    <AppIcon name="trash" class="w-4 h-4" />
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-=======
       <!-- Loading State -->
       <div v-if="isLoadingTable" class="py-12 px-4 text-center">
         <AppIcon name="loader" class="w-7 h-7 text-amber-500 animate-spin mx-auto mb-2" />
         <span class="text-xs font-medium text-slate-400">Memuat data inquiry...</span>
->>>>>>> Stashed changes
       </div>
 
       <!-- Empty State -->
@@ -723,11 +623,7 @@ const onSoaChange = () => {
   form.jenisAplikasi = ''
 }
 
-<<<<<<< Updated upstream
-const sourcesList = ref<string[]>(DEFAULT_SOA_ITEMS.map((s) => s.name))
-=======
 const sourcesList = ref<string[]>([])
->>>>>>> Stashed changes
 
 onMounted(async () => {
   await fetchDynamicSoaOptions()
@@ -759,8 +655,6 @@ const fetchSummaryCounts = async () => {
   }
 }
 
-<<<<<<< Updated upstream
-=======
 const getSelectedSourceKeys = (): string => {
   if (selectedSource.value === 'all') return ''
   const matched = dynamicSoaList.value.find(
@@ -776,7 +670,6 @@ const getSelectedSourceKeys = (): string => {
     .join(',')
 }
 
->>>>>>> Stashed changes
 const fetchInquiries = async () => {
   isLoadingTable.value = true
   const statusParam = selectedStatus.value === 'all' ? '' : selectedStatus.value

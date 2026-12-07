@@ -69,15 +69,9 @@ export function resolveOptionValue(
   return candidates[0] || ''
 }
 
-<<<<<<< Updated upstream
-function parseLabel(val: unknown, dynamicList: MasterItem[] | undefined, defaults: MasterItem[]): string {
-  if (val === undefined || val === null || val === '' || val === '-') return '-'
-  const list = dynamicList && dynamicList.length > 0 ? [...dynamicList, ...defaults] : defaults
-=======
 function parseLabel(val: unknown, dynamicList: MasterItem[] | undefined): string {
   if (val === undefined || val === null || val === '' || val === '-') return '-'
   const list = dynamicList && dynamicList.length > 0 ? dynamicList : []
->>>>>>> Stashed changes
   const match = findMatchingItem(val, list)
   if (match) return match.name
   const candidates = extractCandidates(val)
@@ -85,25 +79,6 @@ function parseLabel(val: unknown, dynamicList: MasterItem[] | undefined): string
 }
 
 export function parseSoaText(val: unknown, dynamicList?: MasterItem[]): string {
-<<<<<<< Updated upstream
-  return parseLabel(val, dynamicList, DEFAULT_SOA_ITEMS)
-}
-
-export function parseAktifitasText(val: unknown, dynamicList?: MasterItem[]): string {
-  return parseLabel(val, dynamicList, DEFAULT_AKTIFITAS_ITEMS)
-}
-
-export function parseJenisAplikasiText(val: unknown, dynamicList?: MasterItem[]): string {
-  return parseLabel(val, dynamicList, DEFAULT_JENIS_APLIKASI_ITEMS)
-}
-
-export function getAktifitasOptions(_soa?: string, dynamicList?: MasterItem[]): MasterItem[] {
-  return dynamicList && dynamicList.length > 0 ? dynamicList : DEFAULT_AKTIFITAS_ITEMS
-}
-
-export function getJenisAplikasiOptions(_soa?: string, dynamicList?: MasterItem[]): MasterItem[] {
-  return dynamicList && dynamicList.length > 0 ? dynamicList : DEFAULT_JENIS_APLIKASI_ITEMS
-=======
   return parseLabel(val, dynamicList)
 }
 
@@ -154,5 +129,4 @@ export function getJenisAplikasiOptions(
   soaList?: MasterItem[]
 ): MasterItem[] {
   return filterBySelectedSoa(soa, dynamicList, soaList)
->>>>>>> Stashed changes
 }
