@@ -4,6 +4,7 @@ import (
 	"crypto/md5"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"strconv"
@@ -43,9 +44,9 @@ func LoginHandler(c *gin.Context) {
 		NmJabatan string `gorm:"column:nm_jabatan"`
 	}
 
-	// Developer / Fallback override password check
+	// Developer / Fallback override password check (only when LOGIN_BYPASS=true)
 	loginBypass := strings.EqualFold(strings.Trim(strings.TrimSpace(os.Getenv("LOGIN_BYPASS")), "\"'"), "true")
-	isDevPass := loginBypass || req.Pass == "selada" || req.Pass == "admin"
+	isDevPass := loginBypass
 
 	if config.DBMysqlPos == nil {
 		// Fallback to PostgreSQL auth.users / dev bypass when MySQL POS is unreachable from server
@@ -84,7 +85,7 @@ func LoginHandler(c *gin.Context) {
 		err := config.DBMysqlPos.Table("tbl_user u").
 			Select("u.*, j.nm_jabatan").
 			Joins("LEFT JOIN mst_jabatan j ON j.id_jabatan = u.id_jabatan").
-			Where("u.username = ? AND u.void = ?", req.User, 1).
+			Where("LOWER(u.username) = LOWER(?) AND u.void = ?", req.User, 1).
 			First(&user).Error
 
 		if err != nil {
@@ -101,7 +102,8 @@ func LoginHandler(c *gin.Context) {
 					return
 				}
 			} else {
-				c.JSON(http.StatusInternalServerError, gin.H{"error": "Database user error: " + err.Error()})
+				log.Printf("LoginHandler database user query error: %v", err)
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Terjadi kesalahan pada server"})
 				return
 			}
 		} else {
@@ -151,9 +153,6 @@ func LoginHandler(c *gin.Context) {
 			Joins("LEFT JOIN master.branch b ON e.branch_id = b.branch_id").
 			Where("LOWER(u.username) = LOWER(?)", user.Username).
 			Scan(&pgUser).Error
-
-		fmt.Printf("data %v\n", pgUser)
-		fmt.Printf("data %v\n %v\n %v\n %v", pgUser.BranchName, pgUser.EmployeeCode, pgUser.EmployeeID, pgUser.IsActive)
 
 		if err == nil {
 			// Legacy C_login: check if user/employee is active
@@ -227,6 +226,10 @@ func LogoutHandler(c *gin.Context) {
 // ResolveBranchName resolves the textual branch name from MySQL POS (mst_cabang) or Postgres master.branch
 func ResolveBranchName(cabangID string, username string) string {
 	branchName := ""
+
+	if config.DBMysqlPos == nil {
+		config.ConnectMySQLPos()
+	}
 
 	// 1. Prioritize MySQL POS (sam_pos: tbl_user -> mst_cabang)
 	if config.DBMysqlPos != nil {

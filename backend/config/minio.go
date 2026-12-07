@@ -19,27 +19,52 @@ var (
 
 // GetMinIOBucket returns the configured MinIO bucket name
 func GetMinIOBucket() string {
-	b := getEnv("MINIO_BUCKET", "selada-bucket")
+	b := getEnv("S3_BUCKET", "internal-gms")
 	if b == "" {
-		return "selada-bucket"
+		return "internal-gms"
 	}
 	return b
+}
+
+// GetMinIORoot returns the configured application root folder inside the bucket.
+func GetMinIORoot() string {
+	return strings.Trim(getEnv("S3_ROOT", ""), "/")
+}
+
+// BuildMinIOObjectKey prefixes subpath with S3_ROOT when configured.
+func BuildMinIOObjectKey(subpath string) string {
+	clean := strings.TrimLeft(subpath, "/")
+	if root := GetMinIORoot(); root != "" {
+		if clean == "" {
+			return root
+		}
+		return root + "/" + clean
+	}
+	return clean
 }
 
 // InitMinIO initializes the MinIO client singleton and ensures the target bucket exists.
 func InitMinIO() *minio.Client {
 	minioOnce.Do(func() {
-		endpoint := getEnv("MINIO_ENDPOINT", "")
-		accessKey := getEnv("MINIO_ACCESS_KEY", "")
-		secretKey := getEnv("MINIO_SECRET_KEY", "")
-		useSSL := strings.EqualFold(getEnv("MINIO_USE_SSL", "false"), "true")
+		endpoint := getEnv("S3_ENDPOINT", "")
+		accessKey := getEnv("S3_ACCESS_KEY_ID", "")
+		if accessKey == "" {
+			accessKey = getEnv("S3_ACCESS_KEY", "")
+		}
+		secretKey := getEnv("S3_SECRET_ACCESS_KEY", "")
+		if secretKey == "" {
+			secretKey = getEnv("S3_SECRET_KEY", "")
+		}
+		region := getEnv("S3_DEFAULT_REGION", "")
+		useSSL := strings.EqualFold(getEnv("S3_USE_SSL", "false"), "true")
+		usePathStyle := strings.EqualFold(getEnv("S3_USE_PATH_STYLE_ENDPOINT", "false"), "true")
 
 		if endpoint == "" || accessKey == "" || secretKey == "" {
-			log.Println("[MinIO] Konfigurasi MINIO_ENDPOINT/ACCESS_KEY/SECRET_KEY belum lengkap, fallback ke penyimpanan lokal")
+			log.Println("[MinIO] Konfigurasi S3_ENDPOINT/S3_ACCESS_KEY_ID/S3_SECRET_ACCESS_KEY belum lengkap, fallback ke penyimpanan lokal")
 			return
 		}
 
-		// Strip http:// or https:// if accidentally provided in MINIO_ENDPOINT
+		// Strip http:// or https:// if accidentally provided in S3_ENDPOINT
 		if strings.HasPrefix(endpoint, "https://") {
 			useSSL = true
 			endpoint = strings.TrimPrefix(endpoint, "https://")
@@ -49,9 +74,16 @@ func InitMinIO() *minio.Client {
 		}
 		endpoint = strings.TrimRight(endpoint, "/")
 
+		bucketLookup := minio.BucketLookupAuto
+		if usePathStyle {
+			bucketLookup = minio.BucketLookupPath
+		}
+
 		client, err := minio.New(endpoint, &minio.Options{
-			Creds:  credentials.NewStaticV4(accessKey, secretKey, ""),
-			Secure: useSSL,
+			Creds:        credentials.NewStaticV4(accessKey, secretKey, ""),
+			Secure:       useSSL,
+			Region:       region,
+			BucketLookup: bucketLookup,
 		})
 		if err != nil {
 			log.Printf("[MinIO] Gagal inisialisasi client (%s): %v", endpoint, err)
@@ -74,13 +106,13 @@ func InitMinIO() *minio.Client {
 		}
 
 		MinioClient = client
-		log.Printf("[MinIO] Terhubung ke %s (bucket: %s)", endpoint, bucket)
+		log.Printf("[MinIO] Terhubung ke %s (bucket: %s, root: %s)", endpoint, bucket, GetMinIORoot())
 	})
 
 	return MinioClient
 }
 
-// UploadObjectToMinIO uploads a stream to MinIO under the given objectKey (e.g. "avatars/user_123.jpg")
+// UploadObjectToMinIO uploads a stream to MinIO under the given objectKey (e.g. "selada/avatars/user_123.jpg")
 func UploadObjectToMinIO(ctx context.Context, objectKey string, reader io.Reader, size int64, contentType string) error {
 	client := InitMinIO()
 	if client == nil {
@@ -89,6 +121,9 @@ func UploadObjectToMinIO(ctx context.Context, objectKey string, reader io.Reader
 	_, err := client.PutObject(ctx, GetMinIOBucket(), objectKey, reader, size, minio.PutObjectOptions{
 		ContentType: contentType,
 	})
+	if err != nil {
+		log.Printf("[MinIO] Gagal upload %s ke bucket %s: %v", objectKey, GetMinIOBucket(), err)
+	}
 	return err
 }
 

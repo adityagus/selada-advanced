@@ -26,16 +26,27 @@ type TokenClaims struct {
 	Expiry     time.Time `json:"expiry"`
 }
 
-func getSecret() []byte {
-	secret := os.Getenv("JWT_SECRET")
+func getSecret() ([]byte, error) {
+	secret := strings.TrimSpace(os.Getenv("JWT_SECRET"))
 	if secret == "" {
-		secret = "super-secret-key-selada-v2-123456789"
+		return nil, errors.New("JWT_SECRET environment variable is not set")
 	}
-	return []byte(secret)
+	return []byte(secret), nil
+}
+
+// ValidateJWTSecret ensures JWT_SECRET is configured before serving requests.
+func ValidateJWTSecret() error {
+	_, err := getSecret()
+	return err
 }
 
 // GenerateToken creates a signed token string for a user session
 func GenerateToken(claims TokenClaims) (string, error) {
+	secret, err := getSecret()
+	if err != nil {
+		return "", err
+	}
+
 	claimsBytes, err := json.Marshal(claims)
 	if err != nil {
 		return "", err
@@ -45,7 +56,7 @@ func GenerateToken(claims TokenClaims) (string, error) {
 	payloadEncoded := base64.RawURLEncoding.EncodeToString(claimsBytes)
 
 	// Sign the encoded claims with HMAC-SHA256
-	h := hmac.New(sha256.New, getSecret())
+	h := hmac.New(sha256.New, secret)
 	h.Write([]byte(payloadEncoded))
 	signature := h.Sum(nil)
 	signatureEncoded := base64.RawURLEncoding.EncodeToString(signature)
@@ -57,6 +68,11 @@ func GenerateToken(claims TokenClaims) (string, error) {
 
 // ParseAndVerifyToken verifies the token signature and returns claims if valid
 func ParseAndVerifyToken(tokenStr string) (*TokenClaims, error) {
+	secret, err := getSecret()
+	if err != nil {
+		return nil, err
+	}
+
 	parts := strings.Split(tokenStr, ".")
 	if len(parts) != 2 {
 		return nil, errors.New("invalid token format")
@@ -66,7 +82,7 @@ func ParseAndVerifyToken(tokenStr string) (*TokenClaims, error) {
 	signatureEncoded := parts[1]
 
 	// Recalculate signature
-	h := hmac.New(sha256.New, getSecret())
+	h := hmac.New(sha256.New, secret)
 	h.Write([]byte(payloadEncoded))
 	expectedSignature := h.Sum(nil)
 	expectedSignatureEncoded := base64.RawURLEncoding.EncodeToString(expectedSignature)
@@ -115,7 +131,7 @@ func AuthMiddleware() gin.HandlerFunc {
 		tokenStr := parts[1]
 		claims, err := ParseAndVerifyToken(tokenStr)
 		if err != nil {
-			c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized: " + err.Error()})
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
 			c.Abort()
 			return
 		}

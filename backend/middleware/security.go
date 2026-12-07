@@ -29,34 +29,43 @@ func SecurityHeadersMiddleware() gin.HandlerFunc {
 func CORSMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		origin := c.Request.Header.Get("Origin")
-		allowedOriginsEnv := os.Getenv("ALLOWED_ORIGINS")
+		allowedOriginsEnv := strings.TrimSpace(os.Getenv("ALLOWED_ORIGINS"))
 
 		isAllowed := false
-		if allowedOriginsEnv == "" || allowedOriginsEnv == "*" {
-			isAllowed = true
-		} else if origin != "" {
-			allowedOrigins := strings.Split(allowedOriginsEnv, ",")
-			for _, o := range allowedOrigins {
-				oTrim := strings.TrimSpace(o)
-				if oTrim == "*" || origin == oTrim {
-					isAllowed = true
-					break
+		allowWildcard := false
+
+		if origin != "" && allowedOriginsEnv != "" {
+			if allowedOriginsEnv == "*" {
+				allowWildcard = true
+			} else {
+				allowedOrigins := strings.Split(allowedOriginsEnv, ",")
+				for _, o := range allowedOrigins {
+					oTrim := strings.TrimSpace(o)
+					if oTrim != "" && oTrim != "*" && origin == oTrim {
+						isAllowed = true
+						break
+					}
 				}
 			}
 		}
 
-		if isAllowed || origin != "" {
-			if origin != "" {
-				c.Header("Access-Control-Allow-Origin", origin)
-			} else {
-				c.Header("Access-Control-Allow-Origin", "*")
-			}
+		if isAllowed {
+			c.Header("Access-Control-Allow-Origin", origin)
+			c.Header("Vary", "Origin")
 			c.Header("Access-Control-Allow-Credentials", "true")
+			c.Header("Access-Control-Allow-Headers", "Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization, accept, origin, Cache-Control, X-Requested-With")
+			c.Header("Access-Control-Allow-Methods", "POST, HEAD, PATCH, OPTIONS, GET, PUT, DELETE")
+		} else if allowWildcard {
+			c.Header("Access-Control-Allow-Origin", "*")
 			c.Header("Access-Control-Allow-Headers", "Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization, accept, origin, Cache-Control, X-Requested-With")
 			c.Header("Access-Control-Allow-Methods", "POST, HEAD, PATCH, OPTIONS, GET, PUT, DELETE")
 		}
 
-		if c.Request.Method == "OPTIONS" {
+		if c.Request.Method == http.MethodOptions {
+			if origin != "" && !isAllowed && !allowWildcard {
+				c.AbortWithStatus(http.StatusForbidden)
+				return
+			}
 			c.AbortWithStatus(http.StatusNoContent)
 			return
 		}

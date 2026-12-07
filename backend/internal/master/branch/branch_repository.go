@@ -3,6 +3,9 @@ package branch
 import (
 	"context"
 	"fmt"
+	"strconv"
+
+	"go-api/config"
 
 	"gorm.io/gorm"
 )
@@ -40,10 +43,15 @@ func (r *repository) FindAll(ctx context.Context) ([]Branch, error) {
 func (r *repository) FindNameByCodeOrUser(ctx context.Context, branchCode, username string) (string, error) {
 	var branchName string
 
+	dbPOS := r.dbPOS
+	if dbPOS == nil {
+		dbPOS = config.ConnectMySQLPos()
+	}
+
 	// 1. Coba lookup via MySQL POS (tbl_user -> mst_cabang berdasarkan username atau branchCode)
-	if r.dbPOS != nil {
+	if dbPOS != nil {
 		if username != "" {
-			_ = r.dbPOS.WithContext(ctx).Table("tbl_user u").
+			_ = dbPOS.WithContext(ctx).Table("tbl_user u").
 				Select("c.nm_cabang").
 				Joins("JOIN mst_cabang c ON c.id_cabang = u.id_cabang OR c.nick_cabang = u.id_cabang").
 				Where("LOWER(u.username) = LOWER(?)", username).
@@ -55,7 +63,7 @@ func (r *repository) FindNameByCodeOrUser(ctx context.Context, branchCode, usern
 			}
 		}
 		if branchCode != "" {
-			_ = r.dbPOS.WithContext(ctx).Table("mst_cabang").
+			_ = dbPOS.WithContext(ctx).Table("mst_cabang").
 				Select("nm_cabang").
 				Where("id_cabang = ? OR nick_cabang = ?", branchCode, branchCode).
 				Limit(1).
@@ -71,13 +79,13 @@ func (r *repository) FindNameByCodeOrUser(ctx context.Context, branchCode, usern
 		return "", fmt.Errorf("postgres database is not initialized")
 	}
 
-	// 2. Coba lookup via auth.users -> employee -> branch di Postgres
+	// 2. Lookup via auth.users -> master.employee -> master.branch di Postgres
 	if username != "" {
 		err := r.dbPG.WithContext(ctx).
 			Table("auth.users u").
 			Select("b.branch_name").
-			Joins("JOIN master.employee e ON e.employee_id = u.employee_id").
-			Joins("JOIN master.branch b ON b.branch_id = e.branch_id").
+			Joins("LEFT JOIN master.employee e ON e.employee_id = u.employee_id").
+			Joins("JOIN master.branch b ON b.branch_id = COALESCE(e.branch_id, u.branch_id)").
 			Where("LOWER(u.username) = LOWER(?)", username).
 			Limit(1).
 			Pluck("b.branch_name", &branchName).Error
@@ -87,15 +95,19 @@ func (r *repository) FindNameByCodeOrUser(ctx context.Context, branchCode, usern
 		}
 	}
 
-	// 3. Coba lookup via branch_code atau branch_id di Postgres master.branch
+	// 3. Lookup via branch_code atau branch_id di Postgres master.branch
 	if branchCode != "" {
-		err := r.dbPG.WithContext(ctx).
+		query := r.dbPG.WithContext(ctx).
 			Table("master.branch").
-			Select("branch_name").
-			Where("branch_code = ? OR CAST(branch_id AS text) = ?", branchCode, branchCode).
-			Limit(1).
-			Pluck("branch_name", &branchName).Error
+			Select("branch_name")
 
+		if idInt, errConv := strconv.Atoi(branchCode); errConv == nil {
+			query = query.Where("branch_id = ? OR LOWER(branch_code) = LOWER(?)", idInt, branchCode)
+		} else {
+			query = query.Where("LOWER(branch_code) = LOWER(?) OR LOWER(branch_name) = LOWER(?)", branchCode, branchCode)
+		}
+
+		err := query.Limit(1).Pluck("branch_name", &branchName).Error
 		if err == nil && branchName != "" {
 			return branchName, nil
 		}

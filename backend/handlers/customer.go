@@ -43,6 +43,15 @@ type CustomerInquiryHistory struct {
 	NoSbg        string `json:"no_sbg" gorm:"column:no_sbg"`
 	Aktivitas    string `json:"aktivitas" gorm:"column:aktivitas"`
 	Jenis        string `json:"jenis" gorm:"column:jenis"`
+	Nama         string `json:"nama" gorm:"column:nama"`
+	Hp           string `json:"hp" gorm:"column:hp"`
+	Alamat       string `json:"alamat" gorm:"column:alamat"`
+	Rt           string `json:"rt" gorm:"column:rt"`
+	Rw           string `json:"rw" gorm:"column:rw"`
+	Kelurahan    string `json:"kelurahan" gorm:"column:kelurahan"`
+	Kecamatan    string `json:"kecamatan" gorm:"column:kecamatan"`
+	Kota         string `json:"kota" gorm:"column:kota"`
+	NameImg      string `json:"name_img" gorm:"column:name_img"`
 }
 
 // GetCustomerListHandler fetches Customer & CIF records from database
@@ -83,7 +92,7 @@ func GetCustomerListHandler(c *gin.Context) {
 		targetUser = userParam
 	}
 
-	baseQuery := config.DBSelada.Table("tb_customer c").
+	baseQuery := config.DBSelada.Table("master.tb_customer c").
 		Select(`
 			c.id_customer,
 			COALESCE(c.identitas, '') as identitas,
@@ -102,20 +111,20 @@ func GetCustomerListHandler(c *gin.Context) {
 		`).
 		Joins(`LEFT JOIN (
 			SELECT r1.id_customer, MAX(r1.id_rencana) as max_id_rencana
-			FROM tb_rencana r1
+			FROM inquiry.tb_rencana r1
 			GROUP BY r1.id_customer
 		) latest_r ON latest_r.id_customer = c.id_customer`).
-		Joins("LEFT JOIN tb_rencana r ON r.id_rencana = latest_r.max_id_rencana").
+		Joins("LEFT JOIN inquiry.tb_rencana r ON r.id_rencana = latest_r.max_id_rencana").
 		Joins(`LEFT JOIN (
 			SELECT rd1.id_rencana, MAX(rd1.id_rencana_det) as max_id_det
-			FROM tb_rencana_det rd1
+			FROM inquiry.tb_rencana_det rd1
 			GROUP BY rd1.id_rencana
 		) latest_rd ON latest_rd.id_rencana = r.id_rencana`).
-		Joins("LEFT JOIN tb_rencana_det rd ON rd.id_rencana_det = latest_rd.max_id_det").
-		Joins("LEFT JOIN tb_hslaktivitas ha ON ha.id_hslaktiv = rd.id_hslaktiv").
+		Joins("LEFT JOIN inquiry.tb_rencana_det rd ON rd.id_rencana_det = latest_rd.max_id_det").
+		Joins("LEFT JOIN master.tb_hslaktiv ha ON ha.id_hslaktiv = rd.id_hslaktiv").
 		Joins(`LEFT JOIN (
 			SELECT id_customer, COUNT(id_rencana) as cnt
-			FROM tb_rencana
+			FROM inquiry.tb_rencana
 			GROUP BY id_customer
 		) inq_cnt ON inq_cnt.id_customer = c.id_customer`)
 
@@ -193,7 +202,7 @@ func GetCustomerInquiriesHandler(c *gin.Context) {
 	}
 
 	var history []CustomerInquiryHistory
-	err = config.DBSelada.Table("tb_rencana r").
+	err = config.DBSelada.Table("inquiry.tb_rencana r").
 		Select(`
 			r.id_rencana,
 			rd.id_rencana_det,
@@ -205,11 +214,21 @@ func GetCustomerInquiriesHandler(c *gin.Context) {
 			COALESCE(r.id_sumbercust, '') as id_sumbercust,
 			COALESCE(rd.no_do, '') as no_sbg,
 			COALESCE(NULLIF(r.id_aktivitas, ''), c.aktivitas, '') as aktivitas,
-			COALESCE(NULLIF(r.id_jenis, ''), c.jenis, '') as jenis
+			COALESCE(NULLIF(r.id_jenis, ''), c.jenis, '') as jenis,
+			COALESCE(c.nama, '') as nama,
+			COALESCE(c.hp, '') as hp,
+			COALESCE(c.alamat, '') as alamat,
+			COALESCE(c.rt, '') as rt,
+			COALESCE(c.rw, '') as rw,
+			COALESCE(c.kelurahan, '') as kelurahan,
+			COALESCE(c.kecamatan, '') as kecamatan,
+			COALESCE(c.kota, '') as kota,
+			COALESCE(img.name_img, '') as name_img
 		`).
-		Joins("JOIN tb_rencana_det rd ON rd.id_rencana = r.id_rencana").
-		Joins("LEFT JOIN tb_customer c ON c.id_customer = r.id_customer").
-		Joins("LEFT JOIN tb_hslaktivitas ha ON ha.id_hslaktiv = rd.id_hslaktiv").
+		Joins("JOIN inquiry.tb_rencana_det rd ON rd.id_rencana = r.id_rencana").
+		Joins("LEFT JOIN master.tb_customer c ON c.id_customer = r.id_customer").
+		Joins("LEFT JOIN master.tb_hslaktiv ha ON ha.id_hslaktiv = rd.id_hslaktiv").
+		Joins("LEFT JOIN LATERAL (SELECT i.name_img FROM inquiry.tb_img i WHERE i.detren_img = rd.id_rencana_det ORDER BY i.id_img DESC LIMIT 1) img ON true").
 		Where("r.id_customer = ? OR r.id_rencana = ?", idCust, idCust).
 		Order("rd.id_rencana_det ASC").
 		Scan(&history).Error

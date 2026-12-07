@@ -16,6 +16,7 @@
 
     <!-- Summary Metrics Bar -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+<<<<<<< Updated upstream
       <div @click="selectedStatus = 'Leads'; fetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-amber-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-amber-400 bg-amber-50/20 dark:bg-amber-500/10': selectedStatus === 'Leads' }">
         <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Leads</span>
         <div class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">{{ summaryCounts.leads }}</div>
@@ -31,6 +32,23 @@
       <div @click="selectedStatus = 'all'; fetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-emerald-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-emerald-400 bg-emerald-50/20 dark:bg-emerald-500/10': selectedStatus === 'all' }">
         <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Semua Active</span>
         <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{{ summaryCounts.leads + summaryCounts.prospect + summaryCounts.hotProspect }}</div>
+=======
+      <div @click="selectedStatus = 'all'; resetAndFetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-emerald-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-emerald-400 bg-emerald-50/20 dark:bg-emerald-500/10': selectedStatus === 'all' }">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Semua Active</span>
+        <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{{ summaryCounts.leads + summaryCounts.prospect + summaryCounts.hotProspect }}</div>
+      </div>
+      <div @click="selectedStatus = 'Leads'; resetAndFetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-amber-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-amber-400 bg-amber-50/20 dark:bg-amber-500/10': selectedStatus === 'Leads' }">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Leads</span>
+        <div class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">{{ summaryCounts.leads }}</div>
+      </div>
+      <div @click="selectedStatus = 'Prospect'; resetAndFetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-blue-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-blue-400 bg-blue-50/20 dark:bg-sky-500/10': selectedStatus === 'Prospect' }">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Prospect</span>
+        <div class="text-2xl font-bold text-blue-600 dark:text-sky-400 mt-1">{{ summaryCounts.prospect }}</div>
+      </div>
+      <div @click="selectedStatus = 'Hot Prospect'; resetAndFetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-rose-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-rose-400 bg-rose-50/20 dark:bg-rose-500/10': selectedStatus === 'Hot Prospect' }">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Hot Prospect</span>
+        <div class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">{{ summaryCounts.hotProspect }}</div>
+>>>>>>> Stashed changes
       </div>
     </div>
 
@@ -52,7 +70,11 @@
 
       <div class="w-full md:w-56">
         <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Filter Status</label>
+<<<<<<< Updated upstream
         <select v-model="selectedStatus" @change="fetchInquiries" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all">
+=======
+        <select v-model="selectedStatus" @change="resetAndFetchInquiries" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all">
+>>>>>>> Stashed changes
           <option value="all">Semua Status Aktif</option>
           <option value="Leads">Leads</option>
           <option value="Prospect">Prospect</option>
@@ -62,7 +84,11 @@
 
       <div class="w-full md:w-48">
         <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Sumber Leads</label>
+<<<<<<< Updated upstream
         <select v-model="selectedSource" @change="fetchInquiries" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all">
+=======
+        <select v-model="selectedSource" @change="resetAndFetchInquiries" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all">
+>>>>>>> Stashed changes
           <option value="all">Semua Sumber</option>
           <option v-for="s in sourcesList" :key="s" :value="s">{{ s }}</option>
         </select>
@@ -71,6 +97,7 @@
 
     <!-- Data Table Card -->
     <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden transition-colors">
+<<<<<<< Updated upstream
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead>
@@ -142,7 +169,177 @@
             </tr>
           </tbody>
         </table>
+=======
+      <!-- Loading State -->
+      <div v-if="isLoadingTable" class="py-12 px-4 text-center">
+        <AppIcon name="loader" class="w-7 h-7 text-amber-500 animate-spin mx-auto mb-2" />
+        <span class="text-xs font-medium text-slate-400">Memuat data inquiry...</span>
+>>>>>>> Stashed changes
       </div>
+
+      <!-- Empty State -->
+      <div v-else-if="inquiries.length === 0" class="py-12 px-4 text-center text-slate-400 dark:text-slate-500 text-sm font-medium">
+        Tidak ada data inquiry ditemukan.
+      </div>
+
+      <template v-else>
+        <!-- Mobile & Tablet Card List (< lg) -->
+        <div class="lg:hidden divide-y divide-slate-100 dark:divide-slate-800">
+          <div
+            v-for="(item, idx) in inquiries"
+            :key="item.id_rencana || idx"
+            class="p-4 space-y-3 hover:bg-amber-50/20 dark:hover:bg-slate-800/30 transition-colors"
+          >
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-semibold text-slate-400 tabular-nums">#{{ (currentPage - 1) * pageSize + idx + 1 }}</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">{{ formatDate(item.tgl_rencana) }}</span>
+                </div>
+                <button
+                  type="button"
+                  @click="showDetail(item)"
+                  class="mt-1 text-sm font-bold text-slate-800 dark:text-slate-100 hover:text-amber-600 dark:hover:text-amber-400 text-left cursor-pointer block truncate max-w-full"
+                >
+                  {{ item.nama }}
+                </button>
+              </div>
+              <span
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider shrink-0 whitespace-nowrap"
+                :class="getStatusBadgeClass(item.status)"
+              >
+                {{ item.status }}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs bg-slate-50 dark:bg-slate-900/50 rounded-xl p-3 border border-slate-100 dark:border-slate-800">
+              <div class="min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Sumber</span>
+                <span class="font-medium text-slate-700 dark:text-slate-200 truncate block">{{ item.source }}</span>
+              </div>
+              <div class="min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Keterangan Barang</span>
+                <span class="font-semibold uppercase text-slate-700 dark:text-slate-200 truncate block">{{ item.keterangan_barang || '-' }}</span>
+              </div>
+              <div class="col-span-2 min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Aktivitas Terakhir</span>
+                <span class="text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                  {{ item.keterangan_aktivitas || item.ket_aktivitas || '-' }}
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-1.5 pt-0.5">
+              <NuxtLink
+                v-if="item.id_hslaktiv == 3"
+                :to="`/input-sbg?id=${item.id_rencana || item.id_customer}`"
+                class="min-h-[38px] px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <AppIcon name="check-circle" class="w-3.5 h-3.5" />
+                <span>Submit SBG</span>
+              </NuxtLink>
+              <NuxtLink
+                v-else
+                :to="`/input-rencana?id=${item.id_rencana || item.id_customer}`"
+                class="min-h-[38px] px-3 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <AppIcon name="edit" class="w-3.5 h-3.5" />
+                <span>Progress</span>
+              </NuxtLink>
+              <button
+                type="button"
+                @click="showDetail(item)"
+                class="min-h-[38px] px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <AppIcon name="eye" class="w-3.5 h-3.5" />
+                <span>Detail</span>
+              </button>
+              <button
+                type="button"
+                @click="handleDelete(item.id_rencana)"
+                title="Hapus"
+                aria-label="Hapus inquiry"
+                class="min-h-[38px] min-w-[38px] p-2 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 rounded-xl transition-all flex items-center justify-center cursor-pointer"
+              >
+                <AppIcon name="trash" class="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Table (lg+) -->
+        <div class="hidden lg:block overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                <th class="px-5 py-3.5">Tanggal</th>
+                <th class="px-5 py-3.5">Nama Customer</th>
+                <th class="px-5 py-3.5 text-center">Sumber</th>
+                <th class="px-5 py-3.5 text-center">Status</th>
+                <th class="px-5 py-3.5">Aktivitas Terakhir</th>
+                <th class="px-5 py-3.5">Keterangan Barang</th>
+                <th class="px-5 py-3.5 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+              <tr v-for="item in inquiries" :key="item.id_rencana" class="hover:bg-amber-50/30 dark:hover:bg-slate-800/40 transition-all">
+                <td class="px-5 py-3.5 whitespace-nowrap text-slate-500 dark:text-slate-400">{{ formatDate(item.tgl_rencana) }}</td>
+                <td class="px-5 py-3.5 font-semibold text-slate-800 dark:text-slate-100">
+                  {{ item.nama }}
+                </td>
+                <td class="px-5 py-3.5">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    {{ item.source }}
+                  </span>
+                </td>
+                <td class="px-5 py-3.5 text-center">
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider" :class="getStatusBadgeClass(item.status)">
+                    {{ item.status }}
+                  </span>
+                </td>
+                <td class="px-5 py-3.5">
+                  <div class="flex flex-col gap-1 max-w-xs">
+                    <p v-if="item.keterangan_aktivitas || item.ket_aktivitas" class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed font-normal" :title="item.keterangan_aktivitas || item.ket_aktivitas">
+                      {{ item.keterangan_aktivitas || item.ket_aktivitas }}
+                    </p>
+                    <span v-else-if="!item.aktivitas || item.aktivitas === '-'" class="text-xs text-slate-400 dark:text-slate-500">-</span>
+                  </div>
+                </td>
+                <td class="px-5 py-3.5">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200">
+                    {{ item.keterangan_barang || '-' }}
+                  </span>
+                </td>
+                <td class="px-5 py-3.5 text-center">
+                  <div class="inline-flex items-center gap-1.5" >
+                    <NuxtLink :to="`/input-sbg?id=${item.id_rencana || item.id_customer}`" class="p-1.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 rounded-lg border border-emerald-200 dark:border-emerald-500/30 transition-all" title="Submit SBG" v-if="item.id_hslaktiv == 3">
+                      <AppIcon name="check-circle" class="w-4 h-4" />
+                    </NuxtLink>
+                    <NuxtLink :to="`/input-rencana?id=${item.id_rencana || item.id_customer}`" class="p-1.5 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/15 rounded-lg border border-amber-200 dark:border-amber-500/30 transition-all" title="Buka Halaman Progress & Form SBG" v-if="item.id_hslaktiv != 3">
+                      <AppIcon name="edit" class="w-4 h-4" />
+                    </NuxtLink>
+                    <button @click="showDetail(item)" class="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 transition-all" title="Detail">
+                      <AppIcon name="eye" class="w-4 h-4" />
+                    </button>
+                    <button @click="handleDelete(item.id_rencana)" class="p-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 rounded-lg border border-rose-200 dark:border-rose-500/30 transition-all" title="Hapus">
+                      <AppIcon name="trash" class="w-4 h-4" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
+      <TablePagination
+        v-if="!isLoadingTable"
+        :current-page="currentPage"
+        :page-size="pageSize"
+        :total-items="totalInquiries"
+        item-label="inquiry"
+        @update:current-page="onPageChange"
+        @update:page-size="onPageSizeChange"
+      />
     </div>
 
     <!-- MODAL: BUAT RENCANA LEADS BARU -->
@@ -432,14 +629,19 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { useApi } from '~/composables/useApi'
+import { useAlert } from '~/composables/useAlert'
+import { useConfirm } from '~/composables/useConfirm'
 import { getRencanaDetails } from '~/utils/rencanaDetails'
-import { DEFAULT_SOA_ITEMS, DEFAULT_AKTIFITAS_ITEMS, DEFAULT_JENIS_APLIKASI_ITEMS, getAktifitasOptions, getJenisAplikasiOptions, parseSoaText, parseAktifitasText, parseJenisAplikasiText } from '~/utils/soa'
+import { getAktifitasOptions, getJenisAplikasiOptions, parseSoaText, parseAktifitasText, parseJenisAplikasiText } from '~/utils/soa'
 import { getFotoBarang } from '~/utils/imageStorage'
 
 const inquiries = ref<any[]>([])
 const searchQuery = ref('')
 const selectedStatus = ref('all')
 const selectedSource = ref('all')
+const currentPage = ref(1)
+const pageSize = ref(10)
+const totalInquiries = ref(0)
 const isLoadingTable = ref(false)
 const openModal = ref(false)
 const isSubmitting = ref(false)
@@ -473,13 +675,13 @@ const form = reactive({
   jenisAplikasi: ''
 })
 
-const dynamicSoaList = ref<any[]>(DEFAULT_SOA_ITEMS)
-const dynamicAktifitasList = ref<any[]>(DEFAULT_AKTIFITAS_ITEMS)
-const dynamicJenisList = ref<any[]>(DEFAULT_JENIS_APLIKASI_ITEMS)
+const dynamicSoaList = ref<any[]>([])
+const dynamicAktifitasList = ref<any[]>([])
+const dynamicJenisList = ref<any[]>([])
 
 const soaList = computed(() => dynamicSoaList.value)
-const availableAktifitasOptions = computed(() => getAktifitasOptions(form.soa, dynamicAktifitasList.value))
-const availableJenisAplikasiOptions = computed(() => getJenisAplikasiOptions(form.soa, dynamicJenisList.value))
+const availableAktifitasOptions = computed(() => getAktifitasOptions(form.soa, dynamicAktifitasList.value, dynamicSoaList.value))
+const availableJenisAplikasiOptions = computed(() => getJenisAplikasiOptions(form.soa, dynamicJenisList.value, dynamicSoaList.value))
 
 const fetchDynamicSoaOptions = async () => {
   try {
@@ -489,7 +691,8 @@ const fetchDynamicSoaOptions = async () => {
         dynamicSoaList.value = data.soa.map((s: any) => ({
           id: s.id,
           code: s.code || s.kd_ref_cust,
-          name: s.name || s.nm_ref_cust
+          name: s.name || s.nm_ref_cust,
+          application_source_id: s.application_source_id ?? null
         }))
         sourcesList.value = dynamicSoaList.value.map((s: any) => s.name)
       }
@@ -497,14 +700,16 @@ const fetchDynamicSoaOptions = async () => {
         dynamicAktifitasList.value = data.aktifitas.map((a: any) => ({
           id: a.id,
           code: a.kd_ref_cust || a.code,
-          name: a.nm_ref_cust || a.name
+          name: a.nm_ref_cust || a.name,
+          application_source_id: a.application_source_id ?? null
         }))
       }
       if (Array.isArray(data.jenis_aplikasi) && data.jenis_aplikasi.length > 0) {
         dynamicJenisList.value = data.jenis_aplikasi.map((j: any) => ({
           id: j.id,
           code: j.code,
-          name: j.name
+          name: j.name,
+          application_source_id: j.application_source_id ?? null
         }))
       }
     }
@@ -518,7 +723,11 @@ const onSoaChange = () => {
   form.jenisAplikasi = ''
 }
 
+<<<<<<< Updated upstream
 const sourcesList = ref<string[]>(DEFAULT_SOA_ITEMS.map((s) => s.name))
+=======
+const sourcesList = ref<string[]>([])
+>>>>>>> Stashed changes
 
 onMounted(async () => {
   await fetchDynamicSoaOptions()
@@ -550,9 +759,28 @@ const fetchSummaryCounts = async () => {
   }
 }
 
+<<<<<<< Updated upstream
+=======
+const getSelectedSourceKeys = (): string => {
+  if (selectedSource.value === 'all') return ''
+  const matched = dynamicSoaList.value.find(
+    (s: any) =>
+      String(s.name || '').toLowerCase() === selectedSource.value.toLowerCase() ||
+      String(s.code || '').toLowerCase() === selectedSource.value.toLowerCase() ||
+      String(s.id || '').toLowerCase() === selectedSource.value.toLowerCase()
+  )
+  if (!matched) return selectedSource.value
+  return [matched.id, matched.code, matched.name]
+    .map(v => (v === undefined || v === null ? '' : String(v).trim()))
+    .filter(Boolean)
+    .join(',')
+}
+
+>>>>>>> Stashed changes
 const fetchInquiries = async () => {
   isLoadingTable.value = true
   const statusParam = selectedStatus.value === 'all' ? '' : selectedStatus.value
+  const sourceKeys = getSelectedSourceKeys()
 
   try {
     const { data, error, unauthorized } = await useApi('/inquiry/filter', {
@@ -560,8 +788,10 @@ const fetchInquiries = async () => {
         status: statusParam,
         status_filter: statusParam,
         search: searchQuery.value || '',
-        start: 0,
-        length: 300
+        exclude_sbg: selectedStatus.value !== 'SBG' ? 'true' : 'false',
+        ...(sourceKeys ? { source_keys: sourceKeys } : {}),
+        start: (currentPage.value - 1) * pageSize.value,
+        length: pageSize.value
       }
     })
 
@@ -573,6 +803,8 @@ const fetchInquiries = async () => {
     }
 
     const rawList = Array.isArray(data) ? data : (data?.data || [])
+    const serverTotal = Number(data?.recordsTotal ?? rawList.length)
+    totalInquiries.value = Number.isNaN(serverTotal) ? rawList.length : serverTotal
 
     if (rawList && rawList.length >= 0) {
       let list = rawList.map((i: any) => {
@@ -595,19 +827,6 @@ const fetchInquiries = async () => {
         }
       })
 
-      // Exclude SBG / Deal status from Inquiry page list unless SBG selected
-      if (selectedStatus.value !== 'SBG') {
-        list = list.filter((i: any) => {
-          const st = (i.status || i.nama_hslaktiv || '').toLowerCase()
-          const idAktiv = Number(i.id_hslaktiv)
-          return idAktiv !== 7 && !st.includes('sbg') && !st.includes('deal') && !st.includes('do')
-        })
-      }
-
-      if (selectedSource.value !== 'all') {
-        list = list.filter((i: any) => (i.source || 'Walk In').toLowerCase().includes(selectedSource.value.toLowerCase()))
-      }
-
       inquiries.value = list
 
       // Recalculate summary metrics if summaryCounts are 0
@@ -619,12 +838,29 @@ const fetchInquiries = async () => {
       }
     } else {
       inquiries.value = []
+      totalInquiries.value = 0
     }
   } catch (err) {
     console.error('Failed to fetch inquiries:', err)
   } finally {
     isLoadingTable.value = false
   }
+}
+
+const resetAndFetchInquiries = () => {
+  currentPage.value = 1
+  fetchInquiries()
+}
+
+const onPageChange = (page: number) => {
+  currentPage.value = page
+  fetchInquiries()
+}
+
+const onPageSizeChange = (size: number) => {
+  pageSize.value = size
+  currentPage.value = 1
+  fetchInquiries()
 }
 
 const fetchExistingCustomers = async () => {
@@ -653,6 +889,7 @@ let debounceTimer: any = null
 const debounceFetch = () => {
   clearTimeout(debounceTimer)
   debounceTimer = setTimeout(() => {
+    currentPage.value = 1
     fetchInquiries()
   }, 400)
 }
@@ -707,21 +944,36 @@ const handleSubmitRencana = async () => {
 
   if (error) {
     modalError.value = typeof error === 'string' ? error : (error.message || 'Gagal menyimpan rencana')
+    showAlert(modalError.value, 'error')
     return
   }
 
+  showAlert('Rencana Leads baru berhasil disimpan.', 'success')
   fetchSummaryCounts()
   fetchInquiries()
   closeFormModal()
 }
 
+const { showAlert } = useAlert()
+const { showConfirm } = useConfirm()
+
 const handleDelete = async (id: number) => {
-  if (confirm('Apakah Anda yakin ingin menghapus rencana aktivitas ini?')) {
-    const { error } = await useApi(`/rencana/${id}`, { method: 'DELETE' })
-    if (!error) {
-      fetchSummaryCounts()
-      fetchInquiries()
-    }
+  const confirmed = await showConfirm({
+    title: 'Hapus Rencana Aktivitas',
+    message: 'Apakah Anda yakin ingin menghapus rencana aktivitas ini? Data yang dihapus tidak dapat dikembalikan.',
+    confirmText: 'Ya, Hapus',
+    cancelText: 'Batal',
+    variant: 'danger'
+  })
+  if (!confirmed) return
+
+  const { error } = await useApi(`/rencana/${id}`, { method: 'DELETE' })
+  if (!error) {
+    showAlert('Rencana aktivitas berhasil dihapus.', 'success')
+    fetchSummaryCounts()
+    fetchInquiries()
+  } else {
+    showAlert('Gagal menghapus rencana aktivitas.', 'error')
   }
 }
 

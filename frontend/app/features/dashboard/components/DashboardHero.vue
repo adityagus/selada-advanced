@@ -163,7 +163,25 @@
               <h3 class="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Posisi Leaderboard
               </h3>
+<<<<<<< Updated upstream
               <div class="flex items-baseline gap-2 mt-1 tabular-nums">
+=======
+              <div v-if="isFetching" class="mt-1.5 space-y-1.5">
+                <div class="h-8 w-28 rounded-lg bg-slate-200 dark:bg-slate-800 animate-pulse" />
+                <p class="text-xs font-medium text-slate-400 dark:text-slate-500">
+                  Loading...
+                </p>
+              </div>
+              <div v-else-if="!hasLeaderboardOmzet" class="mt-1.5">
+                <span class="text-lg sm:text-xl font-bold text-slate-700 dark:text-slate-200 tracking-tight leading-snug block">
+                  Belum Masuk Kualifikasi
+                </span>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+                  Belum ada omzet bulan ini
+                </p>
+              </div>
+              <div v-else class="flex items-baseline gap-2 mt-1 tabular-nums">
+>>>>>>> Stashed changes
                 <Transition name="rank-pop" mode="out-in">
                   <span :key="leaderboard.rank" class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-none">
                     #{{ animatedRank }}
@@ -179,11 +197,21 @@
             <div
               class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border"
               :class="
+<<<<<<< Updated upstream
                 leaderboard.rank === 1
                   ? 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/30 text-amber-600 dark:text-amber-400'
                   : leaderboard.rank <= 3
                     ? 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
                     : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400'
+=======
+                isFetching || !hasLeaderboardOmzet
+                  ? 'bg-slate-50 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-800 text-slate-400 dark:text-slate-500'
+                  : leaderboard.rank === 1
+                    ? 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/30 text-amber-600 dark:text-amber-400'
+                    : leaderboard.rank <= 3
+                      ? 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                      : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400'
+>>>>>>> Stashed changes
               "
               aria-hidden="true"
             >
@@ -201,13 +229,27 @@
           <!-- Context Box & Carousel -->
           <div class="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-3 space-y-2">
             <div class="min-h-[36px] flex items-center overflow-hidden">
+<<<<<<< Updated upstream
               <Transition name="motivation-slide" mode="out-in">
+=======
+              <p v-if="isFetching" class="text-xs text-slate-500 dark:text-slate-400 animate-pulse">
+                Memuat data leaderboard...
+              </p>
+              <Transition v-else name="motivation-slide" mode="out-in">
+>>>>>>> Stashed changes
                 <p
                   :key="activeLbSlideIndex"
                   class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
                 >
                   <template v-if="activeLbSlideIndex === 0">
+<<<<<<< Updated upstream
                     <template v-if="leaderboard.rank === 1">
+=======
+                    <template v-if="!hasLeaderboardOmzet">
+                      Belum ada omzet pencairan bulan ini. Mulai transaksi pertama untuk masuk peringkat Leaderboard.
+                    </template>
+                    <template v-else-if="leaderboard.rank === 1">
+>>>>>>> Stashed changes
                       <strong class="text-emerald-600 dark:text-emerald-400 font-semibold">Memimpin #1!</strong> Pertahankan posisi puncak Anda bulan ini.
                     </template>
                     <template v-else>
@@ -234,7 +276,19 @@
 
             <div class="flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-slate-800">
               <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+<<<<<<< Updated upstream
                 {{ leaderboard.rank === 1 ? 'Top Performer' : `Target #${Math.max(1, leaderboard.rank - 1)}` }}
+=======
+                {{
+                  isFetching
+                    ? 'Memuat...'
+                    : !hasLeaderboardOmzet
+                      ? 'Belum Kualifikasi'
+                      : leaderboard.rank === 1
+                        ? 'Top Performer'
+                        : `Target #${Math.max(1, leaderboard.rank - 1)}`
+                }}
+>>>>>>> Stashed changes
               </span>
               <div class="flex items-center gap-1">
                 <button
@@ -322,6 +376,8 @@ defineEmits<{
   (e: 'open-leaderboard'): void
 }>()
 
+const hasLeaderboardOmzet = computed(() => Number(props.leaderboard?.total_omzet ?? 0) > 0)
+
 const isPrivate = ref(true)
 const activeSlideIndex = ref(0)
 const pauseCarousel = ref(false)
@@ -349,7 +405,18 @@ const motivationSlides = computed(() => {
     }
   }
 
+<<<<<<< Updated upstream
   if (props.labelLeaderboard?.text) {
+=======
+  if (props.isFetching) {
+    slides.push({ icon: 'chart', text: 'Memuat data posisi Leaderboard...' })
+  } else if (!hasLeaderboardOmzet.value) {
+    slides.push({
+      icon: 'chart',
+      text: 'Belum masuk kualifikasi Leaderboard. Mulai transaksi untuk meraih peringkat!'
+    })
+  } else if (props.labelLeaderboard?.text) {
+>>>>>>> Stashed changes
     slides.push({ icon: 'chart', text: props.labelLeaderboard.text })
   } else if (props.leaderboard?.rank) {
     slides.push({

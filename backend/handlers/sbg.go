@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"fmt"
+	"log"
 	"math"
 	"net/http"
 	"strings"
@@ -220,10 +221,10 @@ func GetSbgListHandler(c *gin.Context) {
 	jnstrx := strings.TrimSpace(c.Query("jnstrx"))
 	fmt.Println("searchTerm", searchTerm)
 
-	// 1. Get already used SBG numbers (no_do in tb_rencana_det)
+	// 1. Get already used SBG numbers (no_do in inquiry.tb_rencana_det)
 	var usedSbg []string
 	if config.DBSelada != nil {
-		_ = config.DBSelada.Table("tb_rencana_det").
+		_ = config.DBSelada.Table("inquiry.tb_rencana_det").
 			Where("no_do IS NOT NULL AND no_do != ''").
 			Pluck("DISTINCT no_do", &usedSbg).Error
 	}
@@ -401,7 +402,8 @@ func InputDOHandler(c *gin.Context) {
 
 	var req InputDORequest
 	if err := c.ShouldBind(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"status": "error", "message": "Format payload tidak valid: " + err.Error()})
+		log.Printf("InputDOHandler invalid payload: %v", err)
+		c.JSON(http.StatusBadRequest, gin.H{"status": "error", "message": "Format payload tidak valid"})
 		return
 	}
 
@@ -423,10 +425,17 @@ func InputDOHandler(c *gin.Context) {
 	}
 
 	var found CustCheck
+<<<<<<< Updated upstream
 	err := config.DBSelada.Table("tb_rencana_det rd").
 		Select("rd.id_rencana, rd.id_rencana_det, c.nama, COALESCE(CAST(rd.ro AS TEXT), '0') as ro").
 		Joins("JOIN tb_rencana r ON rd.id_rencana = r.id_rencana").
 		Joins("JOIN tb_customer c ON r.id_customer = c.id_customer").
+=======
+	err := config.DBSelada.Table("inquiry.tb_rencana_det rd").
+		Select("rd.id_rencana, rd.id_rencana_det, c.nama, COALESCE(CAST(rd.ro AS TEXT), '0') as ro").
+		Joins("JOIN inquiry.tb_rencana r ON rd.id_rencana = r.id_rencana").
+		Joins("JOIN master.tb_customer c ON r.id_customer = c.id_customer").
+>>>>>>> Stashed changes
 		Where("CAST(rd.id_rencana_det AS TEXT) = ? OR CAST(r.id_rencana AS TEXT) = ? OR CAST(r.id_customer AS TEXT) = ?", req.IDRendet, req.IDRendet, req.IDRendet).
 		Order("rd.id_rencana_det DESC").
 		Limit(1).
@@ -470,10 +479,11 @@ func InputDOHandler(c *gin.Context) {
 		"selisih_hari":  req.SelisihHari,
 	}
 
-	if err := config.DBSelada.Table("tb_rencana_det").Create(&insertMap).Error; err != nil {
+	if err := config.DBSelada.Table("inquiry.tb_rencana_det").Create(&insertMap).Error; err != nil {
+		log.Printf("InputDOHandler create error: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"status":  "error",
-			"message": "Gagal menyimpan data DO ke database: " + err.Error(),
+			"message": "Gagal menyimpan data DO ke database",
 		})
 		return
 	}
@@ -506,11 +516,17 @@ func GetInquiryContextHandler(c *gin.Context) {
 	}
 
 	var ctx InqCtx
-	err := config.DBSelada.Table("tb_rencana_det rd").
+	err := config.DBSelada.Table("inquiry.tb_rencana_det rd").
 		Select("rd.id_rencana, rd.id_rencana_det, c.nama, c.hp, rd.ket_rencana, rd.ket_aktivitas, rd.id_hslaktiv, ha.nama_hslaktiv").
+<<<<<<< Updated upstream
 		Joins("JOIN tb_rencana r ON rd.id_rencana = r.id_rencana").
 		Joins("JOIN tb_customer c ON r.id_customer = c.id_customer").
 		Joins("LEFT JOIN tb_hslaktivitas ha ON ha.id_hslaktiv = rd.id_hslaktiv").
+=======
+		Joins("JOIN inquiry.tb_rencana r ON rd.id_rencana = r.id_rencana").
+		Joins("JOIN master.tb_customer c ON r.id_customer = c.id_customer").
+		Joins("LEFT JOIN master.tb_hslaktiv ha ON ha.id_hslaktiv = rd.id_hslaktiv").
+>>>>>>> Stashed changes
 		Where("CAST(rd.id_rencana_det AS TEXT) = ? OR CAST(r.id_rencana AS TEXT) = ? OR CAST(r.id_customer AS TEXT) = ?", idVal, idVal, idVal).
 		Order("rd.id_rencana_det DESC").
 		Limit(1).

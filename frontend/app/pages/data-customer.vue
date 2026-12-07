@@ -66,7 +66,11 @@
         <button
           v-if="searchQuery"
           type="button"
+<<<<<<< Updated upstream
           @click="searchQuery = ''; fetchCustomers()"
+=======
+          @click="searchQuery = ''; currentPage = 1; fetchCustomers()"
+>>>>>>> Stashed changes
           aria-label="Hapus pencarian"
           class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
         >
@@ -99,7 +103,11 @@
             <div class="flex items-start justify-between gap-2.5">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
+<<<<<<< Updated upstream
                   <span class="text-[11px] font-semibold text-slate-400 tabular-nums">#{{ idx + 1 }}</span>
+=======
+                  <span class="text-[11px] font-semibold text-slate-400 tabular-nums">#{{ (currentPage - 1) * pageSize + idx + 1 }}</span>
+>>>>>>> Stashed changes
                   <span class="px-2 py-0.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-md font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                     {{ c.cif || ('CIF-' + c.id_customer) }}
                   </span>
@@ -185,7 +193,11 @@
             </thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-slate-700 dark:text-slate-300">
               <tr v-for="(c, idx) in customers" :key="c.id_customer || idx" class="hover:bg-amber-50/30 dark:hover:bg-amber-950/20 transition-colors">
+<<<<<<< Updated upstream
                 <td class="px-3.5 py-3 text-center text-slate-400 font-medium text-xs tabular-nums whitespace-nowrap">{{ idx + 1 }}</td>
+=======
+                <td class="px-3.5 py-3 text-center text-slate-400 font-medium text-xs tabular-nums whitespace-nowrap">{{ (currentPage - 1) * pageSize + idx + 1 }}</td>
+>>>>>>> Stashed changes
                 <td class="px-4 py-3 min-w-[180px] max-w-[240px]">
                   <button
                     type="button"
@@ -252,6 +264,18 @@
             </tbody>
           </table>
         </div>
+<<<<<<< Updated upstream
+=======
+
+        <TablePagination
+          :current-page="currentPage"
+          :page-size="pageSize"
+          :total-items="totalCustomersCount"
+          item-label="customer"
+          @update:current-page="onPageChange"
+          @update:page-size="onPageSizeChange"
+        />
+>>>>>>> Stashed changes
       </template>
     </div>
 
@@ -458,6 +482,8 @@ interface InquiryHistoryItem {
 
 const customers = ref<CustomerItem[]>([])
 const totalCustomersCount = ref(0)
+const currentPage = ref(1)
+const pageSize = ref(10)
 const searchQuery = ref('')
 const isLoading = ref(false)
 const activeWaCustomer = ref<CustomerItem | null>(null)
@@ -498,38 +524,45 @@ onMounted(() => {
   fetchCustomers()
 })
 
+let cachedSourceMap: Map<string, string> | null = null
+
 const fetchCustomers = async () => {
   isLoading.value = true
 
   try {
-    // 1. Fetch Master Reference Sources
-    let sourceMap = new Map<string, string>()
-    try {
-      const appSource = await useApi('/sumbercust')
-      const sourceList = Array.isArray(appSource?.data) ? appSource.data : (appSource?.data?.data || [])
-      if (Array.isArray(sourceList)) {
-        for (const item of sourceList) {
-          if (item.kd_ref_cust) {
-            sourceMap.set(String(item.kd_ref_cust), item.nm_ref_cust || '')
+    // 1. Fetch Master Reference Sources (once)
+    if (!cachedSourceMap) {
+      const map = new Map<string, string>()
+      try {
+        const appSource = await useApi('/sumbercust')
+        const sourceList = Array.isArray(appSource?.data) ? appSource.data : (appSource?.data?.data || [])
+        if (Array.isArray(sourceList)) {
+          for (const item of sourceList) {
+            if (item.kd_ref_cust) {
+              map.set(String(item.kd_ref_cust), item.nm_ref_cust || '')
+            }
           }
         }
+      } catch (e) {
+        console.warn('Failed to load sumbercust', e)
       }
-    } catch (e) {
-      console.warn('Failed to load sumbercust', e)
+      cachedSourceMap = map
     }
+    const sourceMap = cachedSourceMap
 
     // 2. Fetch Customer List from DB
     const res = await useApi('/customer/list', {
       params: {
         search: searchQuery.value || '',
-        start: 0,
-        length: 300
+        start: (currentPage.value - 1) * pageSize.value,
+        length: pageSize.value
       }
     })
 
     const rawData = res?.data
     const items: CustomerItem[] = Array.isArray(rawData) ? rawData : (rawData?.data || [])
-    totalCustomersCount.value = rawData?.recordsTotal || items.length
+    const serverTotal = Number(rawData?.recordsTotal ?? items.length)
+    totalCustomersCount.value = Number.isNaN(serverTotal) ? items.length : serverTotal
 
     // 3. Map Source Name
     for (const c of items) {
@@ -548,10 +581,22 @@ const fetchCustomers = async () => {
   }
 }
 
+const onPageChange = (page: number) => {
+  currentPage.value = page
+  fetchCustomers()
+}
+
+const onPageSizeChange = (size: number) => {
+  pageSize.value = size
+  currentPage.value = 1
+  fetchCustomers()
+}
+
 let debounceTimer: any = null
 const debounceFetch = () => {
   clearTimeout(debounceTimer)
   debounceTimer = setTimeout(() => {
+    currentPage.value = 1
     fetchCustomers()
   }, 400)
 }

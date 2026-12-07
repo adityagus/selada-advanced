@@ -27,13 +27,15 @@ export default defineNuxtConfig({
   // HTML Head Configuration
   app: {
     head: {
-      title: 'Selada V2 - Sistem Rencana & Taksiran Gadai',
+      title: 'Selada - Sales Leads',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'description', content: 'Aplikasi Manajemen Target, Katalog Motor, dan Estimasi Taksiran Gadai Selada V2.' }
       ],
-      link: []
+      link: [
+        { rel: 'icon', type: 'image/png', href: '/assets/img/logo-gadaimulia.png' }
+      ]
     }
   },
 

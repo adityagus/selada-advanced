@@ -1,6 +1,8 @@
 package routes
 
 import (
+	"time"
+
 	"go-api/config"
 	"go-api/handlers"
 	"go-api/internal/master"
@@ -18,9 +20,13 @@ func SetupRouter() *gin.Engine {
 	r.Use(middleware.CORSMiddleware())
 
 	// Public routes
-	r.POST("/api/login", handlers.LoginHandler)
+	r.POST("/api/login", middleware.LoginRateLimitMiddleware(10, time.Minute), handlers.LoginHandler)
 	r.POST("/api/logout", handlers.LogoutHandler)
 	r.GET("/api/uploads/avatars/:filename", handlers.ServeAvatarHandler)
+<<<<<<< Updated upstream
+=======
+	r.GET("/api/uploads/inquiry/*filepath", handlers.ServeInquiryImageHandler)
+>>>>>>> Stashed changes
 
 	// Protected routes group
 	protected := r.Group("/api")

@@ -141,9 +141,10 @@ const labelLeaderboard = ref<{ icon: string; text: string } | undefined>(undefin
 
 const salesName = ref('Sales')
 const leaderboard = ref<LeaderboardInfo>({
-  rank: 1,
-  total_participants: 1,
+  rank: 0,
+  total_participants: 0,
   gap_to_next: 0,
+  total_omzet: 0,
   top_performers: []
 })
 
@@ -247,7 +248,7 @@ watch(
     if (data.live_feeds && Array.isArray(data.live_feeds)) liveFeeds.value = data.live_feeds
     if (data.username) salesName.value = data.username
 
-    if (data.branch_name) {
+    if (data.branch_name && !selectedSalesUser.value) {
       const branchNameCookie = useCookie('user_branch_name')
       branchNameCookie.value = data.branch_name
     }

@@ -91,7 +91,7 @@ func TestSeladaPostgresIntegration(t *testing.T) {
 			t.Fatalf("HTTP %d: %s", w.Code, w.Body.String())
 		}
 		var count int64
-		if err := tx.Table("tb_rencana_det").Where("id_rencana = ? AND no_do = ?", plan.IDRencana, "MIGRATION-TEST").Count(&count).Error; err != nil || count != 1 {
+		if err := tx.Table("inquiry.tb_rencana_det").Where("id_rencana = ? AND no_do = ?", plan.IDRencana, "MIGRATION-TEST").Count(&count).Error; err != nil || count != 1 {
 			t.Fatalf("SBG count=%d, error=%v", count, err)
 		}
 	})

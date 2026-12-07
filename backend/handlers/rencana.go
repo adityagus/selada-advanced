@@ -1,12 +1,22 @@
 package handlers
 
 import (
+<<<<<<< Updated upstream
+=======
+	"bytes"
+	"context"
+	"encoding/base64"
+>>>>>>> Stashed changes
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
 	"math"
 	"net/http"
+	"net/url"
+	"os"
+	"path"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
@@ -20,6 +30,7 @@ import (
 	"gorm.io/gorm"
 )
 
+<<<<<<< Updated upstream
 // normalizeMasterScalar converts legacy JSON-encoded master options into a plain scalar value.
 func normalizeMasterScalar(raw string) string {
 	trimmed := strings.TrimSpace(raw)
@@ -41,6 +52,12 @@ func normalizeMasterScalar(raw string) string {
 		}
 	}
 	return trimmed
+=======
+func nowWIBWallClock() time.Time {
+	loc := time.FixedZone("WIB", 7*3600)
+	t := time.Now().In(loc)
+	return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), 0, time.UTC)
+>>>>>>> Stashed changes
 }
 
 // InquiryCountsHandler returns the counts for badge indicators
@@ -69,10 +86,10 @@ func InquiryCountsHandler(c *gin.Context) {
 	}
 
 	var results []ScanResult
-	query := config.DBSelada.Table("tb_rencana_det rd_sub").
+	query := config.DBSelada.Table("inquiry.tb_rencana_det rd_sub").
 		Select("rd_sub.id_hslaktiv, COUNT(*) as total").
-		Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM tb_rencana_det GROUP BY id_rencana) latest ON rd_sub.id_rencana_det = latest.max_id").
-		Joins("JOIN tb_rencana a ON rd_sub.id_rencana = a.id_rencana")
+		Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM inquiry.tb_rencana_det GROUP BY id_rencana) latest ON rd_sub.id_rencana_det = latest.max_id").
+		Joins("JOIN inquiry.tb_rencana a ON rd_sub.id_rencana = a.id_rencana")
 
 	// log.Printf("isi query", query)
 	uLower := strings.ToLower(targetUser)
@@ -168,6 +185,27 @@ type InquiryListRequest struct {
 	Length       int    `form:"length"`
 }
 
+func normalizeMasterScalar(raw string) string {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return ""
+	}
+	if strings.HasPrefix(s, "{") && strings.HasSuffix(s, "}") {
+		var obj map[string]interface{}
+		if err := json.Unmarshal([]byte(s), &obj); err == nil {
+			for _, key := range []string{"id", "code", "kd_ref_cust", "name", "nm_ref_cust"} {
+				if v, ok := obj[key]; ok && v != nil {
+					str := strings.TrimSpace(fmt.Sprintf("%v", v))
+					if str != "" && str != "<nil>" {
+						return str
+					}
+				}
+			}
+		}
+	}
+	return s
+}
+
 // InquiryListHandler handles GET /api/inquiry/filter
 func InquiryListHandler(c *gin.Context) {
 	if config.DBSelada == nil {
@@ -202,12 +240,21 @@ func InquiryListHandler(c *gin.Context) {
 		targetUser = userParam
 	}
 
+<<<<<<< Updated upstream
 	baseQuery := config.DBSelada.Table("tb_rencana a").
 		Joins("JOIN tb_customer b ON b.id_customer = a.id_customer").
 		Joins("JOIN tb_rencana_det rd ON rd.id_rencana = a.id_rencana").
 		Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM tb_rencana_det GROUP BY id_rencana) latest ON rd.id_rencana_det = latest.max_id").
 		Joins("LEFT JOIN tb_hslaktivitas ha ON ha.id_hslaktiv = rd.id_hslaktiv").
 		Joins("LEFT JOIN tb_img img ON img.detren_img = rd.id_rencana_det")
+=======
+	baseQuery := config.DBSelada.Table("inquiry.tb_rencana a").
+		Joins("JOIN master.tb_customer b ON b.id_customer = a.id_customer").
+		Joins("JOIN inquiry.tb_rencana_det rd ON rd.id_rencana = a.id_rencana").
+		Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM inquiry.tb_rencana_det GROUP BY id_rencana) latest ON rd.id_rencana_det = latest.max_id").
+		Joins("LEFT JOIN master.tb_hslaktiv ha ON ha.id_hslaktiv = rd.id_hslaktiv").
+		Joins("LEFT JOIN LATERAL (SELECT i.url_img, i.name_img FROM inquiry.tb_img i JOIN inquiry.tb_rencana_det rd2 ON rd2.id_rencana_det = i.detren_img WHERE rd2.id_rencana = a.id_rencana AND (COALESCE(i.url_img, '') <> '' OR COALESCE(i.name_img, '') <> '') ORDER BY (rd2.id_rencana_det = rd.id_rencana_det) DESC, i.detren_img DESC LIMIT 1) img ON true")
+>>>>>>> Stashed changes
 
 	idFilter := strings.TrimSpace(req.ID)
 	if idFilter == "" && searchParam == "" {
@@ -264,7 +311,28 @@ func InquiryListHandler(c *gin.Context) {
 			likeSearch := "%" + searchVal + "%"
 			baseQuery = baseQuery.Where("(b.nama ILIKE ? OR b.hp ILIKE ? OR ha.nama_hslaktiv ILIKE ? OR CAST(a.id_rencana AS TEXT) = ? OR CAST(a.id_customer AS TEXT) = ?)", likeSearch, likeSearch, likeSearch, searchVal, searchVal)
 		}
+<<<<<<< Updated upstream
 	}
+=======
+
+		if strings.EqualFold(c.Query("exclude_sbg"), "true") {
+			baseQuery = baseQuery.Where("rd.id_hslaktiv != ?", 7)
+		}
+
+		if sourceKeysParam := strings.TrimSpace(c.Query("source_keys")); sourceKeysParam != "" {
+			rawKeys := strings.Split(sourceKeysParam, ",")
+			var keys []string
+			for _, k := range rawKeys {
+				kTrim := strings.ToLower(strings.TrimSpace(k))
+				if kTrim != "" {
+					keys = append(keys, kTrim)
+				}
+			}
+			if len(keys) > 0 {
+				baseQuery = baseQuery.Where("LOWER(COALESCE(a.id_sumbercust, '')) IN ?", keys)
+			}
+		}
+>>>>>>> Stashed changes
 
 	var totalRecords int64
 	if err := baseQuery.Session(&gorm.Session{}).Count(&totalRecords).Error; err != nil {
@@ -281,7 +349,7 @@ func InquiryListHandler(c *gin.Context) {
 
 	if err != nil {
 		log.Printf("Gagal mengambil list inquiry: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil list inquiry: " + err.Error()})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil list inquiry"})
 		return
 	}
 
@@ -289,6 +357,10 @@ func InquiryListHandler(c *gin.Context) {
 		items[idx].IDSumbercust = normalizeMasterScalar(items[idx].IDSumbercust)
 		items[idx].Aktivitas = normalizeMasterScalar(items[idx].Aktivitas)
 		items[idx].Jenis = normalizeMasterScalar(items[idx].Jenis)
+<<<<<<< Updated upstream
+=======
+		items[idx].UrlImg = normalizeInquiryImageURL(items[idx].UrlImg, items[idx].NameImg)
+>>>>>>> Stashed changes
 	}
 
 	c.JSON(http.StatusOK, gin.H{
@@ -319,12 +391,44 @@ type InputRencanaRequest struct {
 	Kota             string  `json:"kota"`
 	KdKota           string  `json:"kd_kota"`
 	TglRencana       string  `json:"tgl_rencana"`
+	JamRencana       string  `json:"jam_rencana"`
+	TglFollowUp      string  `json:"tgl_followup"`
 	NoSbg            string  `json:"no_sbg"`
 	SOA              string  `json:"soa"`
 	Aktifitas        string  `json:"aktifitas"`
 	JenisAplikasi    string  `json:"jenis_aplikasi"`
 	UrlImg           string  `json:"url_img"`
 	NameImg          string  `json:"name_img"`
+}
+
+// parseFollowUpDateTime parses an optional follow-up date ("YYYY-MM-DD" or RFC3339/datetime)
+// and optional time ("HH:MM") into a wall-clock time.Time, returning nil when empty or invalid.
+func parseFollowUpDateTime(dateStr, timeStr string) *time.Time {
+	d := strings.TrimSpace(dateStr)
+	if d == "" {
+		return nil
+	}
+	tStr := strings.TrimSpace(timeStr)
+
+	if len(d) == 10 {
+		if tStr != "" {
+			if parsed, err := time.Parse("2006-01-02 15:04", d+" "+tStr); err == nil {
+				return &parsed
+			}
+		}
+		if parsed, err := time.Parse("2006-01-02", d); err == nil {
+			parsed = time.Date(parsed.Year(), parsed.Month(), parsed.Day(), 9, 0, 0, 0, time.UTC)
+			return &parsed
+		}
+	}
+
+	for _, layout := range []string{time.RFC3339, "2006-01-02 15:04:05", "2006-01-02 15:04", "2006-01-02T15:04"} {
+		if parsed, err := time.Parse(layout, d); err == nil {
+			wall := time.Date(parsed.Year(), parsed.Month(), parsed.Day(), parsed.Hour(), parsed.Minute(), parsed.Second(), 0, time.UTC)
+			return &wall
+		}
+	}
+	return nil
 }
 
 // InputRencanaHandler handles POST /api/rencana/input
@@ -342,7 +446,8 @@ func InputRencanaHandler(c *gin.Context) {
 
 	var req InputRencanaRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Payload tidak valid: " + err.Error()})
+		log.Printf("InputRencanaHandler invalid payload: %v", err)
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Payload tidak valid"})
 		return
 	}
 
@@ -374,20 +479,20 @@ func InputRencanaHandler(c *gin.Context) {
 	if req.Cust == "Lama" {
 		if targetIDRencana > 0 {
 			var existingRencana models.Rencana
-			if err := tx.Table("tb_rencana").Where("id_rencana = ?", targetIDRencana).First(&existingRencana).Error; err == nil {
+			if err := tx.Table("inquiry.tb_rencana").Where("id_rencana = ?", targetIDRencana).First(&existingRencana).Error; err == nil {
 				idCustomer = existingRencana.IDCustomer
 			}
 		}
 
 		if idCustomer == 0 && req.CustLama > 0 {
-			// Check if req.CustLama is an id_customer in tb_customer
+			// Check if req.CustLama is an id_customer in master.tb_customer
 			var cust models.Customer
-			if err := tx.Table("tb_customer").Where("id_customer = ?", req.CustLama).First(&cust).Error; err == nil && cust.IDCustomer > 0 {
+			if err := tx.Table("master.tb_customer").Where("id_customer = ?", req.CustLama).First(&cust).Error; err == nil && cust.IDCustomer > 0 {
 				idCustomer = cust.IDCustomer
 			} else {
 				// Fallback: check if req.CustLama is an id_rencana
 				var renc models.Rencana
-				if err := tx.Table("tb_rencana").Where("id_rencana = ?", req.CustLama).First(&renc).Error; err == nil && renc.IDCustomer > 0 {
+				if err := tx.Table("inquiry.tb_rencana").Where("id_rencana = ?", req.CustLama).First(&renc).Error; err == nil && renc.IDCustomer > 0 {
 					idCustomer = renc.IDCustomer
 					if targetIDRencana == 0 {
 						targetIDRencana = renc.IDRencana
@@ -398,7 +503,7 @@ func InputRencanaHandler(c *gin.Context) {
 
 		if targetIDRencana == 0 && idCustomer > 0 {
 			var activePlanCount int64
-			err := tx.Table("tb_rencana").Where("id_customer = ?", idCustomer).Count(&activePlanCount).Error
+			err := tx.Table("inquiry.tb_rencana").Where("id_customer = ?", idCustomer).Count(&activePlanCount).Error
 			if err == nil && activePlanCount >= 2 {
 				tx.Rollback()
 				c.JSON(http.StatusBadRequest, gin.H{"error": "Batas maksimal rencana / leads per customer hanya boleh 2. Customer ini sudah memiliki 2 rencana."})
@@ -477,8 +582,9 @@ func InputRencanaHandler(c *gin.Context) {
 		}
 		_ = soaValue
 		if err := tx.Create(&newCust).Error; err != nil {
+			log.Printf("Gagal membuat customer baru: %v", err)
 			tx.Rollback()
-			c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal membuat customer baru", "error": err.Error()})
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "Gagal membuat customer baru"})
 			return
 		}
 		idCustomer = newCust.IDCustomer
@@ -536,8 +642,8 @@ func InputRencanaHandler(c *gin.Context) {
 
 	if req.Cust == "Lama" && hslAktiv == 1 && idCustomer > 0 {
 		var hpCount int64
-		err := tx.Table("tb_rencana r").
-			Joins("JOIN tb_rencana_det rd ON r.id_rencana = rd.id_rencana").
+		err := tx.Table("inquiry.tb_rencana r").
+			Joins("JOIN inquiry.tb_rencana_det rd ON r.id_rencana = rd.id_rencana").
 			Where("r.id_customer = ? AND rd.id_hslaktiv = 3", idCustomer).
 			Count(&hpCount).Error
 
@@ -562,8 +668,9 @@ func InputRencanaHandler(c *gin.Context) {
 			IDLogin:      userId.(string),
 		}
 		if err := tx.Create(&newRencana).Error; err != nil {
+			log.Printf("Gagal membuat rencana: %v", err)
 			tx.Rollback()
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal membuat rencana: " + err.Error()})
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal membuat rencana"})
 			return
 		}
 		targetIDRencana = newRencana.IDRencana
@@ -589,7 +696,7 @@ func InputRencanaHandler(c *gin.Context) {
 		barangDescription = strings.TrimSpace(*req.KeteranganBarang)
 	} else if targetIDRencana > 0 {
 		var prevKet string
-		err := tx.Table("tb_rencana_det").
+		err := tx.Table("inquiry.tb_rencana_det").
 			Select("ket_rencana").
 			Where("id_rencana = ?", targetIDRencana).
 			Order("id_rencana_det DESC").
@@ -598,7 +705,7 @@ func InputRencanaHandler(c *gin.Context) {
 		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 			log.Printf("Gagal membaca keterangan barang: %v", err)
 			tx.Rollback()
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal membaca keterangan barang: " + err.Error()})
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal membaca keterangan barang"})
 			return
 		}
 		barangDescription = prevKet
@@ -607,7 +714,7 @@ func InputRencanaHandler(c *gin.Context) {
 	var latestDet models.RencanaDet
 	hasLatestDet := false
 	if targetIDRencana > 0 {
-		err := tx.Table("tb_rencana_det").
+		err := tx.Table("inquiry.tb_rencana_det").
 			Where("id_rencana = ?", targetIDRencana).
 			Order("id_rencana_det DESC").
 			First(&latestDet).Error
@@ -617,21 +724,30 @@ func InputRencanaHandler(c *gin.Context) {
 	}
 
 	trimmedKet := strings.TrimSpace(req.Ket)
+	followUpRaw := strings.TrimSpace(req.TglFollowUp)
+	if followUpRaw == "" {
+		followUpRaw = strings.TrimSpace(req.TglRencana)
+	}
+	tglFollowUp := parseFollowUpDateTime(followUpRaw, req.JamRencana)
 
-	// Item 3: "kalo dia masih leads dan tidak ada perubahan jangan masukin ke riwayat aktivitas nya"
-	isUnchangedLeads := hasLatestDet &&
-		latestDet.IDHslaktiv == 1 &&
-		hslAktiv == 1 &&
+	sameFollowUp := tglFollowUp == nil || (hasLatestDet && latestDet.TglFollowUp != nil && tglFollowUp.Equal(*latestDet.TglFollowUp))
+
+	// Skip inserting a duplicate tb_rencana_det row when status and all activity fields are unchanged.
+	isUnchangedActivity := hasLatestDet &&
+		latestDet.IDHslaktiv == hslAktiv &&
 		(trimmedKet == "" || trimmedKet == latestDet.KetAktivitas) &&
-		(barangDescription == "" || barangDescription == latestDet.KetRencana)
+		(barangDescription == "" || barangDescription == latestDet.KetRencana) &&
+		strings.TrimSpace(req.UrlImg) == "" &&
+		strings.TrimSpace(req.NoSbg) == "" &&
+		sameFollowUp
 
-	if isUnchangedLeads {
+	if isUnchangedActivity {
 		if err := tx.Commit().Error; err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menyimpan transaksi"})
 			return
 		}
 		c.JSON(http.StatusOK, gin.H{
-			"message":      "Data Leads berhasil diperbarui",
+			"message":      "Data rencana berhasil diperbarui",
 			"id_rencana":   targetIDRencana,
 			"id_customer":  idCustomer,
 			"ro_status":    ro,
@@ -641,21 +757,11 @@ func InputRencanaHandler(c *gin.Context) {
 		return
 	}
 
-	// Item 4: "berikan keterangan apa yang perubahan di leads, prospect, maupun hot prospect"
+	// Keep ket_aktivitas strictly as what the user entered (allow empty)
 	activityNote := trimmedKet
-	if activityNote == "" {
-		switch hslAktiv {
-		case 1:
-			activityNote = "Pendaftaran data Leads baru"
-		case 2:
-			activityNote = "Update progress ke Prospect (Prospek penawaran gadai)"
-		case 3:
-			activityNote = "Update progress ke Hot Prospect (Negosiasi taksiran & produk)"
-		case 7:
-			activityNote = "Realisasi transaksi SBG"
-		default:
-			activityNote = "Follow up aktivitas customer"
-		}
+
+	if req.Cust == "Lama" {
+		ro = "1"
 	}
 
 	if req.Cust == "Lama" {
@@ -665,6 +771,10 @@ func InputRencanaHandler(c *gin.Context) {
 	newRencanaDet := models.RencanaDet{
 		IDRencana:    targetIDRencana,
 		TglRencana:   nowWIBWallClock(),
+<<<<<<< Updated upstream
+=======
+		TglFollowUp:  tglFollowUp,
+>>>>>>> Stashed changes
 		IDHslaktiv:   hslAktiv,
 		Status:       1,
 		KetRencana:   barangDescription,
@@ -674,21 +784,30 @@ func InputRencanaHandler(c *gin.Context) {
 	}
 
 	if err := tx.Create(&newRencanaDet).Error; err != nil {
+		log.Printf("Gagal membuat rencana detil: %v", err)
 		tx.Rollback()
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal membuat rencana detil: " + err.Error()})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal membuat rencana detil"})
 		return
 	}
 
 	if req.UrlImg != "" {
+		savedURL, savedName := uploadInquiryBase64ToS3(c.Request.Context(), req.UrlImg, req.NameImg, newRencanaDet.IDRencanaDet)
 		imgRecord := map[string]interface{}{
 			"detren_img": newRencanaDet.IDRencanaDet,
-			"name_img":   req.NameImg,
-			"url_img":    req.UrlImg,
+			"name_img":   savedName,
+			"url_img":    savedURL,
 		}
+		_ = tx.SavePoint("sp_img").Error
+		if err := tx.Table("inquiry.tb_img").Create(&imgRecord).Error; err != nil {
+			_ = tx.RollbackTo("sp_img").Error
+		}
+<<<<<<< Updated upstream
 		_ = tx.SavePoint("sp_img").Error
 		if err := tx.Table("tb_img").Create(&imgRecord).Error; err != nil {
 			_ = tx.RollbackTo("sp_img").Error
 		}
+=======
+>>>>>>> Stashed changes
 	}
 
 	if err := tx.Commit().Error; err != nil {
@@ -1062,9 +1181,15 @@ func fillSeladaPacing(pacingSelada map[string]float64, userStr, tgl1Str, tgl2Str
 		NoDO string `gorm:"column:no_do"`
 	}
 	var seladaRows []seladaBookingRow
+<<<<<<< Updated upstream
 	err := config.DBSelada.Table("tb_rencana_det rd").
 		Select("EXTRACT(DAY FROM rd.tgl_rencana)::int AS tgl_hari, TRIM(rd.no_do) AS no_do").
 		Joins("JOIN tb_rencana r ON rd.id_rencana = r.id_rencana").
+=======
+	err := config.DBSelada.Table("inquiry.tb_rencana_det rd").
+		Select("EXTRACT(DAY FROM rd.tgl_rencana)::int AS tgl_hari, TRIM(rd.no_do) AS no_do").
+		Joins("JOIN inquiry.tb_rencana r ON rd.id_rencana = r.id_rencana").
+>>>>>>> Stashed changes
 		Where("r.id_login = ? AND rd.id_hslaktiv = 7 AND COALESCE(TRIM(rd.no_do), '') <> '' AND rd.tgl_rencana BETWEEN ? AND ?", userStr, tgl1Str, tgl2Str).
 		Scan(&seladaRows).Error
 	if err != nil || len(seladaRows) == 0 {
@@ -1413,10 +1538,10 @@ func DashboardMetricsHandler(c *gin.Context) {
 			Total      int
 		}
 		var activeResults []ActiveResult
-		_ = config.DBSelada.Table("tb_rencana_det rd_sub").
+		_ = config.DBSelada.Table("inquiry.tb_rencana_det rd_sub").
 			Select("rd_sub.id_hslaktiv, COUNT(*) as total").
-			Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM tb_rencana_det GROUP BY id_rencana) latest ON rd_sub.id_rencana_det = latest.max_id").
-			Joins("JOIN tb_rencana a ON rd_sub.id_rencana = a.id_rencana").
+			Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM inquiry.tb_rencana_det GROUP BY id_rencana) latest ON rd_sub.id_rencana_det = latest.max_id").
+			Joins("JOIN inquiry.tb_rencana a ON rd_sub.id_rencana = a.id_rencana").
 			Where("a.id_login = ?", userStr).
 			Group("rd_sub.id_hslaktiv").
 			Scan(&activeResults).Error
@@ -1450,10 +1575,10 @@ func DashboardMetricsHandler(c *gin.Context) {
 			Total      int
 		}
 		var monthlyResults []MonthlyResult
-		_ = config.DBSelada.Table("tb_rencana_det rd_sub").
+		_ = config.DBSelada.Table("inquiry.tb_rencana_det rd_sub").
 			Select("rd_sub.id_hslaktiv, COUNT(DISTINCT rd_sub.id_rencana) as total").
-			Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM tb_rencana_det WHERE tgl_rencana BETWEEN ? AND ? GROUP BY id_rencana) latest ON rd_sub.id_rencana_det = latest.max_id", tgl1Str, tgl2Str).
-			Joins("JOIN tb_rencana a ON rd_sub.id_rencana = a.id_rencana").
+			Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM inquiry.tb_rencana_det WHERE tgl_rencana BETWEEN ? AND ? GROUP BY id_rencana) latest ON rd_sub.id_rencana_det = latest.max_id", tgl1Str, tgl2Str).
+			Joins("JOIN inquiry.tb_rencana a ON rd_sub.id_rencana = a.id_rencana").
 			Where("a.id_login = ?", userStr).
 			Group("rd_sub.id_hslaktiv").
 			Scan(&monthlyResults).Error
@@ -1479,9 +1604,9 @@ func DashboardMetricsHandler(c *gin.Context) {
 
 		// Monthly leads created for last month
 		var lastLeadsRes struct{ Total int }
-		_ = config.DBSelada.Table("tb_rencana_det a").
+		_ = config.DBSelada.Table("inquiry.tb_rencana_det a").
 			Select("COUNT(DISTINCT a.id_rencana) as total").
-			Joins("JOIN tb_rencana b ON a.id_rencana = b.id_rencana").
+			Joins("JOIN inquiry.tb_rencana b ON a.id_rencana = b.id_rencana").
 			Where("b.id_login = ? AND a.tgl_rencana BETWEEN ? AND ? AND a.id_hslaktiv = 1", userStr, lastTgl1Str, lastTgl2Str).
 			Scan(&lastLeadsRes).Error
 		lastMonthLeads = lastLeadsRes.Total
@@ -1823,7 +1948,7 @@ func DashboardMetricsHandler(c *gin.Context) {
 		"pacing_daily": pacingDailyRes,
 		"live_feeds":   liveFeeds,
 		"username":     userStr,
-		"branch_name":  ResolveBranchName(c.GetString("cabang"), userStr),
+		"branch_name":  ResolveBranchName(c.GetString("cabang"), c.GetString("username")),
 	})
 }
 
@@ -1885,10 +2010,17 @@ func fetchLiveFeeds(userStr, tgl1Str, tgl2Str string, rateForIncentive float64) 
 		CustomerNama string    `gorm:"column:customer_nama"`
 	}
 	var bookings []seladaBooking
+<<<<<<< Updated upstream
 	_ = config.DBSelada.Table("tb_rencana_det rd").
 		Select("rd.id_rencana_det, TRIM(rd.no_do) AS no_do, rd.tgl_rencana, COALESCE(rd.ket_rencana, '') AS ket_rencana, COALESCE(rd.id_produk, 0) AS id_produk, COALESCE(c.nama, 'Customer') AS customer_nama").
 		Joins("JOIN tb_rencana r ON rd.id_rencana = r.id_rencana").
 		Joins("LEFT JOIN tb_customer c ON r.id_customer = c.id_customer").
+=======
+	_ = config.DBSelada.Table("inquiry.tb_rencana_det rd").
+		Select("rd.id_rencana_det, TRIM(rd.no_do) AS no_do, rd.tgl_rencana, COALESCE(rd.ket_rencana, '') AS ket_rencana, COALESCE(rd.id_produk, 0) AS id_produk, COALESCE(c.nama, 'Customer') AS customer_nama").
+		Joins("JOIN inquiry.tb_rencana r ON rd.id_rencana = r.id_rencana").
+		Joins("LEFT JOIN master.tb_customer c ON r.id_customer = c.id_customer").
+>>>>>>> Stashed changes
 		Where("r.id_login = ? AND rd.id_hslaktiv = 7 AND COALESCE(TRIM(rd.no_do), '') <> '' AND rd.tgl_rencana BETWEEN ? AND ?", userStr, tgl1Str, tgl2Str).
 		Order("rd.tgl_rencana DESC, rd.id_rencana_det DESC").
 		Limit(10).
@@ -2003,4 +2135,164 @@ func formatDotNumber(n int64) string {
 		out = append(out, in[i:i+3]...)
 	}
 	return string(out)
+}
+
+func extractInquiryRelativePath(raw string) string {
+	clean := strings.TrimLeft(strings.TrimSpace(raw), "/")
+	if root := config.GetMinIORoot(); root != "" {
+		clean = strings.TrimPrefix(clean, root+"/")
+	}
+	clean = strings.TrimPrefix(clean, "inquiry/")
+	return strings.TrimLeft(clean, "/")
+}
+
+func normalizeInquiryImageURL(urlImg, nameImg string) string {
+	raw := strings.TrimSpace(urlImg)
+	if raw == "" {
+		raw = strings.TrimSpace(nameImg)
+	}
+	if raw == "" {
+		return ""
+	}
+	if strings.HasPrefix(raw, "data:image/") || strings.HasPrefix(raw, "/api/uploads/inquiry/") {
+		return raw
+	}
+
+	if strings.HasPrefix(raw, "http://") || strings.HasPrefix(raw, "https://") {
+		parsed, err := url.Parse(raw)
+		if err != nil {
+			return raw
+		}
+		p := strings.TrimLeft(parsed.Path, "/")
+		bucket := config.GetMinIOBucket()
+		p = strings.TrimPrefix(p, bucket+"/")
+		root := config.GetMinIORoot()
+		isS3Host := strings.Contains(parsed.Host, bucket) || strings.Contains(parsed.Host, "amazonaws.com")
+		if isS3Host || strings.Contains(p, "inquiry/") || (root != "" && strings.HasPrefix(p, root+"/")) {
+			if rel := extractInquiryRelativePath(p); rel != "" {
+				return "/api/uploads/inquiry/" + rel
+			}
+		}
+		return raw
+	}
+
+	if rel := extractInquiryRelativePath(raw); rel != "" {
+		return "/api/uploads/inquiry/" + rel
+	}
+	return ""
+}
+
+func inquiryImageContentType(filename, fallback string) string {
+	if fallback != "" && fallback != "application/octet-stream" {
+		return fallback
+	}
+	switch strings.ToLower(path.Ext(filename)) {
+	case ".png":
+		return "image/png"
+	case ".webp":
+		return "image/webp"
+	case ".gif":
+		return "image/gif"
+	default:
+		return "image/jpeg"
+	}
+}
+
+func uploadInquiryBase64ToS3(ctx context.Context, rawImg, nameImg string, detrenID int) (string, string) {
+	trimmed := strings.TrimSpace(rawImg)
+	if !strings.HasPrefix(trimmed, "data:image/") {
+		return trimmed, strings.TrimSpace(nameImg)
+	}
+	parts := strings.SplitN(trimmed, ",", 2)
+	if len(parts) != 2 {
+		return trimmed, strings.TrimSpace(nameImg)
+	}
+
+	header := strings.ToLower(parts[0])
+	ext := ".jpg"
+	contentType := "image/jpeg"
+	switch {
+	case strings.Contains(header, "image/png"):
+		ext = ".png"
+		contentType = "image/png"
+	case strings.Contains(header, "image/webp"):
+		ext = ".webp"
+		contentType = "image/webp"
+	case strings.Contains(header, "image/gif"):
+		ext = ".gif"
+		contentType = "image/gif"
+	}
+
+	imgBytes, err := base64.StdEncoding.DecodeString(parts[1])
+	if err != nil || len(imgBytes) == 0 {
+		return trimmed, strings.TrimSpace(nameImg)
+	}
+
+	filename := strings.TrimSpace(nameImg)
+	if filename == "" {
+		filename = fmt.Sprintf("inquiry_%d_%d%s", detrenID, time.Now().UnixNano(), ext)
+	} else {
+		filename = path.Base(strings.ReplaceAll(filename, "\\", "/"))
+		if path.Ext(filename) == "" {
+			filename += ext
+		}
+	}
+
+	objectKey := config.BuildMinIOObjectKey("inquiry/" + filename)
+	if err := config.UploadObjectToMinIO(ctx, objectKey, bytes.NewReader(imgBytes), int64(len(imgBytes)), contentType); err != nil {
+		return trimmed, filename
+	}
+	return "/api/uploads/inquiry/" + filename, filename
+}
+
+// ServeInquiryImageHandler handles GET /api/uploads/inquiry/*filepath from S3/MinIO (selada/inquiry/...) or local disk.
+func ServeInquiryImageHandler(c *gin.Context) {
+	rawPath := strings.TrimPrefix(c.Param("filepath"), "/")
+	cleanPath := path.Clean("/" + strings.ReplaceAll(rawPath, "\\", "/"))
+	cleanPath = strings.TrimPrefix(cleanPath, "/")
+	if cleanPath == "" || cleanPath == "." || strings.Contains(cleanPath, "..") {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid file path"})
+		return
+	}
+
+	candidates := make([]string, 0, 4)
+	addCandidate := func(k string) {
+		k = strings.TrimLeft(k, "/")
+		if k == "" {
+			return
+		}
+		for _, existing := range candidates {
+			if existing == k {
+				return
+			}
+		}
+		candidates = append(candidates, k)
+	}
+
+	addCandidate(config.BuildMinIOObjectKey("inquiry/" + cleanPath))
+	if strings.HasPrefix(cleanPath, "inquiry/") {
+		addCandidate(config.BuildMinIOObjectKey(cleanPath))
+	}
+	if root := config.GetMinIORoot(); root != "" && strings.HasPrefix(cleanPath, root+"/") {
+		addCandidate(cleanPath)
+	}
+	addCandidate("inquiry/" + cleanPath)
+	addCandidate(cleanPath)
+
+	for _, objectKey := range candidates {
+		if obj, info, err := config.GetObjectFromMinIO(c.Request.Context(), objectKey); err == nil {
+			defer obj.Close()
+			c.Header("Cache-Control", "public, max-age=86400")
+			c.DataFromReader(http.StatusOK, info.Size, inquiryImageContentType(cleanPath, info.ContentType), obj, nil)
+			return
+		}
+	}
+
+	localPath := filepath.Join("./uploads/inquiry", filepath.FromSlash(cleanPath))
+	if _, err := os.Stat(localPath); os.IsNotExist(err) {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Gambar inquiry tidak ditemukan"})
+		return
+	}
+	c.Header("Cache-Control", "public, max-age=86400")
+	c.File(localPath)
 }

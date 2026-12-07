@@ -173,6 +173,7 @@
     </div>
 
     <!-- DETAIL MODAL -->
+<<<<<<< Updated upstream
     <div v-if="selectedItem" class="fixed inset-0 bg-slate-950/65 z-50 flex items-center justify-center p-4">
       <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
@@ -191,20 +192,195 @@
         </div>
         <div class="flex justify-end pt-2">
           <button @click="selectedItem = null" class="px-5 py-2 border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-sm font-medium">Tutup</button>
+=======
+    <ClientOnly>
+      <Teleport to="body">
+        <div
+          v-if="selectedItem"
+          class="fixed inset-0 w-screen h-screen min-h-screen top-0 left-0 right-0 bottom-0 z-[9999] bg-slate-950/65 flex items-center justify-center p-4 !mt-0 overflow-y-auto"
+          @click.self="closeDetailModal"
+        >
+          <div
+            class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full shadow-2xl flex flex-col max-h-[90vh] overflow-hidden my-auto"
+            @click.stop
+          >
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <div>
+                <h3 class="font-semibold text-slate-800 dark:text-slate-100 text-base">Detail Laporan Booking</h3>
+                <span class="text-xs text-slate-400">ID Rencana: #{{ selectedItem.id_rencana || selectedItem.id_customer || '-' }}</span>
+              </div>
+              <button
+                type="button"
+                @click="closeDetailModal"
+                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+                title="Tutup (ESC)"
+              >
+                <AppIcon name="close" class="w-4 h-4" />
+              </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5 text-xs sm:text-sm">
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+                <div>
+                  <span class="text-xs text-slate-400 block mb-0.5">Nama Customer</span>
+                  <span class="font-semibold text-slate-800 dark:text-slate-100">{{ selectedItem.nama }}</span>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block mb-0.5">No. Handphone</span>
+                  <span class="font-medium text-slate-700 dark:text-slate-300">{{ selectedItem.hp || '-' }}</span>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block mb-0.5">Status</span>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold" :class="getStatusBadgeClass(selectedItem.status)">
+                    {{ selectedItem.status }}
+                  </span>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block mb-0.5">Sumber Lead</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.source || 'Walk In' }}</span>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block mb-0.5">Tanggal Rencana</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ formatDate(selectedItem.tgl_rencana) }}</span>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block mb-0.5">Jam Rencana</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.jam_rencana ? selectedItem.jam_rencana + ' WIB' : '-' }}</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+                <div>
+                  <span class="text-xs text-slate-400 block mb-0.5">SOA</span>
+                  <span class="font-medium text-slate-800 dark:text-slate-100">{{ parseSoaText(selectedItem.soa || selectedItem.SOA || selectedItem.id_sumbercust, dynamicSoaList) }}</span>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block mb-0.5">Aktifitas</span>
+                  <span class="font-medium text-slate-800 dark:text-slate-100">{{ parseAktifitasText(selectedItem.aktifitas, dynamicAktifitasList) }}</span>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block mb-0.5">Jenis Aplikasi</span>
+                  <span class="font-medium text-slate-800 dark:text-slate-100">{{ parseJenisAplikasiText(selectedItem.jenis_aplikasi || selectedItem.jenisAplikasi || selectedItem.jenis, dynamicJenisList) }}</span>
+                </div>
+                <div class="sm:col-span-2">
+                  <span class="text-xs text-slate-400 block mb-0.5">Alamat</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.alamat || '-' }}</span>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block mb-0.5">RT / RW</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.rt || '-' }} / {{ selectedItem.rw || '-' }}</span>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block mb-0.5">Kelurahan</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.kelurahan || '-' }}</span>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block mb-0.5">Kecamatan</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.kecamatan || '-' }}</span>
+                </div>
+                <div>
+                  <span class="text-xs text-slate-400 block mb-0.5">Kota</span>
+                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.kota || '-' }}</span>
+                </div>
+              </div>
+
+              <div class="space-y-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+                <div>
+                  <span class="text-xs text-slate-400 block mb-1">Keterangan Barang Jaminan</span>
+                  <div class="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-800 dark:text-slate-200 text-xs">
+                    {{ selectedItem.keterangan_barang || '-' }}
+                  </div>
+                </div>
+
+                <div>
+                  <span class="text-xs text-slate-400 block mb-1">Catatan Keterangan Progres</span>
+                  <div class="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-700 dark:text-slate-300 text-xs leading-relaxed whitespace-pre-wrap">
+                    {{ selectedItem.keterangan || selectedItem.ket || '-' }}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <span class="text-xs text-slate-400 block mb-1.5">Foto Barang Jaminan</span>
+                <div v-if="detailFotoUrl" class="inline-block">
+                  <img
+                    :src="detailFotoUrl"
+                    alt="Foto Barang Jaminan"
+                    @click="openLightbox"
+                    class="max-h-56 rounded-xl border border-slate-200 dark:border-slate-700 object-contain cursor-pointer hover:opacity-90 transition-opacity bg-slate-50 dark:bg-slate-900 p-1"
+                    title="Klik untuk memperbesar foto"
+                  />
+                  <span class="block text-[11px] text-slate-400 mt-1 cursor-pointer" @click="openLightbox">
+                    Klik foto untuk melihat ukuran penuh
+                  </span>
+                </div>
+                <div v-else class="text-xs text-slate-400 italic">
+                  Tidak ada foto terlampir.
+                </div>
+              </div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex justify-end">
+              <button
+                type="button"
+                @click="closeDetailModal"
+                class="px-5 py-2 border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl text-sm font-medium cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      </Teleport>
+    </ClientOnly>
+
+    <!-- LIGHTBOX PREVIEW FOTO FULLSCREEN -->
+    <ClientOnly>
+      <Teleport to="body">
+        <div
+          v-if="showLightbox && detailFotoUrl"
+          class="fixed inset-0 w-screen h-screen top-0 left-0 right-0 bottom-0 z-[10000] bg-slate-950/90 flex items-center justify-center p-4 !mt-0"
+          @click="closeLightbox"
+        >
+          <button
+            type="button"
+            @click="closeLightbox"
+            class="absolute top-4 right-4 text-white/80 hover:text-white bg-slate-900/70 hover:bg-slate-800 p-2 rounded-full transition-all cursor-pointer"
+            title="Tutup Preview (ESC)"
+          >
+            <AppIcon name="close" class="w-5 h-5" />
+          </button>
+          <img
+            :src="detailFotoUrl"
+            alt="Preview Foto Barang Fullscreen"
+            class="max-w-full max-h-[90vh] rounded-xl shadow-2xl object-contain"
+            @click.stop
+          />
+>>>>>>> Stashed changes
+        </div>
+      </Teleport>
+    </ClientOnly>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { useApi } from '~/composables/useApi'
+import { useAlert } from '~/composables/useAlert'
+import { getRencanaDetails } from '~/utils/rencanaDetails'
+import { parseSoaText, parseAktifitasText, parseJenisAplikasiText } from '~/utils/soa'
+import { getFotoBarang } from '~/utils/imageStorage'
 
 const tabs = ['Daftar Booking', 'Ringkasan Performance']
 const activeTab = ref('Daftar Booking')
 const isLoading = ref(false)
 const selectedItem = ref<any>(null)
+const detailFotoUrl = ref<string | null>(null)
+const showLightbox = ref(false)
+
+const dynamicSoaList = ref<any[]>([])
+const dynamicAktifitasList = ref<any[]>([])
+const dynamicJenisList = ref<any[]>([])
 
 const months = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -228,8 +404,62 @@ const summaryMetrics = reactive({
   totalEstimatedUp: 0
 })
 
-onMounted(() => {
+const fetchDynamicSoaOptions = async () => {
+  try {
+    const { data } = await useApi<any>('/master/soa-options')
+    if (data) {
+      if (Array.isArray(data.soa) && data.soa.length > 0) {
+        dynamicSoaList.value = data.soa.map((s: any) => ({
+          id: s.id,
+          code: s.code || s.kd_ref_cust,
+          name: s.name || s.nm_ref_cust,
+          application_source_id: s.application_source_id ?? null
+        }))
+      }
+      if (Array.isArray(data.aktifitas) && data.aktifitas.length > 0) {
+        dynamicAktifitasList.value = data.aktifitas.map((a: any) => ({
+          id: a.id,
+          code: a.kd_ref_cust || a.code,
+          name: a.nm_ref_cust || a.name,
+          application_source_id: a.application_source_id ?? null
+        }))
+      }
+      if (Array.isArray(data.jenis_aplikasi) && data.jenis_aplikasi.length > 0) {
+        dynamicJenisList.value = data.jenis_aplikasi.map((j: any) => ({
+          id: j.id,
+          code: j.code,
+          name: j.name,
+          application_source_id: j.application_source_id ?? null
+        }))
+      }
+    }
+  } catch (e) {
+    console.error('Failed to load dynamic SOA options:', e)
+  }
+}
+
+const handleKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape') {
+    if (showLightbox.value) {
+      closeLightbox()
+    } else if (selectedItem.value) {
+      closeDetailModal()
+    }
+  }
+}
+
+onMounted(async () => {
+  await fetchDynamicSoaOptions()
   applyFilter()
+  if (typeof window !== 'undefined') {
+    window.addEventListener('keydown', handleKeydown)
+  }
+})
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('keydown', handleKeydown)
+  }
 })
 
 const applyFilter = async () => {
@@ -244,13 +474,24 @@ const applyFilter = async () => {
   const rawList = Array.isArray(data) ? data : (data?.data || [])
 
   if (rawList) {
-    const list = rawList.map((row: any) => ({
-      ...row,
-      nama: row.nama || row.nm_customer || row.name || 'Customer',
-      status: row.nama_hslaktiv || row.status || 'Leads',
-      source: row.nm_ref_cust || row.id_sumbercust || row.source || 'Walk In',
-      keterangan: row.ket_rencana || row.ket_aktivitas || row.keterangan || '-'
-    }))
+    const list = rawList.map((row: any) => {
+      const source = parseSoaText(row.id_sumbercust, dynamicSoaList.value)
+      const details = getRencanaDetails(row)
+      const rawAkt = details.aktifitas || row.aktivitas || '-'
+      return {
+        ...row,
+        id_customer: row.id_customer || row.id_rencana,
+        nama: row.nama || row.nm_customer || row.name || 'Customer',
+        hp: row.hp || row.phone || row.no_hp || '-',
+        status: row.nama_hslaktiv || row.status || 'Leads',
+        source: source === '-' ? (row.nm_ref_cust || row.source || 'Walk In') : source,
+        foto: row.url_img || row.foto || row.gambar || '',
+        ...details,
+        aktivitas: parseAktifitasText(rawAkt, dynamicAktifitasList.value),
+        keterangan_aktivitas: row.ket_aktivitas || details.keterangan_aktivitas || '',
+        keterangan: row.ket_aktivitas || details.keterangan_aktivitas || row.ket_rencana || row.keterangan || '-'
+      }
+    })
     allBookings.value = list
     filteredBookings.value = list.filter((row: any) => {
       if (!row.tgl_rencana) return false
@@ -276,11 +517,34 @@ const applyFilter = async () => {
 
 const showDetail = (item: any) => {
   selectedItem.value = item
+  detailFotoUrl.value =
+    item.foto ||
+    item.url_img ||
+    getFotoBarang(item.id_rencana) ||
+    getFotoBarang(item.id_customer) ||
+    null
 }
+
+const closeDetailModal = () => {
+  selectedItem.value = null
+  detailFotoUrl.value = null
+}
+
+const openLightbox = () => {
+  if (detailFotoUrl.value) {
+    showLightbox.value = true
+  }
+}
+
+const closeLightbox = () => {
+  showLightbox.value = false
+}
+
+const { showAlert } = useAlert()
 
 const exportExcel = () => {
   if (!filteredBookings.value.length) {
-    alert('Tidak ada data untuk diexport pada periode ini.')
+    showAlert('Tidak ada data untuk diexport pada periode ini.', 'warning')
     return
   }
 

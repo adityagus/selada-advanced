@@ -1,0 +1,957 @@
+openapi: 3.1.0
+info:
+  title: Selada Advanced — Cek Taksiran, Multi-Category Scoring & Management Evaluation API
+  version: 1.1.0
+  description: |
+    Spesifikasi OpenAPI 3.1 untuk layanan **Cek Taksiran & Skoring Multi-Kategori Jenis Barang**
+    serta **Evaluasi Skoring Management** pada platform **Selada Advanced**.
+
+    Dokumen ini mencakup:
+    1. **Endpoint Eksisting** (`/api/taksiran/*`) yang telah berjalan pada backend Go Gin (`backend/handlers/taksiran.go`).
+    2. **Kontrak Standar Multi-Kategori & Evaluasi Management** (`/api/taksiran/scoring/calculate`, `/api/management/scoring/*`)
+       untuk mendukung skoring lintas kategori barang (Elektronik, Emas/Logam Mulia, Kendaraan) serta audit/kalibrasi skoring oleh Management.
+
+    ### Autentikasi
+    Seluruh endpoint `/api/*` (kecuali `/api/login`) dilindungi oleh `AuthMiddleware` menggunakan
+    custom bearer token bertanda tangan **HMAC-SHA256** (`payload.signature`).
+  contact:
+    name: Selada Engineering Team
+servers:
+  - url: http://localhost:3000/api
+    description: Local Development (Go API)
+  - url: https://selada.internal.company/api
+    description: Production / Staging (via Nginx Reverse Proxy)
+
+tags:
+  - name: Master & Kategori Barang
+    description: Lookup kategori jenis barang, katalog barang, grade, dan wilayah taksiran.
+  - name: Skoring & Cek Taksiran
+    description: Pengambilan matriks skoring per kategori jenis barang, kalkulasi skor & nilai taksir, serta penyimpanan riwayat.
+  - name: Management Evaluasi Skoring
+    description: Endpoint khusus Management / IT SPV / Admin untuk rekap, audit, override/kalibrasi skor, dan pengaturan bobot per kategori.
+
+security:
+  - BearerHmacAuth: []
+
+paths:
+  /taksiran/jenis-barang:
+    get:
+      tags:
+        - Master & Kategori Barang
+      summary: Daftar Kategori Jenis Barang
+      description: |
+        Mengambil daftar kategori jenis barang aktif (mis. Smartphone, Laptop, TV, Kamera, dll.)
+        dari `product.collateral_items` (`product_id = 2` untuk Elektronik).
+      operationId: getJenisBarang
+      responses:
+        '200':
+          description: Daftar kategori jenis barang berhasil diambil.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JenisBarang'
+              example:
+                - kd_jenis_barang: "1"
+                  nm_jenis_barang: "SMARTPHONE"
+                - kd_jenis_barang: "2"
+                  nm_jenis_barang: "LAPTOP"
+                - kd_jenis_barang: "3"
+                  nm_jenis_barang: "TELEVISI"
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableError'
+
+  /taksiran/grade:
+    get:
+      tags:
+        - Master & Kategori Barang
+      summary: Daftar Master Grade Kelayakan
+      description: Mengambil daftar grade (`A`, `B`, `C`, `D`) dari `master.grades` dengan fallback default.
+      operationId: getGrades
+      responses:
+        '200':
+          description: Daftar grade berhasil diambil.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Grade'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /taksiran/barang-umum:
+    get:
+      tags:
+        - Master & Kategori Barang
+      summary: Pencarian Katalog Barang Umum / Elektronik
+      description: Mencari item barang berdasarkan kategori (`jenisBarang`) dan kata kunci (`namaBarang`). Maksimal 20 hasil.
+      operationId: searchBarangUmum
+      parameters:
+        - name: jenisBarang
+          in: query
+          description: ID atau kode kategori jenis barang (`kd_jenis_barang` / `collateral_item_id`).
+          required: false
+          schema:
+            type: string
+            example: "1"
+        - name: namaBarang
+          in: query
+          description: Kata kunci nama atau kode barang.
+          required: false
+          schema:
+            type: string
+            example: "iPhone 14"
+      responses:
+        '200':
+          description: Daftar barang yang cocok.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BarangUmumItem'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /taksiran/electronic-scoring:
+    get:
+      tags:
+        - Skoring & Cek Taksiran
+      summary: Matriks Skoring Berdasarkan Kategori Jenis Barang
+      description: |
+        Mengambil struktur seksi penilaian (`positif`, `negatif`, `reject`), daftar item pengecekan,
+        opsi jawaban, dan bobot persentase (`score_percent`) berdasarkan `collateral_id` (kategori jenis barang).
+      operationId: getElectronicScoringMatrix
+      parameters:
+        - name: collateral_id
+          in: query
+          required: true
+          description: ID kategori jenis barang (`collateral_item_id`), misal `1` untuk Smartphone, `2` untuk Laptop.
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Matriks skoring untuk kategori barang terkait.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScoringMatrixResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /taksiran/nilai-taksir:
+    get:
+      tags:
+        - Skoring & Cek Taksiran
+      summary: Cek Harga Taksiran Dasar (HPS) per Wilayah
+      description: Mengambil harga taksiran standar (`price`) berdasarkan item barang dan wilayah.
+      operationId: getNilaiTaksir
+      parameters:
+        - name: id_barang_detail
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "1042"
+        - name: wilayah
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "1"
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [umum, emas]
+            default: umum
+      responses:
+        '200':
+          description: Harga dasar (HPS) berhasil diambil.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  price:
+                    type: number
+                    format: double
+                    example: 8500000
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /taksiran/scoring/calculate:
+    post:
+      tags:
+        - Skoring & Cek Taksiran
+      summary: Kalkulasi Skoring & Taksiran Multi-Kategori (Proposed Standard)
+      description: |
+        Endpoint terpadu untuk menghitung skor kelayakan, grade (`A`, `B`, `C`, `D`, `REJECT`),
+        nilai taksir efektif, dan plafon pinjaman (`max_loan`, `requested_loan`) di sisi server
+        untuk berbagai kategori jenis barang (`elektronik`, `emas`, `kendaraan`, dll.).
+      operationId: calculateMultiCategoryScoring
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScoringCalculateRequest'
+            examples:
+              elektronik_smartphone:
+                summary: Simulasi Skoring Smartphone
+                value:
+                  kategori_utama: elektronik
+                  kd_jenis_barang: "1"
+                  id_barang_detail: 1042
+                  wilayah_id: "1"
+                  hps: 8500000
+                  answers:
+                    - section_id: 10
+                      section_type: reject
+                      option_id: 101
+                      is_reject: false
+                    - section_id: 11
+                      section_type: positif
+                      item_id: 201
+                      option_id: 301
+                      score_percent: 50
+                    - section_id: 12
+                      section_type: negatif
+                      item_id: 205
+                      option_id: 310
+                      score_percent: 10
+              emas_perhiasan:
+                summary: Simulasi Skoring Emas / Perhiasan
+                value:
+                  kategori_utama: emas
+                  kd_jenis_barang: "EMAS_PERHIASAN"
+                  wilayah_id: "1"
+                  hps: 12000000
+                  gold_attributes:
+                    karat: 22
+                    berat_gram: 10.5
+                    kondisi_fisik: baik
+                    ada_surat: true
+      responses:
+        '200':
+          description: Hasil perhitungan skoring dan taksiran.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScoringCalculateResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /taksiran/simpan:
+    post:
+      tags:
+        - Skoring & Cek Taksiran
+      summary: Simpan Transaksi Simulasi Taksiran & Skoring
+      description: Menyimpan hasil simulasi taksiran ke `tb_taksiran_history` beserta detail item/skoring.
+      operationId: simpanTaksiran
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimpanTaksiranRequest'
+      responses:
+        '200':
+          description: Transaksi berhasil disimpan.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Transaksi taksiran berhasil disimpan
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailableError'
+
+  /taksiran/history:
+    get:
+      tags:
+        - Skoring & Cek Taksiran
+      summary: Riwayat Simulasi Taksiran
+      description: |
+        Mengambil riwayat taksiran. User reguler hanya melihat miliknya sendiri;
+        `IT SPV` / `ADMIN` dapat memfilter berdasarkan `sales_user` dan `search`.
+      operationId: getTaksiranHistory
+      parameters:
+        - name: sales_user
+          in: query
+          description: Filter username pembuat (khusus IT SPV / Admin; gunakan `all` untuk semua).
+          schema:
+            type: string
+        - name: search
+          in: query
+          description: Pencarian berdasarkan nama barang, jenis barang, atau username.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Daftar riwayat taksiran.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TaksiranHistoryRecord'
+                  is_it_spv:
+                    type: boolean
+                    example: true
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /management/scoring/summary:
+    get:
+      tags:
+        - Management Evaluasi Skoring
+      summary: Ringkasan KPI & Distribusi Skoring untuk Management (Proposed)
+      description: |
+        Menyediakan metrik agregasi evaluasi skoring bagi Management / IT SPV:
+        total simulasi, rata-rata skor, distribusi grade (`A/B/C/D/REJECT`), rasio approval vs override,
+        dan breakdown per kategori jenis barang serta cabang.
+      operationId: getManagementScoringSummary
+      parameters:
+        - name: start_date
+          in: query
+          schema:
+            type: string
+            format: date
+            example: "2026-11-01"
+        - name: end_date
+          in: query
+          schema:
+            type: string
+            format: date
+            example: "2026-11-25"
+        - name: kd_jenis_barang
+          in: query
+          description: Filter kategori jenis barang tertentu (opsional).
+          schema:
+            type: string
+        - name: cabang
+          in: query
+          description: Filter kode cabang (opsional).
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Ringkasan evaluasi skoring berhasil diambil.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagementScoringSummaryResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+  /management/scoring/evaluations:
+    get:
+      tags:
+        - Management Evaluasi Skoring
+      summary: Daftar Taksiran untuk Audit & Evaluasi Management (Proposed)
+      description: Mengambil daftar transaksi taksiran beserta detail skor awal sales dan status evaluasi management.
+      operationId: listScoringEvaluations
+      parameters:
+        - name: status
+          in: query
+          description: Status evaluasi management.
+          schema:
+            type: string
+            enum: [pending, approved, adjusted, rejected]
+        - name: kd_jenis_barang
+          in: query
+          schema:
+            type: string
+        - name: grade
+          in: query
+          schema:
+            type: string
+            enum: [A, B, C, D, REJECT]
+        - name: sales_user
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+      responses:
+        '200':
+          description: Daftar item evaluasi skoring.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScoringEvaluationListResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+  /management/scoring/evaluations/{id}/review:
+    post:
+      tags:
+        - Management Evaluasi Skoring
+      summary: Submit Evaluasi / Override Skor oleh Management (Proposed)
+      description: |
+        Management / Reviewer memberikan keputusan evaluasi terhadap hasil skoring sales:
+        `approved` (sesuai), `adjusted` (kalibrasi skor/grade), atau `rejected` (ditolak).
+        Menyimpan jejak audit (`evaluator`, `original_score`, `evaluated_score`, `notes`).
+      operationId: reviewScoringEvaluation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID riwayat taksiran (`tb_taksiran_history.id`).
+          schema:
+            type: integer
+            example: 452
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManagementReviewRequest'
+            example:
+              decision: adjusted
+              evaluated_score: 78
+              evaluated_grade: C
+              reason_code: PHYSICAL_CONDITION_MISMATCH
+              notes: "Baret halus pada frame tidak dicatat sales; skor disesuaikan dari 88 (B) ke 78 (C)."
+      responses:
+        '200':
+          description: Evaluasi skoring berhasil dicatat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagementReviewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /management/scoring/matrix/{collateral_id}:
+    put:
+      tags:
+        - Management Evaluasi Skoring
+      summary: Kalibrasi Bobot & Parameter Skoring per Kategori Jenis Barang (Proposed)
+      description: |
+        Memperbarui bobot persentase (`score_percent`), status `is_reject`, atau ambang batas grade
+        untuk kategori jenis barang tertentu oleh Management.
+      operationId: updateCategoryScoringMatrix
+      parameters:
+        - name: collateral_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateScoringMatrixRequest'
+      responses:
+        '200':
+          description: Parameter skoring kategori berhasil diperbarui.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  updated_items:
+                    type: integer
+                    example: 6
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+components:
+  securitySchemes:
+    BearerHmacAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: HMAC-SHA256
+      description: |
+        Custom signed token (`base64url(claims).base64url(hmac_sha256_signature)`)
+        yang diperoleh dari `POST /api/login`.
+
+  responses:
+    BadRequestError:
+      description: Payload atau parameter query tidak valid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Payload tidak valid
+    UnauthorizedError:
+      description: Token tidak ada, kedaluwarsa, atau signature tidak valid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Unauthorized
+    ForbiddenError:
+      description: Role pengguna tidak memiliki akses ke fitur Management Evaluasi.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Akses ditolak. Memerlukan role Management / IT SPV / Admin.
+    NotFoundError:
+      description: Data transaksi atau kategori tidak ditemukan.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Data taksiran tidak ditemukan
+    ServiceUnavailableError:
+      description: Koneksi database belum tersedia.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Database belum terhubung. Hubungi administrator.
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+
+    JenisBarang:
+      type: object
+      properties:
+        kd_jenis_barang:
+          type: string
+          example: "1"
+        nm_jenis_barang:
+          type: string
+          example: "SMARTPHONE"
+
+    Grade:
+      type: object
+      properties:
+        kd_grade:
+          type: string
+          enum: [A, B, C, D]
+        nm_grade:
+          type: string
+          example: "A"
+
+    BarangUmumItem:
+      type: object
+      properties:
+        id_barang_detail:
+          type: integer
+          example: 1042
+        collateral_item_id:
+          type: integer
+          example: 1
+        kd_barang:
+          type: string
+          example: "IPH14-128"
+        nm_barang:
+          type: string
+          example: "APPLE IPHONE 14 128GB"
+        harga:
+          type: number
+          format: double
+          example: 8500000
+        harga_taksir:
+          type: number
+          format: double
+          example: 8500000
+
+    ScoringOption:
+      type: object
+      properties:
+        option_id:
+          type: integer
+        option_name:
+          type: string
+        display_order:
+          type: integer
+        is_reject:
+          type: boolean
+
+    ScoringItemScore:
+      type: object
+      properties:
+        score_id:
+          type: integer
+        option_id:
+          type: integer
+        option_name:
+          type: string
+        display_order:
+          type: integer
+        score_percent:
+          type: number
+          format: double
+        is_reject:
+          type: boolean
+
+    ScoringItem:
+      type: object
+      properties:
+        item_id:
+          type: integer
+        item_name:
+          type: string
+        scores:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScoringItemScore'
+
+    ScoringSection:
+      type: object
+      properties:
+        section_id:
+          type: integer
+        section_name:
+          type: string
+        section_type:
+          type: string
+          enum: [positif, negatif, reject]
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScoringOption'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScoringItem'
+
+    ScoringMatrixResponse:
+      type: object
+      properties:
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScoringSection'
+
+    ScoringAnswerInput:
+      type: object
+      required: [section_id, section_type, option_id]
+      properties:
+        section_id:
+          type: integer
+        section_type:
+          type: string
+          enum: [positif, negatif, reject]
+        item_id:
+          type: integer
+          nullable: true
+        option_id:
+          type: integer
+        score_percent:
+          type: number
+          format: double
+        is_reject:
+          type: boolean
+
+    ScoringCalculateRequest:
+      type: object
+      required: [kategori_utama, kd_jenis_barang, hps]
+      properties:
+        kategori_utama:
+          type: string
+          enum: [elektronik, emas, kendaraan]
+        kd_jenis_barang:
+          type: string
+        id_barang_detail:
+          type: integer
+          nullable: true
+        wilayah_id:
+          type: string
+        hps:
+          type: number
+          format: double
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScoringAnswerInput'
+        gold_attributes:
+          type: object
+          properties:
+            karat:
+              type: number
+            berat_gram:
+              type: number
+            kondisi_fisik:
+              type: string
+              enum: [baik, rusak_ringan, rusak_berat]
+            ada_surat:
+              type: boolean
+
+    ScoringCalculateResponse:
+      type: object
+      properties:
+        score:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100
+          example: 86
+        grade:
+          type: string
+          enum: [A, B, C, D, REJECT]
+          example: B
+        is_rejected:
+          type: boolean
+          example: false
+        multiplier:
+          type: number
+          format: double
+          example: 0.85
+        hps:
+          type: number
+          format: double
+          example: 8500000
+        max_loan:
+          type: number
+          format: double
+          example: 6213500
+        requested_loan:
+          type: number
+          format: double
+          example: 5902825
+        breakdown:
+          type: object
+          properties:
+            total_positif:
+              type: number
+            total_negatif:
+              type: number
+            reject_triggered:
+              type: boolean
+
+    SimpanTaksiranRequest:
+      type: object
+      required: [jenis_barang, nama_barang, nilai_taksir, nilai_pinjaman]
+      properties:
+        jenis_barang:
+          type: string
+          example: "SMARTPHONE"
+        nama_barang:
+          type: string
+          example: "APPLE IPHONE 14 128GB"
+        nilai_taksir:
+          type: number
+          format: double
+          example: 8500000
+        nilai_pinjaman:
+          type: number
+          format: double
+          example: 5902825
+        items_emas:
+          description: Detail item atau payload skoring JSON (disimpan ke `detail_data`).
+          type: object
+
+    TaksiranHistoryRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        created_by:
+          type: string
+        jenis_barang:
+          type: string
+        nama_barang:
+          type: string
+        nilai_taksir:
+          type: number
+          format: double
+        nilai_pinjaman:
+          type: number
+          format: double
+        detail_data:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    ManagementScoringSummaryResponse:
+      type: object
+      properties:
+        total_taksiran:
+          type: integer
+          example: 320
+        avg_score:
+          type: number
+          format: double
+          example: 84.5
+        override_rate_percent:
+          type: number
+          format: double
+          example: 11.2
+        grade_distribution:
+          type: object
+          properties:
+            A: { type: integer, example: 140 }
+            B: { type: integer, example: 110 }
+            C: { type: integer, example: 45 }
+            D: { type: integer, example: 15 }
+            REJECT: { type: integer, example: 10 }
+        by_category:
+          type: array
+          items:
+            type: object
+            properties:
+              kd_jenis_barang: { type: string }
+              nm_jenis_barang: { type: string }
+              count: { type: integer }
+              avg_score: { type: number }
+              avg_deviation: { type: number }
+
+    ScoringEvaluationItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        sales_user:
+          type: string
+        cabang:
+          type: string
+        jenis_barang:
+          type: string
+        nama_barang:
+          type: string
+        original_score:
+          type: number
+        original_grade:
+          type: string
+        evaluated_score:
+          type: number
+          nullable: true
+        evaluated_grade:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, approved, adjusted, rejected]
+        evaluator:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+
+    ScoringEvaluationListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScoringEvaluationItem'
+        pagination:
+          type: object
+          properties:
+            page: { type: integer }
+            limit: { type: integer }
+            total: { type: integer }
+
+    ManagementReviewRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [approved, adjusted, rejected]
+        evaluated_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        evaluated_grade:
+          type: string
+          enum: [A, B, C, D, REJECT]
+        reason_code:
+          type: string
+          enum:
+            - ACCURATE
+            - PHYSICAL_CONDITION_MISMATCH
+            - ACCESSORY_INCOMPLETE
+            - REJECT_CRITERIA_MISSED
+            - PRICE_REFERENCE_OUTDATED
+        notes:
+          type: string
+
+    ManagementReviewResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        evaluation:
+          $ref: '#/components/schemas/ScoringEvaluationItem'
+
+    UpdateScoringMatrixRequest:
+      type: object
+      required: [updates]
+      properties:
+        updates:
+          type: array
+          items:
+            type: object
+            required: [score_id, score_percent, is_reject]
+            properties:
+              score_id:
+                type: integer
+              score_percent:
+                type: number
+              is_reject:
+                type: boolean
+        audit_note:
+          type: string

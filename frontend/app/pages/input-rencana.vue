@@ -240,7 +240,23 @@
                   h.tgl
                 }}</span>
               </div>
+<<<<<<< Updated upstream
               <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+=======
+              <div
+                v-if="h.keterangan && h.keterangan.includes(' | ')"
+                class="flex flex-wrap gap-1.5 pt-0.5"
+              >
+                <span
+                  v-for="(part, pIdx) in h.keterangan.split(' | ')"
+                  :key="pIdx"
+                  class="text-[11px] bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-md leading-relaxed"
+                >
+                  {{ part }}
+                </span>
+              </div>
+              <p v-else class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+>>>>>>> Stashed changes
                 {{ h.keterangan }}
               </p>
               <span class="text-[11px] text-slate-400 block"
@@ -380,21 +396,34 @@
           </div>
         </div>
 
-        <!-- <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Tanggal Follow Up
-              Perdana</label>
-            <input v-model="form.tglFollowUp" type="date"
-              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800" />
+            <label
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
+            >
+              Tanggal Follow Up <span class="font-normal normal-case text-slate-400">(Opsional)</span>
+            </label>
+            <input
+              v-model="form.tglFollowUp"
+              type="date"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+            />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Jam Follow
-              Up</label>
-            <input v-model="form.jamFollowUp" type="time"
-              class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-800" />
+            <label
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
+            >
+              Jam Follow Up <span class="font-normal normal-case text-slate-400">(Opsional)</span>
+            </label>
+            <input
+              v-model="form.jamFollowUp"
+              type="time"
+              :disabled="!form.tglFollowUp"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            />
           </div>
-        </div> -->
+        </div>
 
         <div
           class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-100"
@@ -1466,6 +1495,10 @@ import { ref, reactive, computed, watch, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useQueryClient } from "@tanstack/vue-query";
 import { useApi } from "~/composables/useApi";
+<<<<<<< Updated upstream
+=======
+import { useAlert } from "~/composables/useAlert";
+>>>>>>> Stashed changes
 import { useInputRencanaMutation } from "~/composables/useRencanaMutations";
 import { useInquiryDetailQuery } from "~/composables/useRencanaQueries";
 import {
@@ -1474,9 +1507,8 @@ import {
 } from "~/composables/useMasterQueries";
 import { getRencanaDetails } from "~/utils/rencanaDetails";
 import {
-  DEFAULT_SOA_ITEMS,
-  DEFAULT_AKTIFITAS_ITEMS,
-  DEFAULT_JENIS_APLIKASI_ITEMS,
+  getAktifitasOptions,
+  getJenisAplikasiOptions,
   parseSoaText,
   parseAktifitasText,
   parseJenisAplikasiText,
@@ -1516,6 +1548,7 @@ watch(
 );
 const { mutate: inputRencanaMutate, isPending: isMutating } =
   useInputRencanaMutation();
+const { showAlert } = useAlert();
 const isSubmitting = computed(() => isMutating.value);
 const stepWarning = ref("");
 
@@ -1569,12 +1602,57 @@ const fetchCustomerHistory = async (targetId: string | number) => {
           customerInfo.source ||
           "Walk In";
 
+        const soaLabel = parseSoaText(sourceName, dynamicSoaList.value);
+        const aktLabel = parseAktifitasText(m.aktivitas || details.aktifitas, dynamicAktifitasList.value);
+        const jenisLabel = parseJenisAplikasiText(m.jenis || details.jenis_aplikasi, dynamicJenisList.value);
+        const statusId = Number(m.id_hslaktiv || 1);
+        const statusLower = String(m.nama_hslaktiv || "").toLowerCase();
+
+        let summaryParts: string[] = [];
+        if (statusId === 1 || statusLower === "leads") {
+          summaryParts = [
+            `Nama Lengkap: ${m.nama || customerInfo.nama || "-"}`,
+            `No. HP: ${m.hp || customerInfo.hp || "-"}`,
+            `SOA: ${soaLabel}`,
+            `Aktifitas: ${aktLabel}`,
+            `Jenis Aplikasi: ${jenisLabel}`,
+          ];
+        } else if (statusId === 2 || statusLower === "prospect") {
+          summaryParts = [
+            `Jalan: ${m.alamat || customerInfo.alamat || "-"}`,
+            `RT: ${m.rt || customerInfo.rt || "-"}`,
+            `RW: ${m.rw || customerInfo.rw || "-"}`,
+            `Kelurahan: ${m.kelurahan || customerInfo.kelurahan || "-"}`,
+            `Kecamatan: ${m.kecamatan || customerInfo.kecamatan || "-"}`,
+            `Kota: ${m.kota || customerInfo.nm_kota || customerInfo.kota || "-"}`,
+            `Keterangan: ${m.ket_aktivitas || "-"}`,
+          ];
+        } else if (statusId === 3 || statusLower.includes("hot")) {
+          const prodObj = productOfferings.value.find(
+            (p) => p.kd_produk === selectedProdukCode.value,
+          );
+          const jenisGadai = sbgData.jenisTransaksi || "Gadai";
+          const namaProduk = prodObj?.nm_produk || "-";
+          const pilihanBarang = barangInfo.jenisBarang
+            ? `${barangInfo.jenisBarang}${barangInfo.tipeBarang ? ` (${barangInfo.tipeBarang})` : ""}`
+            : "-";
+          const docName = m.name_img || barangFotoName.value || "-";
+          const ketBarang = m.ket_rencana || details.keterangan_barang || "-";
+          summaryParts = [
+            `Jenis Gadai: ${jenisGadai}`,
+            `Nama Produk: ${namaProduk}`,
+            `Pilihan Barang: ${pilihanBarang}`,
+            `Nama Document Barang: ${docName}`,
+            `Keterangan Barang: ${ketBarang}`,
+          ];
+        }
+
         return {
           tgl: dateStr,
           status: m.nama_hslaktiv || "Leads",
-          keterangan: noteText,
-          source: parseSoaText(sourceName),
-          aktivitas: parseAktifitasText(m.aktivitas || details.aktifitas),
+          keterangan: summaryParts.length > 0 ? summaryParts.join(" | ") : noteText,
+          source: soaLabel,
+          aktivitas: aktLabel,
         };
       });
     }
@@ -1610,13 +1688,21 @@ const customerInfo = reactive({
   jenisAplikasi: "",
 });
 
-const dynamicSoaList = ref<any[]>(DEFAULT_SOA_ITEMS);
-const dynamicAktifitasList = ref<any[]>(DEFAULT_AKTIFITAS_ITEMS);
-const dynamicJenisList = ref<any[]>(DEFAULT_JENIS_APLIKASI_ITEMS);
+const dynamicSoaList = ref<any[]>([]);
+const dynamicAktifitasList = ref<any[]>([]);
+const dynamicJenisList = ref<any[]>([]);
 
 const soaList = computed(() => dynamicSoaList.value);
-const availableCustomerAktifitasOptions = computed(() => dynamicAktifitasList.value);
-const availableCustomerJenisAplikasiOptions = computed(() => dynamicJenisList.value);
+const availableCustomerAktifitasOptions = computed(() =>
+  customerInfo.soa
+    ? getAktifitasOptions(customerInfo.soa, dynamicAktifitasList.value, dynamicSoaList.value)
+    : dynamicAktifitasList.value
+);
+const availableCustomerJenisAplikasiOptions = computed(() =>
+  customerInfo.soa
+    ? getJenisAplikasiOptions(customerInfo.soa, dynamicJenisList.value, dynamicSoaList.value)
+    : dynamicJenisList.value
+);
 
 const fetchDynamicSoaOptions = async () => {
   try {
@@ -1627,6 +1713,10 @@ const fetchDynamicSoaOptions = async () => {
           id: s.id,
           code: s.code || s.kd_ref_cust,
           name: s.name || s.nm_ref_cust,
+<<<<<<< Updated upstream
+=======
+          application_source_id: s.application_source_id ?? null,
+>>>>>>> Stashed changes
         }));
       }
       if (Array.isArray(data.aktifitas) && data.aktifitas.length > 0) {
@@ -1634,6 +1724,7 @@ const fetchDynamicSoaOptions = async () => {
           id: a.id,
           code: a.kd_ref_cust || a.code,
           name: a.nm_ref_cust || a.name,
+          application_source_id: a.application_source_id ?? null,
         }));
       }
       if (Array.isArray(data.jenis_aplikasi) && data.jenis_aplikasi.length > 0) {
@@ -1641,27 +1732,40 @@ const fetchDynamicSoaOptions = async () => {
           id: j.id,
           code: j.code,
           name: j.name,
+<<<<<<< Updated upstream
+=======
+          application_source_id: j.application_source_id ?? null,
+>>>>>>> Stashed changes
         }));
       }
       if (customerInfo.soa) {
         customerInfo.soa = resolveOptionValue(
           customerInfo.soa,
           dynamicSoaList.value,
+<<<<<<< Updated upstream
           DEFAULT_SOA_ITEMS,
+=======
+>>>>>>> Stashed changes
         );
       }
       if (customerInfo.aktifitas) {
         customerInfo.aktifitas = resolveOptionValue(
           customerInfo.aktifitas,
           dynamicAktifitasList.value,
+<<<<<<< Updated upstream
           DEFAULT_AKTIFITAS_ITEMS,
+=======
+>>>>>>> Stashed changes
         );
       }
       if (customerInfo.jenisAplikasi) {
         customerInfo.jenisAplikasi = resolveOptionValue(
           customerInfo.jenisAplikasi,
           dynamicJenisList.value,
+<<<<<<< Updated upstream
           DEFAULT_JENIS_APLIKASI_ITEMS,
+=======
+>>>>>>> Stashed changes
         );
       }
     }
@@ -1750,6 +1854,7 @@ const elekDbSearch = ref("");
 const isSearchingElekDb = ref(false);
 const barangFotoPreview = ref("");
 const barangFotoBase64 = ref("");
+const barangFotoName = ref("");
 
 const selectJenisGadai = (type: string) => {
   sbgData.jenisTransaksi = type;
@@ -1903,6 +2008,7 @@ const onFotoBarangChange = async (e: Event) => {
       const compressed = await compressImage(file);
       barangFotoPreview.value = compressed;
       barangFotoBase64.value = compressed;
+      barangFotoName.value = file.name || "";
       const targetId = idRencana.value || customerInfo.id_customer;
       if (targetId) {
         setFotoBarang(targetId, compressed);
@@ -1916,6 +2022,7 @@ const onFotoBarangChange = async (e: Event) => {
 const removeBarangFoto = () => {
   barangFotoPreview.value = "";
   barangFotoBase64.value = "";
+  barangFotoName.value = "";
   const targetId = idRencana.value || customerInfo.id_customer;
   if (targetId) {
     removeFotoBarang(targetId);
@@ -1933,8 +2040,8 @@ onMounted(() => {
 
 const form = reactive({
   newStatus: "Leads",
-  tglFollowUp: new Date().toISOString().split("T")[0],
-  jamFollowUp: "10:00",
+  tglFollowUp: "",
+  jamFollowUp: "",
   note: "",
 });
 
@@ -2065,7 +2172,20 @@ watch(
       const details = getRencanaDetails(found);
 
       if (isInitialLoad) {
+<<<<<<< Updated upstream
         customerInfo.keterangan = details.keterangan_aktivitas;
+=======
+        const rawKetAkt = details.keterangan_aktivitas || "";
+        if (rawKetAkt.startsWith("Jalan:") && rawKetAkt.includes("Keterangan:")) {
+          const ketMatch = rawKetAkt.split(" | ").find((p: string) => p.startsWith("Keterangan:"));
+          const extracted = ketMatch ? ketMatch.replace(/^Keterangan:\s*/, "").trim() : "";
+          customerInfo.keterangan = extracted === "-" ? "" : extracted;
+        } else if (rawKetAkt.startsWith("Nama Lengkap:") || rawKetAkt.startsWith("Jenis Gadai:")) {
+          customerInfo.keterangan = "";
+        } else {
+          customerInfo.keterangan = rawKetAkt;
+        }
+>>>>>>> Stashed changes
         customerInfo.keteranganBarang = details.keterangan_barang;
       }
 
@@ -2073,21 +2193,30 @@ watch(
         customerInfo.soa = resolveOptionValue(
           details.soa,
           dynamicSoaList.value,
+<<<<<<< Updated upstream
           DEFAULT_SOA_ITEMS,
+=======
+>>>>>>> Stashed changes
         );
       }
       if (isInitialLoad || !customerInfo.aktifitas) {
         customerInfo.aktifitas = resolveOptionValue(
           details.aktifitas,
           dynamicAktifitasList.value,
+<<<<<<< Updated upstream
           DEFAULT_AKTIFITAS_ITEMS,
+=======
+>>>>>>> Stashed changes
         );
       }
       if (isInitialLoad || !customerInfo.jenisAplikasi) {
         customerInfo.jenisAplikasi = resolveOptionValue(
           details.jenis_aplikasi,
           dynamicJenisList.value,
+<<<<<<< Updated upstream
           DEFAULT_JENIS_APLIKASI_ITEMS,
+=======
+>>>>>>> Stashed changes
         );
       }
 
@@ -2104,6 +2233,10 @@ watch(
         customerInfo.kota = found.kota || "";
         customerInfo.kd_kota = found.kota || "";
         customerInfo.nm_kota = found.nm_kota || "";
+<<<<<<< Updated upstream
+=======
+        loadedInquiryId.value = foundKey;
+>>>>>>> Stashed changes
       }
 
       // Restore foto barang jaminan from database (url_img), inquiry object, or client storage
@@ -2116,6 +2249,9 @@ watch(
       if (existingFoto && !barangFotoPreview.value) {
         barangFotoPreview.value = existingFoto;
         barangFotoBase64.value = existingFoto;
+        if (found.name_img) {
+          barangFotoName.value = found.name_img;
+        }
       }
 
       const statusFromDb = found.nama_hslaktiv || found.status || "Leads";
@@ -2148,32 +2284,8 @@ watch(
       const targetHistoryId = found.id_customer || found.id_rencana || id;
       if (targetHistoryId) {
         fetchCustomerHistory(targetHistoryId);
-      } else {
-        const matches = rawList.filter(
-          (i: any) =>
-            (i.id_customer &&
-              found.id_customer &&
-              String(i.id_customer) === String(found.id_customer)) ||
-            (i.nama &&
-              found.nama &&
-              i.nama.toLowerCase() === found.nama.toLowerCase()),
-        );
-
-        historyList.value = matches.map((m: any) => ({
-          tgl:
-            m.tgl_aktivitas ||
-            m.tgl_rencana ||
-            m.tgl ||
-            new Date().toISOString().split("T")[0],
-          status: m.nama_hslaktiv || m.status || "Leads",
-          keterangan: m.ket_aktivitas || m.ket_rencana || m.keterangan || "-",
-          source:
-            sources.find((s: any) => s.kd_ref_cust === m.id_sumbercust)
-              ?.nm_ref_cust ||
-            m.nm_ref_cust ||
-            "Walk In",
-          aktivitas: m.aktivitas || "-",
-        }));
+      } else if (historyList.value.length === 0) {
+        fetchCustomerHistory(found.id_customer || found.id_rencana);
       }
 
       if (isInitialLoad) {
@@ -2255,11 +2367,11 @@ const submitWithStatus = (
     return;
   }
 
-  // Guard against status downgrade if data is already Hot Prospect or SBG:
-  // Instead of aborting, maintain the higher status so address/notes can still be updated
+  // Guard against status downgrade when navigating back to an earlier step:
+  // Maintain the current higher status so address/notes can still be updated without inserting duplicate history
   const currentDbLevel = statusMap[dbStatus.value] || 1;
   const targetLevel = statusMap[saveStatus] || 1;
-  if (currentDbLevel >= 3 && targetLevel < currentDbLevel) {
+  if (currentDbLevel >= 2 && targetLevel < currentDbLevel && saveStatus !== "Batal") {
     saveStatus = dbStatus.value;
   }
 
@@ -2268,6 +2380,7 @@ const submitWithStatus = (
 
   let noteText = (form.note || "").trim();
   const baseKet = (customerInfo.keterangan || "").trim();
+<<<<<<< Updated upstream
   let extraSummary = "";
   if (saveStatus === "Hot Prospect") {
     const prodObj = productOfferings.value.find(
@@ -2292,6 +2405,16 @@ const submitWithStatus = (
   if (extraSummary) {
     finalKet = finalKet ? `${finalKet} | ${extraSummary}` : extraSummary;
   }
+=======
+  const docName =
+    barangFotoName.value ||
+    (barangFotoBase64.value
+      ? `foto-barang-${idRencana.value || customerInfo.id_customer || Date.now()}.jpg`
+      : "");
+
+  // Keep progress note strictly as what the user typed on the relevant step (empty if left blank)
+  const finalKet = saveStatus === "Prospect" ? baseKet || noteText : noteText;
+>>>>>>> Stashed changes
 
   const payload: any = {
     id_rencana: idRencana.value ? Number(idRencana.value) : undefined,
@@ -2307,8 +2430,9 @@ const submitWithStatus = (
     ket: finalKet,
     // Always send exactly what the user typed so the backend never copies old metadata into it
     keterangan_barang: (customerInfo.keteranganBarang || "").trim(),
-    tgl_rencana: form.tglFollowUp,
-    jam_rencana: form.jamFollowUp,
+    tgl_followup: form.tglFollowUp || undefined,
+    tgl_rencana: form.tglFollowUp || undefined,
+    jam_rencana: form.tglFollowUp && form.jamFollowUp ? form.jamFollowUp : undefined,
     alamat: customerInfo.alamat,
     rt: customerInfo.rt,
     rw: customerInfo.rw,
@@ -2322,9 +2446,13 @@ const submitWithStatus = (
     jenis_aplikasi: customerInfo.jenisAplikasi,
     no_sbg: saveStatus === "SBG" ? sbgData.noSbg : undefined,
     url_img: barangFotoBase64.value || undefined,
+<<<<<<< Updated upstream
     name_img: barangFotoBase64.value
       ? `foto-barang-${idRencana.value || customerInfo.id_customer || Date.now()}.jpg`
       : undefined,
+=======
+    name_img: barangFotoBase64.value ? docName : undefined,
+>>>>>>> Stashed changes
   };
 
   inputRencanaMutate(payload, {
@@ -2332,6 +2460,7 @@ const submitWithStatus = (
       queryClient.invalidateQueries({ queryKey: ["inquiries"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-metrics"] });
       dbStatus.value = saveStatus;
+      showAlert(`Progress ${saveStatus} berhasil disimpan.`, "success");
 
       let nextTab = activeTab.value;
       if (navigateNext) {
@@ -2393,11 +2522,13 @@ const submitWithStatus = (
       }
     },
     onError: (err: any) => {
-      stepWarning.value =
+      const errMsg =
         err.response?.data?.error ||
         err.data?.error ||
         err.message ||
         "Gagal menyimpan transaksi";
+      stepWarning.value = errMsg;
+      showAlert(errMsg, "error");
     },
   });
 };

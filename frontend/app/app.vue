@@ -2,6 +2,8 @@
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+  <DisplayAlertContainer />
+  <ConfirmDialog />
 </template>
 
 <script setup lang="ts">

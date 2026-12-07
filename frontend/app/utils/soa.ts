@@ -2,34 +2,8 @@ export interface MasterItem {
   id: number
   code: string
   name: string
+  application_source_id?: number | null
 }
-
-// Default fallback items when db_gadaimulia master options are unavailable.
-export const DEFAULT_SOA_ITEMS: MasterItem[] = [
-  { id: 6, code: '02', name: 'MARKETING' },
-  { id: 8, code: '04', name: 'WALK IN' },
-  { id: 11, code: 'CRM', name: 'CRM' },
-  { id: 12, code: 'MITRA-BISNIS', name: 'MITRA BISNIS' },
-  { id: 13, code: 'MITRA-PERORAANGAN', name: 'MITRA PERORANGAN' },
-  { id: 10, code: 'CGC', name: 'CGC' }
-]
-
-export const DEFAULT_AKTIFITAS_ITEMS: MasterItem[] = [
-  { id: 1, code: '2', name: 'MEDIA SOSIAL' },
-  { id: 3, code: '7', name: 'PRESENTASI' },
-  { id: 13, code: 'FACEBOOK', name: 'FACEBOOK' },
-  { id: 6, code: '11', name: 'IVENT INTERNAL' },
-  { id: 4, code: '9', name: 'CRM' },
-  { id: 5, code: '10', name: 'KANVASING/DIRECT SELLING' }
-]
-
-export const DEFAULT_JENIS_APLIKASI_ITEMS: MasterItem[] = [
-  { id: 9, code: 'TO', name: 'TAKE OVER' },
-  { id: 7, code: '01', name: 'PICKUP' },
-  { id: 8, code: '02', name: 'WALK IN' }
-]
-
-export const SOA_LIST = DEFAULT_SOA_ITEMS.map(i => i.name)
 
 function extractCandidates(val: unknown): string[] {
   if (val === undefined || val === null || val === '') return []
@@ -95,9 +69,15 @@ export function resolveOptionValue(
   return candidates[0] || ''
 }
 
+<<<<<<< Updated upstream
 function parseLabel(val: unknown, dynamicList: MasterItem[] | undefined, defaults: MasterItem[]): string {
   if (val === undefined || val === null || val === '' || val === '-') return '-'
   const list = dynamicList && dynamicList.length > 0 ? [...dynamicList, ...defaults] : defaults
+=======
+function parseLabel(val: unknown, dynamicList: MasterItem[] | undefined): string {
+  if (val === undefined || val === null || val === '' || val === '-') return '-'
+  const list = dynamicList && dynamicList.length > 0 ? dynamicList : []
+>>>>>>> Stashed changes
   const match = findMatchingItem(val, list)
   if (match) return match.name
   const candidates = extractCandidates(val)
@@ -105,6 +85,7 @@ function parseLabel(val: unknown, dynamicList: MasterItem[] | undefined, default
 }
 
 export function parseSoaText(val: unknown, dynamicList?: MasterItem[]): string {
+<<<<<<< Updated upstream
   return parseLabel(val, dynamicList, DEFAULT_SOA_ITEMS)
 }
 
@@ -122,4 +103,56 @@ export function getAktifitasOptions(_soa?: string, dynamicList?: MasterItem[]): 
 
 export function getJenisAplikasiOptions(_soa?: string, dynamicList?: MasterItem[]): MasterItem[] {
   return dynamicList && dynamicList.length > 0 ? dynamicList : DEFAULT_JENIS_APLIKASI_ITEMS
+=======
+  return parseLabel(val, dynamicList)
+}
+
+export function parseAktifitasText(val: unknown, dynamicList?: MasterItem[]): string {
+  return parseLabel(val, dynamicList)
+}
+
+export function parseJenisAplikasiText(val: unknown, dynamicList?: MasterItem[]): string {
+  return parseLabel(val, dynamicList)
+}
+
+function filterBySelectedSoa(
+  soa: string | undefined,
+  dynamicList: MasterItem[] | undefined,
+  soaList: MasterItem[] | undefined
+): MasterItem[] {
+  if (!soa || !dynamicList || dynamicList.length === 0) return []
+
+  const hasSoaRelation = dynamicList.some(
+    item => item.application_source_id !== undefined && item.application_source_id !== null
+  )
+  if (!hasSoaRelation) return dynamicList
+
+  const matchedSoa = soaList && soaList.length > 0 ? findMatchingItem(soa, soaList) : undefined
+  const targetSoaId = matchedSoa
+    ? String(matchedSoa.application_source_id ?? matchedSoa.id)
+    : String(soa).trim()
+
+  return dynamicList.filter(
+    item =>
+      item.application_source_id === undefined ||
+      item.application_source_id === null ||
+      String(item.application_source_id) === targetSoaId
+  )
+}
+
+export function getAktifitasOptions(
+  soa?: string,
+  dynamicList?: MasterItem[],
+  soaList?: MasterItem[]
+): MasterItem[] {
+  return filterBySelectedSoa(soa, dynamicList, soaList)
+}
+
+export function getJenisAplikasiOptions(
+  soa?: string,
+  dynamicList?: MasterItem[],
+  soaList?: MasterItem[]
+): MasterItem[] {
+  return filterBySelectedSoa(soa, dynamicList, soaList)
+>>>>>>> Stashed changes
 }

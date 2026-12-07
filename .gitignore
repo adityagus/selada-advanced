@@ -1,2 +1,9 @@
-backend/.env    
+backend/.env
 frontend/.env
+*.exe
+*.exe~
+*.log
+backend/tmp/
+frontend/node_modules/
+backend/bin/
+backend/*.exe

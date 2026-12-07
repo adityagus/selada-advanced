@@ -164,6 +164,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useApi } from '~/composables/useApi'
+import { useAlert } from '~/composables/useAlert'
+
+const { showAlert } = useAlert()
 
 export interface EmasRowItem {
   id_detail: string | number
@@ -263,7 +266,8 @@ const calcEmasRowPrice = async () => {
       return
     }
 
-    currentEmasRowPrice.value = (emasKarat.value / 24) * emasNetWeight.value * stle * emasTotal.value
+    // Math.floor((((karat / 24) * netWeight * stle) * 0.93) / 100) * 100
+    currentEmasRowPrice.value = Math.floor((((emasKarat.value / 24) * emasNetWeight.value * stle) * 0.93) / 100) * 100
   } catch (e) {
     console.error('Failed to calculate gold row price:', e)
     currentEmasRowPrice.value = 0
@@ -272,15 +276,15 @@ const calcEmasRowPrice = async () => {
 
 const saveEmasRow = () => {
   if (!emasDetailId.value) {
-    alert('Pilih nama barang emas terlebih dahulu.')
+    showAlert('Pilih nama barang emas terlebih dahulu.', 'warning')
     return
   }
   if (emasKarat.value < emasMinKarat.value) {
-    alert(`Karat minimal adalah ${emasMinKarat.value}!`)
+    showAlert(`Karat minimal adalah ${emasMinKarat.value}!`, 'warning')
     return
   }
   if (currentEmasRowPrice.value <= 0) {
-    alert('Pastikan Karat, Jumlah, dan Berat Bersih terisi dengan benar.')
+    showAlert('Pastikan Karat, Jumlah, dan Berat Bersih terisi dengan benar.', 'warning')
     return
   }
 

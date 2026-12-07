@@ -1,11 +1,12 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"os"
 
-	"fmt"
 	"go-api/config"
+	"go-api/middleware"
 	"go-api/routes"
 )
 
@@ -18,6 +19,10 @@ func loadDotEnv() {
 func main() {
 	fmt.Println("Backend recompiled successfully!")
 	loadDotEnv()
+
+	if err := middleware.ValidateJWTSecret(); err != nil {
+		log.Fatalf("Konfigurasi keamanan tidak valid: %v", err)
+	}
 
 	// 1. Initialize Database Connections
 	config.ConnectDatabases()

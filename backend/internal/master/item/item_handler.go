@@ -1,6 +1,7 @@
 package item
 
 import (
+	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -21,7 +22,8 @@ func (h *Handler) GetKatalogList(c *gin.Context) {
 
 	items, err := h.service.GetKatalogList(ctx, category)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		log.Printf("GetKatalogList error: %v", err)
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Kategori katalog tidak valid"})
 		return
 	}
 
@@ -53,7 +55,8 @@ func (h *Handler) GetKatalogPoint(c *gin.Context) {
 	ctx := c.Request.Context()
 	point, err := h.service.GetSalesPoint(ctx, userID.(string))
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		log.Printf("GetKatalogPoint error: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil data poin"})
 		return
 	}
 
