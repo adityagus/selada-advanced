@@ -76,7 +76,7 @@ func (s *service) GetApplicationTypes(ctx context.Context) ([]ApplicationTypeRes
 func (s *service) GetSoaOptions(ctx context.Context) (SoaOptionsResponse, error) {
 	refSources, errRef := s.GetReferenceSources(ctx)
 	if errRef != nil {
-		log.Printf("GetSoaOptions: gagal memuat reference_sources dari db_gadaimulia: %v", errRef)
+		log.Printf("GetSoaOptions: gagal memuat reference_sources dari selada: %v", errRef)
 	}
 	appTypes, errType := s.GetApplicationTypes(ctx)
 	if errType != nil {

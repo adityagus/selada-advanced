@@ -4,12 +4,16 @@ import "time"
 
 // Rencana represents the tb_rencana table in PostgreSQL Selada
 type Rencana struct {
-	IDRencana    int    `gorm:"column:id_rencana;primaryKey;autoIncrement"`
-	IDCustomer   int    `gorm:"column:id_customer"`
-	IDLogin      string `gorm:"column:id_login"`
-	IDSumbercust string `gorm:"column:id_sumbercust"`
-	IDAktivitas  string `gorm:"column:id_aktivitas"`
-	IDJenis      string `gorm:"column:id_jenis"`
+	IDRencana      int    `gorm:"column:id_rencana;primaryKey;autoIncrement"`
+	IDCustomer     int    `gorm:"column:id_customer"`
+	IDLogin        string `gorm:"column:id_login"`
+	IDSumbercust   string `gorm:"column:id_sumbercust"`
+	IDAktivitas    string `gorm:"column:id_aktivitas"`
+	IDJenis        string `gorm:"column:id_jenis"`
+	Tujuan         string `gorm:"column:tujuan"`
+	StatusCustomer string `gorm:"column:status_customer"`
+	AssignedSales  string `gorm:"column:assigned_sales"`
+	IsLocked       bool   `gorm:"column:is_locked"`
 }
 
 // TableName overrides the default table name for Rencana

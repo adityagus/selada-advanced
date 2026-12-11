@@ -159,6 +159,8 @@ const name = useCookie('user_name', { maxAge: SESSION_MAX_AGE_SEC })
 const branch = useCookie('user_branch', { maxAge: SESSION_MAX_AGE_SEC })
 const branchName = useCookie('user_branch_name', { maxAge: SESSION_MAX_AGE_SEC })
 const fkUser = useCookie('fk_user', { maxAge: SESSION_MAX_AGE_SEC })
+const jabatanId = useCookie('user_jabatan_id', { maxAge: SESSION_MAX_AGE_SEC })
+const jabatanName = useCookie('user_jabatan_name', { maxAge: SESSION_MAX_AGE_SEC })
 
 const persistSession = (session: Record<string, string>) => {
   const maxAge = SESSION_MAX_AGE_SEC
@@ -255,6 +257,8 @@ const handleLogin = async () => {
       branch.value = data.cabang || ''
       branchName.value = data.branch_name || ''
       fkUser.value = data.fk_user || ''
+      jabatanId.value = String(data.id_jabatan || '')
+      jabatanName.value = data.nm_jabatan || ''
 
       if (typeof localStorage !== 'undefined') {
         try {
@@ -268,10 +272,12 @@ const handleLogin = async () => {
         persistSession({
           auth_token: data.token,
           token_expiry: String(expiryMs),
-          user_name: String(data.nama || ''),
-          user_branch: String(data.cabang || ''),
-          user_branch_name: String(data.branch_name || ''),
-          fk_user: String(data.fk_user || '')
+          user_name: String(data.nama),
+          user_branch: String(data.cabang),
+          user_branch_name: String(data.branch_name),
+          fk_user: String(data.fk_user),
+          user_jabatan_id: String(data.id_jabatan),
+          user_jabatan_name: String(data.nm_jabatan)
         })
         window.location.replace('/dashboard')
       }

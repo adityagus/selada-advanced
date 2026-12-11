@@ -17,6 +17,8 @@ type Customer struct {
 	Kota            string  `gorm:"column:kota" json:"kota,omitempty"`
 	Aktivitas       string  `gorm:"column:aktivitas" json:"aktivitas,omitempty"`
 	Jenis           string  `gorm:"column:jenis" json:"jenis,omitempty"`
+	Tujuan          string  `gorm:"column:tujuan" json:"tujuan,omitempty"`
+	StatusCustomer  string  `gorm:"column:status_customer" json:"status_customer,omitempty"`
 	KodePos         string  `gorm:"column:kode_pos" json:"kode_pos,omitempty"`
 	Telepon1        string  `gorm:"column:telepon_1" json:"telepon_1,omitempty"`
 	Telepon2        string  `gorm:"column:telepon_2" json:"telepon_2,omitempty"`

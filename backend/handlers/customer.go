@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -22,6 +23,8 @@ type CustomerListItem struct {
 	Kota           string `json:"kota" gorm:"column:kota"`
 	Aktivitas      string `json:"aktivitas" gorm:"column:aktivitas"`
 	Jenis          string `json:"jenis" gorm:"column:jenis"`
+	Tujuan         string `json:"tujuan" gorm:"column:tujuan"`
+	StatusCustomer string `json:"status_customer" gorm:"column:status_customer"`
 	IDLogin        string `json:"id_login" gorm:"column:id_login"`
 	IDSumbercust   string `json:"id_sumbercust" gorm:"column:id_sumbercust"`
 	LatestStatusID int    `json:"latest_status_id" gorm:"column:latest_status_id"`
@@ -41,9 +44,11 @@ type CustomerInquiryHistory struct {
 	KetAktivitas string `json:"ket_aktivitas" gorm:"column:ket_aktivitas"`
 	IDSumbercust string `json:"id_sumbercust" gorm:"column:id_sumbercust"`
 	NoSbg        string `json:"no_sbg" gorm:"column:no_sbg"`
-	Aktivitas    string `json:"aktivitas" gorm:"column:aktivitas"`
-	Jenis        string `json:"jenis" gorm:"column:jenis"`
-	Nama         string `json:"nama" gorm:"column:nama"`
+	Aktivitas      string `json:"aktivitas" gorm:"column:aktivitas"`
+	Jenis          string `json:"jenis" gorm:"column:jenis"`
+	Tujuan         string `json:"tujuan" gorm:"column:tujuan"`
+	StatusCustomer string `json:"status_customer" gorm:"column:status_customer"`
+	Nama           string `json:"nama" gorm:"column:nama"`
 	Hp           string `json:"hp" gorm:"column:hp"`
 	Alamat       string `json:"alamat" gorm:"column:alamat"`
 	Rt           string `json:"rt" gorm:"column:rt"`
@@ -102,6 +107,8 @@ func GetCustomerListHandler(c *gin.Context) {
 			COALESCE(c.kota, '') as kota,
 			COALESCE(c.aktivitas, '') as aktivitas,
 			COALESCE(c.jenis, '') as jenis,
+			COALESCE(NULLIF(c.tujuan, ''), r.tujuan, '') as tujuan,
+			COALESCE(NULLIF(c.status_customer, ''), r.status_customer, '') as status_customer,
 			COALESCE(c.id_login, '') as id_login,
 			COALESCE(r.id_sumbercust, '') as id_sumbercust,
 			COALESCE(rd.id_hslaktiv, 1) as latest_status_id,
@@ -128,9 +135,10 @@ func GetCustomerListHandler(c *gin.Context) {
 			GROUP BY id_customer
 		) inq_cnt ON inq_cnt.id_customer = c.id_customer`)
 
-	uLower := strings.ToLower(targetUser)
-	if uLower != "all" && uLower != "*" && uLower != "admin" && uLower != "superadmin" && uLower != "administrator" {
-		baseQuery = baseQuery.Where("c.id_login = ? OR c.id_login IS NULL OR c.id_login = ''", targetUser)
+	if !isITSpv(c) {
+		baseQuery = baseQuery.Where("LOWER(c.id_login) = LOWER(?)", userId.(string))
+	} else if targetUser != "" && strings.ToLower(targetUser) != "all" && targetUser != "*" {
+		baseQuery = baseQuery.Where("LOWER(c.id_login) = LOWER(?)", targetUser)
 	}
 
 	if search != "" {
@@ -201,7 +209,7 @@ func GetCustomerInquiriesHandler(c *gin.Context) {
 		return
 	}
 
-	var history []CustomerInquiryHistory
+	history := make([]CustomerInquiryHistory, 0)
 	err = config.DBSelada.Table("inquiry.tb_rencana r").
 		Select(`
 			r.id_rencana,
@@ -215,6 +223,8 @@ func GetCustomerInquiriesHandler(c *gin.Context) {
 			COALESCE(rd.no_do, '') as no_sbg,
 			COALESCE(NULLIF(r.id_aktivitas, ''), c.aktivitas, '') as aktivitas,
 			COALESCE(NULLIF(r.id_jenis, ''), c.jenis, '') as jenis,
+			COALESCE(NULLIF(r.tujuan, ''), c.tujuan, '') as tujuan,
+			COALESCE(NULLIF(r.status_customer, ''), c.status_customer, '') as status_customer,
 			COALESCE(c.nama, '') as nama,
 			COALESCE(c.hp, '') as hp,
 			COALESCE(c.alamat, '') as alamat,
@@ -228,12 +238,13 @@ func GetCustomerInquiriesHandler(c *gin.Context) {
 		Joins("JOIN inquiry.tb_rencana_det rd ON rd.id_rencana = r.id_rencana").
 		Joins("LEFT JOIN master.tb_customer c ON c.id_customer = r.id_customer").
 		Joins("LEFT JOIN master.tb_hslaktiv ha ON ha.id_hslaktiv = rd.id_hslaktiv").
-		Joins("LEFT JOIN LATERAL (SELECT i.name_img FROM inquiry.tb_img i WHERE i.detren_img = rd.id_rencana_det ORDER BY i.id_img DESC LIMIT 1) img ON true").
-		Where("r.id_customer = ? OR r.id_rencana = ?", idCust, idCust).
+		Joins("LEFT JOIN LATERAL (SELECT i.name_img FROM inquiry.tb_img i WHERE i.detren_img = rd.id_rencana_det ORDER BY i.detren_img DESC LIMIT 1) img ON true").
+		Where("r.id_customer = ? AND COALESCE(rd.status, 1) <> 0", idCust).
 		Order("rd.id_rencana_det ASC").
 		Scan(&history).Error
 
 	if err != nil {
+		log.Printf("GetCustomerInquiriesHandler error for id_customer=%d: %v", idCust, err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil riwayat inquiry"})
 		return
 	}

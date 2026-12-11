@@ -28,7 +28,7 @@ func InitMasterModule(dbPG *gorm.DB, dbSelada *gorm.DB, dbMysqlPos *gorm.DB) *Ma
 	branchHandler := branch.NewHandler(branchService)
 
 	// Source Domain Wiring
-	sourceRepo := source.NewRepository(dbPG)
+	sourceRepo := source.NewRepository(dbPG, dbSelada)
 	sourceService := source.NewService(sourceRepo)
 	sourceHandler := source.NewHandler(sourceService)
 

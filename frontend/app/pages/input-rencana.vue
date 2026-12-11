@@ -61,12 +61,16 @@
 
         <!-- Progress Bar & Stepper Buttons -->
         <div class="py-2 px-2 max-w-2xl mx-auto">
-          <div class="flex items-center justify-between relative">
-            <div
+          <div
+            class="flex items-center relative"
+            :class="{ 'justify-center': isSecurity, 'justify-between': !isSecurity }"
+          >
+            <div v-if="!isSecurity"
               class="absolute left-1 right-8 top-1/2 -translate-y-1/2 h-1 bg-slate-300 dark:bg-slate-700 -z-0 -mt-[10px]"
             ></div>
             <div
-              class="absolute left-1 top-1/2 -translate-y-1/2 h-1 bg-amber-500 transition-all duration-500 -z-0 -mt-[10px]"
+              v-if="!isSecurity"
+              class="absolute left-1 top-1/2 -translate-y-1/2 h-1 max-w-[calc(100%-2rem)] bg-amber-500 transition-all duration-500 -z-0 -mt-[10px]"
               :style="{ width: getStepProgressWidth(activeTab) }"
             ></div>
 
@@ -99,6 +103,7 @@
 
             <!-- Step 2: Prospect -->
             <button
+              v-if="!isSecurity"
               type="button"
               @click="selectTab('Prospect')"
               class="relative z-10 flex flex-col items-center gap-1.5 cursor-pointer transition-all wizard"
@@ -126,6 +131,7 @@
 
             <!-- Step 3: Hot Prospect -->
             <button
+              v-if="!isSecurity"
               type="button"
               @click="selectTab('Hot Prospect')"
               class="relative z-10 flex flex-col items-center gap-1.5 cursor-pointer transition-all wizard"
@@ -148,33 +154,6 @@
                     : 'text-slate-400 dark:text-slate-500'
                 "
                 >3. Hot Prospek</span
-              >
-            </button>
-
-            <!-- Step 4: SBG (Realisasi) -->
-            <button
-              type="button"
-              @click="selectTab('SBG')"
-              class="relative z-10 flex flex-col items-center gap-1.5 cursor-pointer transition-all wizard"
-            >
-              <div
-                class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all"
-                :class="
-                  isStepActive('SBG', activeTab)
-                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/20 ring-4 ring-emerald-100 dark:ring-emerald-500/20'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
-                "
-              >
-                4
-              </div>
-              <span
-                class="text-xs font-semibold uppercase tracking-wider"
-                :class="
-                  activeTab === 'SBG'
-                    ? 'text-emerald-700 dark:text-emerald-400 font-bold'
-                    : 'text-slate-400 dark:text-slate-500'
-                "
-                >4. SBG</span
               >
             </button>
           </div>
@@ -287,6 +266,17 @@
         </div>
 
         <div
+          v-if="isSecurity && customerInfo.isLocked"
+          class="p-3.5 bg-emerald-50/80 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 rounded-xl text-xs text-emerald-900 dark:text-emerald-200 flex items-center gap-2"
+        >
+          <AppIcon name="lock" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+          <span>
+            Data Leads ini sudah dikunci dan tidak dapat diubah lagi.
+          </span>
+        </div>
+
+        <div
+          v-else
           class="p-3.5 bg-amber-50/60 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-xl text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2"
         >
           <AppIcon name="info" class="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
@@ -300,26 +290,118 @@
           <div>
             <label
               class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
-              >Nama Lengkap Customer <span class="text-rose-500">*</span></label
+              >{{ namaLeadLabel }} <span class="text-rose-500">*</span></label
             >
             <input
+              id="field-nama"
               v-model="customerInfo.nama"
+              @input="fieldErrors.nama = ''"
               type="text"
               class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100"
+              :class="{ '!border-rose-500 ring-2 ring-rose-200 dark:ring-rose-500/20': Boolean(fieldErrors.nama) }"
             />
+            <p v-if="fieldErrors.nama" class="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+              {{ fieldErrors.nama }}
+            </p>
           </div>
 
           <div>
             <label
               class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
-              >No. Handphone / WhatsApp (Readonly)</label
+              >{{ hpLeadLabel }}</label
             >
             <input
               v-model="customerInfo.hp"
               type="text"
-              class="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 cursor-not-allowed"
-              readonly
+              :readonly="isHpReadonly"
+              :class="hpInputClass"
             />
+          </div>
+
+          <div v-if="isSecurity">
+            <label
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
+            >
+              Alamat Domisili <span class="text-rose-500">*</span>
+            </label>
+            <textarea
+              id="field-alamat"
+              v-model="customerInfo.alamat"
+              @input="fieldErrors.alamat = ''"
+              rows="2"
+              placeholder="Masukkan alamat domisili customer..."
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+              :class="{ '!border-rose-500 ring-2 ring-rose-200 dark:ring-rose-500/20': Boolean(fieldErrors.alamat) }"
+              required
+            />
+            <p v-if="fieldErrors.alamat" class="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+              {{ fieldErrors.alamat }}
+            </p>
+          </div>
+        </div>
+
+        <div v-if="isSecurity" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <div>
+            <label
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
+            >
+              Tujuan <span class="text-rose-500">*</span>
+            </label>
+            <select
+              id="field-tujuan"
+              v-model="customerInfo.tujuan"
+              @change="onSecurityTujuanChange(); fieldErrors.tujuan = ''; fieldErrors.statusCustomer = ''"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+              :class="{ '!border-rose-500 ring-2 ring-rose-200 dark:ring-rose-500/20': Boolean(fieldErrors.tujuan) }"
+              required
+            >
+              <option value="">- Pilih Tujuan -</option>
+              <option
+                v-for="tOpt in SECURITY_TUJUAN_OPTIONS"
+                :key="tOpt.value"
+                :value="tOpt.value"
+              >
+                {{ tOpt.label }}
+              </option>
+            </select>
+            <p v-if="fieldErrors.tujuan" class="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+              {{ fieldErrors.tujuan }}
+            </p>
+            <p
+              v-if="isSecurityStopTujuan(customerInfo.tujuan)"
+              class="mt-1.5 text-xs text-amber-700 dark:text-amber-300"
+            >
+              Tujuan Pelunasan berhenti di tahap Leads (stop) dan tidak lanjut ke SBG.
+            </p>
+          </div>
+
+          <div>
+            <label
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
+            >
+              Status Customer <span class="text-rose-500">*</span>
+            </label>
+            <select
+              id="field-statusCustomer"
+              v-model="customerInfo.statusCustomer"
+              @change="fieldErrors.statusCustomer = ''"
+              :disabled="isSecurityStatusLockedAktif(customerInfo.tujuan)"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed"
+              :class="{ '!border-rose-500 ring-2 ring-rose-200 dark:ring-rose-500/20': Boolean(fieldErrors.statusCustomer) }"
+              required
+            >
+              <option value="">- Pilih Status Customer -</option>
+              <option
+                v-for="stOpt in SECURITY_STATUS_CUSTOMER_OPTIONS"
+                :key="stOpt"
+                :value="stOpt"
+              >
+                {{ stOpt }}
+              </option>
+            </select>
+            <p v-if="fieldErrors.statusCustomer" class="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+              {{ fieldErrors.statusCustomer }}
+            </p>
           </div>
         </div>
 
@@ -331,20 +413,36 @@
               SOA <span class="text-rose-500">*</span>
             </label>
             <select
+              id="field-soa"
               v-model="customerInfo.soa"
-              @change="onCustomerSoaChange"
+              @change="onCustomerSoaChange(); fieldErrors.soa = ''; fieldErrors.aktifitas = ''"
               class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+              :class="{ '!border-rose-500 ring-2 ring-rose-200 dark:ring-rose-500/20': Boolean(fieldErrors.soa) }"
               required
             >
               <option value="">- Pilih SOA -</option>
-              <option
-                v-for="soaOpt in soaList"
-                :key="soaOpt.id || soaOpt.code || soaOpt.name || soaOpt"
-                :value="String(soaOpt.id || soaOpt.code || soaOpt.name || soaOpt)"
-              >
-                {{ typeof soaOpt === 'object' ? (soaOpt.name || soaOpt.nm_ref_cust || soaOpt.code) : soaOpt }}
-              </option>
+              <template v-if="isSecurity">
+                <option
+                  v-for="soaOpt in SECURITY_SOA_OPTIONS"
+                  :key="soaOpt"
+                  :value="soaOpt"
+                >
+                  {{ soaOpt }}
+                </option>
+              </template>
+              <template v-else>
+                <option
+                  v-for="soaOpt in soaList"
+                  :key="soaOpt.id || soaOpt.code || soaOpt.name || soaOpt"
+                  :value="String(soaOpt.id || soaOpt.code || soaOpt.name || soaOpt)"
+                >
+                  {{ typeof soaOpt === 'object' ? (soaOpt.name || soaOpt.nm_ref_cust || soaOpt.code) : soaOpt }}
+                </option>
+              </template>
             </select>
+            <p v-if="fieldErrors.soa" class="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+              {{ fieldErrors.soa }}
+            </p>
           </div>
 
           <div>
@@ -354,30 +452,51 @@
               Aktifitas <span class="text-rose-500">*</span>
             </label>
             <select
+              id="field-aktifitas"
               v-model="customerInfo.aktifitas"
-              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+              @change="fieldErrors.aktifitas = ''"
+              :disabled="isSecurity && !customerInfo.soa"
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed"
+              :class="{ '!border-rose-500 ring-2 ring-rose-200 dark:ring-rose-500/20': Boolean(fieldErrors.aktifitas) }"
               required
             >
               <option value="">- Pilih Aktifitas -</option>
-              <option
-                v-for="aktOpt in availableCustomerAktifitasOptions"
-                :key="aktOpt.id || aktOpt.code || aktOpt.name || aktOpt"
-                :value="String(aktOpt.id || aktOpt.code || aktOpt.name || aktOpt)"
-              >
-                {{ typeof aktOpt === 'object' ? (aktOpt.name || aktOpt.nm_ref_cust || aktOpt.code) : aktOpt }}
-              </option>
+              <template v-if="isSecurity">
+                <option
+                  v-for="aktOpt in securityCustomerAktifitasOptions"
+                  :key="aktOpt"
+                  :value="aktOpt"
+                >
+                  {{ aktOpt }}
+                </option>
+              </template>
+              <template v-else>
+                <option
+                  v-for="aktOpt in availableCustomerAktifitasOptions"
+                  :key="aktOpt.id || aktOpt.code || aktOpt.name || aktOpt"
+                  :value="String(aktOpt.id || aktOpt.code || aktOpt.name || aktOpt)"
+                >
+                  {{ typeof aktOpt === 'object' ? (aktOpt.name || aktOpt.nm_ref_cust || aktOpt.code) : aktOpt }}
+                </option>
+              </template>
             </select>
+            <p v-if="fieldErrors.aktifitas" class="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+              {{ fieldErrors.aktifitas }}
+            </p>
           </div>
 
-          <div>
+          <div v-if="!isSecurity">
             <label
               class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
             >
               Jenis Aplikasi <span class="text-rose-500">*</span>
             </label>
             <select
+              id="field-jenisAplikasi"
               v-model="customerInfo.jenisAplikasi"
+              @change="fieldErrors.jenisAplikasi = ''"
               class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+              :class="{ '!border-rose-500 ring-2 ring-rose-200 dark:ring-rose-500/20': Boolean(fieldErrors.jenisAplikasi) }"
               required
             >
               <option value="">- Pilih Jenis Aplikasi -</option>
@@ -389,10 +508,13 @@
                 {{ typeof jenisOpt === 'object' ? (jenisOpt.name || jenisOpt.code) : jenisOpt }}
               </option>
             </select>
+            <p v-if="fieldErrors.jenisAplikasi" class="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+              {{ fieldErrors.jenisAplikasi }}
+            </p>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div v-if="!isSecurity" class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label
               class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
@@ -422,21 +544,23 @@
         </div>
 
         <div
+          v-if="!(isSecurity && customerInfo.isLocked)"
           class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-100"
         >
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button
               @click="submitWithStatus('Leads', false)"
               type="button"
-              class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+              class="min-h-[44px] px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all cursor-pointer"
               :disabled="isSubmitting"
             >
               Simpan Data Leads
             </button>
             <button
-              @click="submitWithStatus('Leads', true)"
+              v-if="isSecurity && !isSecurityStopTujuan(customerInfo.tujuan)"
+              @click="submitAndLockToSbg"
               type="button"
-              class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer transition-all"
+              class="min-h-[44px] px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer transition-all"
               :disabled="isSubmitting"
             >
               <AppIcon
@@ -444,7 +568,22 @@
                 v-if="isSubmitting"
                 class="w-3.5 h-3.5 animate-spin"
               />
-              <span v-else>Lanjut ke Prospek</span>
+              <AppIcon v-else name="lock" class="w-3.5 h-3.5" />
+              <span>Kunci Data Leads</span>
+            </button>
+            <button
+              v-if="!isSecurity"
+              @click="submitWithStatus('Leads', true)"
+              type="button"
+              class="min-h-[44px] px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer transition-all"
+              :disabled="isSubmitting"
+            >
+              <AppIcon
+                name="loader"
+                v-if="isSubmitting"
+                class="w-3.5 h-3.5 animate-spin"
+              />
+              <span v-else>{{ nextFromLeadsLabel }}</span>
               <AppIcon
                 name="arrow-right"
                 v-if="!isSubmitting"
@@ -452,6 +591,19 @@
               />
             </button>
           </div>
+        </div>
+
+        <div
+          v-else-if="isSecurity && customerInfo.isLocked && !isSecurityStopTujuan(customerInfo.tujuan)"
+          class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-100"
+        >
+          <NuxtLink
+            :to="`/input-sbg?id=${loadedInquiryId || route.query.id}`"
+            class="min-h-[44px] px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs inline-flex items-center gap-1.5 transition-all"
+          >
+            <AppIcon name="check-circle" class="w-3.5 h-3.5" />
+            <span>SBG</span>
+          </NuxtLink>
         </div>
       </div>
 
@@ -705,7 +857,7 @@
         </div>
       </div>
 
-      <!-- PANEL 3: HOT PROSPEK (Detail Transaksi, Produk & Barang Jaminan DB) -->
+      <!-- PANEL 3: HOT PROSPEK (Detail Transaksi, Produk & Barang Jaminan) -->
       <div
         v-else-if="activeTab === 'Hot Prospect'"
         class="bg-white dark:bg-[#111827] rounded-2xl border border-rose-200 dark:border-rose-500/30 p-6 shadow-xs space-y-6 transition-colors"
@@ -719,13 +871,13 @@
               >3</span
             >
             <h2 class="font-bold text-slate-800 dark:text-slate-100 text-base">
-              PANEL STEP 3 — HOT PROSPEK (Detail Transaksi & Barang Jaminan DB)
+              PANEL STEP 3 — HOT PROSPEK (Detail Transaksi & Barang Jaminan)
             </h2>
           </div>
           <span
             class="text-xs font-bold text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 px-3 py-1 rounded-lg border border-rose-200 dark:border-rose-500/30"
           >
-            Status DB: {{ dbStatus }}
+            Status : {{ dbStatus }}
           </span>
         </div>
 
@@ -795,9 +947,7 @@
             <label
               class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1"
             >
-              Nama Produk <span class="text-rose-500">*</span>
-              <span class="text-[10px] text-amber-600 dark:text-amber-400 lowercase font-normal"
-                >(dari Master DB)</span
+              Nama Produk <span class="text-rose-500">*</span
               >
             </label>
             <select
@@ -866,14 +1016,14 @@
             <label
               class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider"
             >
-              Cari & Pilih Barang Jaminan di Database
+              Cari & Pilih Barang Jaminan
               <span class="text-rose-500">*</span>
             </label>
             <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {{
                 barangInfo.jenisBarang === "Emas"
-                  ? "Master Emas DB"
-                  : "Master Elektronik DB"
+                  ? "Emas"
+                  : "Elektronik"
               }}
             </span>
           </div>
@@ -949,7 +1099,7 @@
           <div v-else class="space-y-3">
             <div class="flex items-center justify-between">
               <label class="block text-xs font-medium text-slate-600 dark:text-slate-400">
-                Pilih Barang Elektronik dari Master DB
+                Pilih Barang Elektronik
                 <span class="text-rose-500">*</span>
                 <span class="text-[11px] text-blue-600 dark:text-sky-400 font-normal ml-1"
                   >(Hanya 1 barang)</span
@@ -962,7 +1112,7 @@
               >
                 <AppIcon name="search" class="w-3.5 h-3.5" />
                 <span>{{
-                  selectedElekItems.length > 0 ? "Ganti Barang" : "Cari Barang DB"
+                  selectedElekItems.length > 0 ? "Ganti Barang" : "Cari Barang"
                 }}</span>
               </button>
             </div>
@@ -1007,7 +1157,7 @@
               <AppIcon name="plus" class="w-4 h-4 text-blue-500 dark:text-sky-400" />
               <span
                 >Belum ada barang elektronik dipilih. Klik untuk mencari &
-                memilih 1 barang dari Master DB</span
+                memilih 1 barang</span
               >
             </div>
           </div>
@@ -1499,6 +1649,16 @@ import {
   useSumberCustQuery,
 } from "~/composables/useMasterQueries";
 import { getRencanaDetails } from "~/utils/rencanaDetails";
+import { useUserRole } from "~/composables/useUserRole";
+import {
+  SECURITY_TUJUAN_OPTIONS,
+  SECURITY_SOA_OPTIONS,
+  SECURITY_STATUS_CUSTOMER_OPTIONS,
+  getSecurityAktifitasOptions,
+  isSecurityStopTujuan,
+  isSecurityStatusLockedAktif,
+  resolveSecurityStatusCustomer,
+} from "~/utils/security";
 import {
   getAktifitasOptions,
   getJenisAplikasiOptions,
@@ -1533,7 +1693,7 @@ watch(
     const validId =
       (newId as string) ||
       (newIdRencana as string) ||
-      (newIdCustomer as string);
+      (newIdCustomer as string);  
     if (validId) {
       currentIdRencana.value = validId;
     }
@@ -1544,8 +1704,109 @@ const { mutate: inputRencanaMutate, isPending: isMutating } =
 const { showAlert } = useAlert();
 const isSubmitting = computed(() => isMutating.value);
 const stepWarning = ref("");
+const fieldErrors = reactive<Record<string, string>>({
+  nama: "",
+  alamat: "",
+  tujuan: "",
+  statusCustomer: "",
+  soa: "",
+  aktifitas: "",
+  jenisAplikasi: "",
+});
 
-const pipelineSteps = ["Leads", "Prospect", "Hot Prospect", "SBG"];
+const clearFieldErrors = () => {
+  for (const key of Object.keys(fieldErrors)) {
+    fieldErrors[key] = "";
+  }
+};
+
+const scrollToFirstFieldError = (firstKey: string) => {
+  if (!firstKey) return;
+  nextTick(() => {
+    const el = document.getElementById(`field-${firstKey}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.focus();
+    }
+  });
+};
+
+const validateLeadsFields = () => {
+  clearFieldErrors();
+  let firstInvalid = "";
+  const setErr = (key: string, msg: string) => {
+    fieldErrors[key] = msg;
+    if (!firstInvalid) firstInvalid = key;
+  };
+
+  if (isSecurity.value) {
+    if (!customerInfo.nama.trim()) {
+      setErr("nama", "Nama Sesuai KTP wajib diisi.");
+    }
+    if (!customerInfo.alamat.trim()) {
+      setErr("alamat", "Alamat Domisili wajib diisi.");
+    }
+    if (!customerInfo.tujuan) {
+      setErr("tujuan", "Tujuan wajib dipilih.");
+    }
+    if (!customerInfo.statusCustomer) {
+      setErr("statusCustomer", "Status Customer wajib dipilih.");
+    }
+    if (!customerInfo.soa) {
+      setErr("soa", "SOA wajib dipilih.");
+    }
+    if (!customerInfo.aktifitas) {
+      setErr("aktifitas", "Aktifitas wajib dipilih.");
+    }
+  } else {
+    if (!customerInfo.nama.trim()) {
+      setErr("nama", "Nama Customer wajib diisi.");
+    }
+    if (!customerInfo.soa) {
+      setErr("soa", "SOA wajib dipilih.");
+    }
+    if (!customerInfo.aktifitas) {
+      setErr("aktifitas", "Aktifitas wajib dipilih.");
+    }
+    if (!customerInfo.jenisAplikasi) {
+      setErr("jenisAplikasi", "Jenis Aplikasi wajib dipilih.");
+    }
+  }
+
+  if (firstInvalid) {
+    scrollToFirstFieldError(firstInvalid);
+    return false;
+  }
+  return true;
+};
+
+const { isSecurity } = useUserRole();
+const pipelineSteps = computed(() => {
+  if (isSecurity.value) {
+    return ["Leads"];
+  }
+  return ["Leads", "Prospect", "Hot Prospect"];
+});
+const namaLeadLabel = computed(() => {
+  if (isSecurity.value) return "Nama Sesuai KTP";
+  return "Nama Lengkap Customer";
+});
+const hpLeadLabel = computed(() => {
+  if (isSecurity.value) return "No. Telp";
+  return "No. Handphone / WhatsApp (Readonly)";
+});
+const isHpReadonly = computed(() => {
+  return Boolean(idRencana.value || customerInfo.id_customer);
+});
+const hpInputClass = computed(() => {
+  if (isHpReadonly.value) {
+    return "w-full px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800/70 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 cursor-not-allowed";
+  }
+  return "w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100";
+});
+const nextFromLeadsLabel = computed(() => {
+  return "Lanjut ke Prospek";
+});
 const refSources = ref<any[]>([]);
 const historyList = ref<any[]>([]);
 
@@ -1679,7 +1940,21 @@ const customerInfo = reactive({
   soa: "",
   aktifitas: "",
   jenisAplikasi: "",
+  tujuan: "",
+  statusCustomer: "",
+  assignedSales: "",
+  isLocked: false,
 });
+
+const securityCustomerAktifitasOptions = computed(() =>
+  getSecurityAktifitasOptions(customerInfo.soa),
+);
+const onSecurityTujuanChange = () => {
+  customerInfo.statusCustomer = resolveSecurityStatusCustomer(
+    customerInfo.tujuan,
+    customerInfo.statusCustomer,
+  );
+};
 
 const dynamicSoaList = ref<any[]>([]);
 const dynamicAktifitasList = ref<any[]>([]);
@@ -1868,7 +2143,7 @@ const fetchEmasDb = async () => {
     const { data } = await useApi("/taksiran/barang-emas");
     emasDbList.value = Array.isArray(data) ? data : [];
   } catch (e) {
-    console.error("Failed to fetch emas items from DB:", e);
+    console.error("Failed to fetch emas items:", e);
   }
 };
 
@@ -1918,7 +2193,7 @@ const searchElekDb = async () => {
     });
     elekDbList.value = Array.isArray(data) ? data : [];
   } catch (e) {
-    console.error("Failed to search electronic items in DB:", e);
+    console.error("Failed to search electronic items:", e);
     elekDbList.value = [];
   } finally {
     isSearchingElekDb.value = false;
@@ -2023,6 +2298,15 @@ const form = reactive({
 // Tab Switcher for manual inspection
 const selectTab = (targetTab: string) => {
   stepWarning.value = "";
+  if (
+    isSecurity.value &&
+    targetTab === "SBG" &&
+    isSecurityStopTujuan(customerInfo.tujuan)
+  ) {
+    stepWarning.value =
+      "Tujuan Pelunasan berhenti di tahap Leads (stop) dan tidak dilanjutkan ke SBG.";
+    return;
+  }
   activeTab.value = targetTab;
   router.replace({ query: { ...route.query, step: targetTab } });
 };
@@ -2031,7 +2315,11 @@ const selectTab = (targetTab: string) => {
 const prevStep = () => {
   stepWarning.value = "";
   if (activeTab.value === "SBG") {
-    selectTab("Hot Prospect");
+    if (isSecurity.value) {
+      selectTab("Leads");
+    } else {
+      selectTab("Hot Prospect");
+    }
   } else if (activeTab.value === "Hot Prospect") {
     selectTab("Prospect");
   } else if (activeTab.value === "Prospect") {
@@ -2192,6 +2480,13 @@ watch(
         customerInfo.kota = found.kota || "";
         customerInfo.kd_kota = found.kota || "";
         customerInfo.nm_kota = found.nm_kota || "";
+        customerInfo.tujuan = found.tujuan || "";
+        customerInfo.statusCustomer = resolveSecurityStatusCustomer(
+          found.tujuan,
+          found.status_customer,
+        );
+        customerInfo.assignedSales = found.assigned_sales || "";
+        customerInfo.isLocked = Boolean(found.is_locked);
         loadedInquiryId.value = foundKey;
       }
 
@@ -2218,7 +2513,7 @@ watch(
 
       if (!hasInitializedTab.value) {
         const queryStep = route.query.step as string;
-        if (queryStep && pipelineSteps.includes(queryStep)) {
+        if (queryStep && pipelineSteps.value.includes(queryStep)) {
           activeTab.value = queryStep;
         } else {
           const st = statusFromDb.toLowerCase();
@@ -2278,9 +2573,8 @@ const getStepProgressWidth = (status: string) => {
     case "Leads":
       return "0%";
     case "Prospect":
-      return "33%";
+      return "50%";
     case "Hot Prospect":
-      return "66%";
     case "SBG":
       return "100%";
     default:
@@ -2289,8 +2583,9 @@ const getStepProgressWidth = (status: string) => {
 };
 
 const isStepActive = (stepName: string, currentStatus: string) => {
-  const currentIdx = pipelineSteps.indexOf(currentStatus);
-  const stepIdx = pipelineSteps.indexOf(stepName);
+  if (currentStatus === "SBG") return true;
+  const currentIdx = pipelineSteps.value.indexOf(currentStatus);
+  const stepIdx = pipelineSteps.value.indexOf(stepName);
   return stepIdx <= currentIdx;
 };
 
@@ -2304,23 +2599,41 @@ const statusMap: Record<string, number> = {
 
 const queryClient = useQueryClient();
 
+const submitAndLockToSbg = async () => {
+  stepWarning.value = "";
+  if (!validateLeadsFields()) {
+    return;
+  }
+  const confirmed = await showConfirm({
+    title: "Kunci Data Leads",
+    message:
+      "Setelah dikunci, data Leads ini tidak dapat diubah lagi dan Anda akan kembali ke halaman Inquiry untuk memilih Submit SBG. Lanjutkan?",
+    confirmText: "Ya, Kunci Data",
+    cancelText: "Batal",
+    variant: "warning",
+  });
+  if (!confirmed) return;
+  submitWithStatus("Leads", true, false, true);
+};
+
 const submitWithStatus = (
   targetStatus: string,
   navigateNext: boolean = false,
   redirectToInquiry: boolean = false,
+  lockToSales: boolean = false,
 ) => {
   stepWarning.value = "";
   let saveStatus = targetStatus || activeTab.value || dbStatus.value || "Leads";
 
-  if (
-    activeTab.value === "Leads" &&
-    (!customerInfo.soa ||
-      !customerInfo.aktifitas ||
-      !customerInfo.jenisAplikasi)
-  ) {
-    stepWarning.value =
-      "Silakan pilih SOA, Aktifitas, dan Jenis Aplikasi terlebih dahulu.";
-    return;
+  if (activeTab.value === "Leads") {
+    if (!validateLeadsFields()) {
+      return;
+    }
+    if (isSecurity.value && navigateNext && isSecurityStopTujuan(customerInfo.tujuan)) {
+      fieldErrors.tujuan = "Tujuan Pelunasan berhenti di tahap Leads dan tidak dilanjutkan ke SBG.";
+      scrollToFirstFieldError("tujuan");
+      return;
+    }
   }
 
   // Guard against status downgrade when navigating back to an earlier step:
@@ -2378,17 +2691,39 @@ const submitWithStatus = (
     name_img: barangFotoBase64.value ? docName : undefined,
   };
 
+  if (isSecurity.value) {
+    payload.jenis_aplikasi = "";
+    payload.tujuan = customerInfo.tujuan;
+    payload.status_customer = resolveSecurityStatusCustomer(
+      customerInfo.tujuan,
+      customerInfo.statusCustomer,
+    );
+    payload.assigned_sales = customerInfo.assignedSales || "";
+    payload.is_locked = lockToSales || customerInfo.isLocked;
+  }
+
   inputRencanaMutate(payload, {
     onSuccess: (res: any) => {
       queryClient.invalidateQueries({ queryKey: ["inquiries"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-metrics"] });
       dbStatus.value = saveStatus;
+      if (lockToSales || res?.is_locked) {
+        customerInfo.isLocked = true;
+      }
       showAlert(`Progress ${saveStatus} berhasil disimpan.`, "success");
 
       let nextTab = activeTab.value;
       if (navigateNext) {
         if (activeTab.value === "Leads") {
-          nextTab = "Prospect";
+          if (isSecurity.value && lockToSales) {
+            router.push("/inquiry");
+            return;
+          }
+          if (isSecurity.value) {
+            nextTab = "Leads";
+          } else {
+            nextTab = "Prospect";
+          }
         } else if (activeTab.value === "Prospect") {
           nextTab = "Hot Prospect";
         } else if (activeTab.value === "Hot Prospect") {

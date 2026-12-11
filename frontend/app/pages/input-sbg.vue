@@ -155,7 +155,7 @@
               @change="onJnsTrxChange"
               class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all"
             >
-              <option value="0">-- Pilih Jenis Transaksi --</option>
+              <option value="0">Jenis Transaksi</option>
               <option value="1">Gadai</option>
               <option value="2">Cicilan</option>
             </select>
@@ -172,7 +172,7 @@
               class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all"
               disabled
             >
-              <option value="0">-- Pilih Produk --</option>
+              <option value="0">Pilih Produk</option>
               <option v-for="prod in produkList" :key="prod.kd_produk" :value="prod.kd_produk">
                 {{ prod.nm_produk }}
               </option>

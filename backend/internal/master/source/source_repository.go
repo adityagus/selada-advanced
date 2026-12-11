@@ -14,16 +14,23 @@ type Repository interface {
 }
 
 type repository struct {
-	dbPG *gorm.DB
+	dbPG     *gorm.DB
+	dbSelada *gorm.DB
 }
 
-func NewRepository(dbPG *gorm.DB) Repository {
-	return &repository{dbPG: dbPG}
+func NewRepository(dbPG *gorm.DB, dbSelada *gorm.DB) Repository {
+	return &repository{
+		dbPG:     dbPG,
+		dbSelada: dbSelada,
+	}
 }
 
-func (r *repository) detectSoaFKColumn(ctx context.Context, tableName string) string {
+func (r *repository) detectSoaFKColumn(ctx context.Context, db *gorm.DB, tableName string) string {
+	if db == nil {
+		return ""
+	}
 	var col string
-	err := r.dbPG.WithContext(ctx).
+	err := db.WithContext(ctx).
 		Raw(`SELECT column_name FROM information_schema.columns
 			WHERE table_schema = 'master' AND table_name = ?
 			  AND column_name IN ('application_source_id', 'id_application_source', 'soa_id')
@@ -36,17 +43,17 @@ func (r *repository) detectSoaFKColumn(ctx context.Context, tableName string) st
 }
 
 func (r *repository) FindReferenceSources(ctx context.Context) ([]ReferenceSource, error) {
-	if r.dbPG == nil {
-		return nil, fmt.Errorf("postgres database is not initialized")
+	if r.dbSelada == nil {
+		return nil, fmt.Errorf("selada database is not initialized")
 	}
 
 	selectCols := "id, code, name, COALESCE(is_active, true) AS is_active"
-	if fkCol := r.detectSoaFKColumn(ctx, "reference_sources"); fkCol != "" {
+	if fkCol := r.detectSoaFKColumn(ctx, r.dbSelada, "reference_sources"); fkCol != "" {
 		selectCols += fmt.Sprintf(", %s AS application_source_id", fkCol)
 	}
 
 	var sources []ReferenceSource
-	err := r.dbPG.WithContext(ctx).
+	err := r.dbSelada.WithContext(ctx).
 		Table("master.reference_sources").
 		Select(selectCols).
 		Where("COALESCE(is_active, true) = ?", true).
@@ -78,7 +85,7 @@ func (r *repository) FindApplicationTypes(ctx context.Context) ([]ApplicationTyp
 	}
 
 	selectCols := "id, code, name, COALESCE(is_active, true) AS is_active"
-	if fkCol := r.detectSoaFKColumn(ctx, "application_types"); fkCol != "" {
+	if fkCol := r.detectSoaFKColumn(ctx, r.dbPG, "application_types"); fkCol != "" {
 		selectCols += fmt.Sprintf(", %s AS application_source_id", fkCol)
 	}
 

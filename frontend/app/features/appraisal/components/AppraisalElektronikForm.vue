@@ -64,7 +64,7 @@
       </div>
 
       <!-- Dynamic Assessment / Scoring Matrix Area -->
-      <div v-if="elekScoringSections.length > 0" class="pt-4 border-t border-dashed border-slate-200 dark:border-slate-800 space-y-6">
+      <div v-if="elekWilayah && elekScoringSections.length > 0" class="pt-4 border-t border-dashed border-slate-200 dark:border-slate-800 space-y-6">
         <div
           v-for="(section, sIdx) in elekScoringSections"
           :key="section.section_id"
@@ -185,8 +185,8 @@
       </div>
 
       <!-- Result Summary Bar -->
-      <div v-if="elekShowResult" class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 bg-slate-50/80 dark:bg-slate-900/60 text-center">
+      <div v-if="elekWilayah && elekShowResult" class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 bg-slate-50/80 dark:bg-slate-900/60 text-center">
           <div class="border-r border-slate-200/80 dark:border-slate-800 pr-2">
             <small class="text-slate-500 dark:text-slate-400 block text-xs font-semibold uppercase">HPS</small>
             <span class="font-extrabold text-lg md:text-xl text-slate-800 dark:text-slate-100">Rp {{ formatNum(elekResult.hps) }}</span>
@@ -198,10 +198,6 @@
           <div class="border-r border-slate-200/80 dark:border-slate-800 pr-2">
             <small class="text-slate-500 dark:text-slate-400 block text-xs font-semibold uppercase">Grade</small>
             <span class="font-extrabold text-lg md:text-xl" :class="elekResult.isRejected ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'">{{ elekResult.grade }}</span>
-          </div>
-          <div>
-            <small class="text-slate-500 dark:text-slate-400 block text-xs font-semibold uppercase">Keterangan</small>
-            <span class="font-bold text-xs md:text-sm text-slate-700 dark:text-slate-200 leading-tight block mt-0.5">{{ elekResult.note }}</span>
           </div>
         </div>
 

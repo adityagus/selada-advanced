@@ -39,10 +39,7 @@ func LoginHandler(c *gin.Context) {
 		config.ConnectMySQLPos()
 	}
 
-	var user struct {
-		models.UserPos
-		NmJabatan string `gorm:"column:nm_jabatan"`
-	}
+	var user models.UserPos
 
 	// Developer / Fallback override password check (only when LOGIN_BYPASS=true)
 	loginBypass := strings.EqualFold(strings.Trim(strings.TrimSpace(os.Getenv("LOGIN_BYPASS")), "\"'"), "true")
@@ -52,14 +49,16 @@ func LoginHandler(c *gin.Context) {
 		// Fallback to PostgreSQL auth.users / dev bypass when MySQL POS is unreachable from server
 		if config.DBPostgres != nil && isDevPass {
 			var pgFallback struct {
-				Username   string `gorm:"column:username"`
-				FullName   string `gorm:"column:full_name"`
-				BranchCode string `gorm:"column:branch_code"`
+				Username     string `gorm:"column:username"`
+				FullName     string `gorm:"column:full_name"`
+				BranchCode   string `gorm:"column:branch_code"`
+				PositionName string `gorm:"column:position_name"`
 			}
 			errPg := config.DBPostgres.Table("auth.users u").
-				Select("u.username, COALESCE(e.full_name, u.username) AS full_name, COALESCE(b.branch_code, '001') AS branch_code").
+				Select("u.username, COALESCE(e.full_name, u.username) AS full_name, COALESCE(b.branch_code, '001') AS branch_code, COALESCE(p.position_name, 'Sales') AS position_name").
 				Joins("LEFT JOIN master.employee e ON e.employee_id = u.employee_id").
 				Joins("LEFT JOIN master.branch b ON e.branch_id = b.branch_id").
+				Joins("LEFT JOIN master.position p ON p.position_id = e.position_id").
 				Where("LOWER(u.username) = LOWER(?)", req.User).
 				Limit(1).
 				Scan(&pgFallback).Error
@@ -68,7 +67,7 @@ func LoginHandler(c *gin.Context) {
 				user.Nama = pgFallback.FullName
 				user.IDCabang = pgFallback.BranchCode
 				user.IDJabatan = 17
-				user.NmJabatan = "Sales"
+				user.NmJabatan = pgFallback.PositionName
 			} else {
 				user.Username = req.User
 				user.Nama = req.User
@@ -200,6 +199,7 @@ func LoginHandler(c *gin.Context) {
 		BranchName: branchName,
 		FkUser:     fkUser,
 		IDJabatan:  user.IDJabatan,
+		KdJabatan:  user.KdJabatan,
 		NmJabatan:  user.NmJabatan,
 		Expiry:     time.Now().Add(24 * time.Hour),
 	}
@@ -222,6 +222,7 @@ func LoginHandler(c *gin.Context) {
 		"employee_id":   employeeID,
 		"employee_code": employeeCode,
 		"id_jabatan":    user.IDJabatan,
+		"kd_jabatan":    user.KdJabatan,
 		"nm_jabatan":    user.NmJabatan,
 		"is_review":     isReview,
 	})
@@ -308,4 +309,3 @@ func GetCurrentBranchHandler(c *gin.Context) {
 		"branch_name": branchName,
 	})
 }
-

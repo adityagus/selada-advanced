@@ -225,7 +225,7 @@ func GetSbgListHandler(c *gin.Context) {
 	var usedSbg []string
 	if config.DBSelada != nil {
 		_ = config.DBSelada.Table("inquiry.tb_rencana_det").
-			Where("no_do IS NOT NULL AND no_do != ''").
+			Where("no_do IS NOT NULL AND no_do != '' AND COALESCE(status, 1) <> 0").
 			Pluck("DISTINCT no_do", &usedSbg).Error
 	}
 	usedMap := make(map[string]bool)
@@ -257,6 +257,16 @@ func GetSbgListHandler(c *gin.Context) {
 
 	// Filter by submission date
 	query = query.Where("t.doc_no IS NOT NULL AND t.doc_no != ''")
+
+	userStr := strings.TrimSpace(c.GetString("username"))
+	if userStr != "" && !isITSpv(c) {
+		validIDs := resolveSalesNumericIDs(userStr)
+		if len(validIDs) == 0 {
+			c.JSON(http.StatusOK, []SbgSelectItem{})
+			return
+		}
+		query = query.Where("t.sales_employee_id IN ?", validIDs)
+	}
 
 	if jnstrx == "2" || strings.ToUpper(jnstrx) == "CICILAN" {
 		query = query.Where("UPPER(t.schema_type) = 'CICILAN'")

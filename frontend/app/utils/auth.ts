@@ -124,7 +124,7 @@ export const refreshSessionActivity = () => {
   document.cookie = `token_expiry=${newExpiry}; Path=/; Max-Age=${maxAge}; SameSite=Lax${secure}`
 
   // Extend active session cookies to maintain 30-minute browser expiration
-  const sessionCookieNames = ['auth_token', 'user_name', 'user_branch', 'user_branch_name', 'fk_user']
+  const sessionCookieNames = ['auth_token', 'user_name', 'user_branch', 'user_branch_name', 'fk_user', 'user_jabatan_id', 'user_jabatan_name']
   for (const name of sessionCookieNames) {
     const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]*)`))
     if (match && match[1] !== undefined) {
@@ -161,6 +161,8 @@ export const clearAuthCookies = () => {
     const userBranch = useCookie('user_branch')
     const userBranchName = useCookie('user_branch_name')
     const fkUser = useCookie('fk_user')
+    const jabatanId = useCookie('user_jabatan_id')
+    const jabatanName = useCookie('user_jabatan_name')
 
     token.value = null
     tokenExpiry.value = null
@@ -168,12 +170,14 @@ export const clearAuthCookies = () => {
     userBranch.value = null
     userBranchName.value = null
     fkUser.value = null
+    jabatanId.value = null
+    jabatanName.value = null
   } catch (e) {
     // Fallback if Nuxt context is unavailable (client side)
   }
 
   if (typeof document !== 'undefined') {
-    const cookies = ['auth_token', 'token_expiry', 'user_name', 'user_branch', 'user_branch_name', 'fk_user']
+    const cookies = ['auth_token', 'token_expiry', 'user_name', 'user_branch', 'user_branch_name', 'fk_user', 'user_jabatan_id', 'user_jabatan_name']
     cookies.forEach((c) => {
       document.cookie = `${c}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; Max-Age=0; path=/;`
     })

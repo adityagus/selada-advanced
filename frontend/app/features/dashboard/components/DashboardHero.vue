@@ -42,9 +42,10 @@
 
     <!-- Hero & Leaderboard Row -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
-      <!-- Hero Incentive Card (2 cols) -->
+      <!-- Hero Incentive Card -->
       <div
-        class="lg:col-span-2 bg-[#0f172a] dark:bg-[#0b1120] border border-slate-800/90 text-white rounded-2xl p-5 sm:p-6 md:p-7 shadow-sm flex flex-col justify-center"
+        :class="heroColSpanClass"
+        class="bg-[#0f172a] dark:bg-[#0b1120] border border-slate-800/90 text-white rounded-2xl p-5 sm:p-6 md:p-7 shadow-sm flex flex-col justify-center"
       >
         <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-5 sm:gap-6">
           <div class="space-y-3.5 flex-1 min-w-0">
@@ -150,8 +151,9 @@
         </div>
       </div>
 
-      <!-- Leaderboard / Ranking Card (1 col) -->
+      <!-- Leaderboard / Ranking Card (1 col, hidden for Security) -->
       <div
+        v-if="!isSecurity"
         class="bg-white dark:bg-[#111827] rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between transition-colors"
         @mouseenter="pauseLbCarousel = true"
         @mouseleave="pauseLbCarousel = false"
@@ -302,6 +304,13 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import type { LeaderboardInfo } from '../types/dashboard.types'
 import UserAvatar from '~/components/UserAvatar.vue'
+import { useUserRole } from '~/composables/useUserRole'
+
+const { isSecurity } = useUserRole()
+const heroColSpanClass = computed(() => {
+  if (isSecurity.value) return 'lg:col-span-3'
+  return 'lg:col-span-2'
+})
 
 interface Props {
   isReview?: boolean
@@ -401,7 +410,7 @@ const motivationSlides = computed(() => {
   }
 
   if (props.emasSubText) {
-    slides.push({ icon: 'coin', text: `Gadai Emas: ${props.emasSubText}` })
+    slides.push({ icon: 'coin', text: `Emas: ${props.emasSubText}` })
   }
 
   return slides

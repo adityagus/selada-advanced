@@ -25,12 +25,12 @@
         </div>
       </div>
 
-      <!-- Touch-friendly Selected Day Summary Strip -->
-      <div class="mb-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="font-semibold text-slate-800 dark:text-slate-200">
-          Tgl {{ selectedDay }} {{ selectedDay === currentDay ? '(Hari Ini)' : '' }}
+      <!-- Selected Day Summary Strip -->
+      <div class="mb-3 px-4 py-1.5 rounded-full bg-white dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <span class="font-bold text-slate-800 dark:text-slate-100">
+          Tgl {{ selectedDay }}
         </span>
-        <div class="flex items-center gap-3 sm:gap-4 tabular-nums">
+        <div class="flex items-center gap-4 tabular-nums">
           <span class="text-emerald-700 dark:text-emerald-400 font-semibold">
             Selada: Rp {{ formatNum(getPacingVal(selectedDay, 'selada')) }}
           </span>
@@ -42,51 +42,50 @@
 
       <!-- Pacing Chart Bars (horizontally scrollable on very narrow screens if needed) -->
       <div class="overflow-x-auto pb-1">
-        <div class="h-40 sm:h-44 min-w-[340px] flex items-end justify-between gap-[3px] sm:gap-1 pt-3 pb-1 px-0.5 relative">
+        <div class="h-44 sm:h-48 min-w-[340px] flex items-end justify-between gap-1 pt-2 pb-1 px-0.5 relative">
           <button
             v-for="d in daysInMonth"
             :key="d"
             type="button"
+            @mouseenter="selectedDay = d"
             @click="selectedDay = d"
             :aria-label="`Tanggal ${d}: Selada Rp ${formatNum(getPacingVal(d, 'selada'))}, Sopiga Pro Rp ${formatNum(getPacingVal(d, 'sopiga'))}`"
             :aria-pressed="selectedDay === d"
-            class="flex-1 h-full flex flex-col justify-end items-center relative group rounded-t-sm transition-colors focus-visible:outline-amber-500"
+            class="flex-1 h-full flex flex-col justify-end items-center relative group rounded-[4px] transition-colors focus-visible:outline-amber-500 p-[2px]"
             :class="[
               selectedDay === d
-                ? 'bg-amber-500/10 ring-1 ring-amber-500 z-10'
+                ? 'ring-1 ring-amber-500 z-10'
                 : d === currentDay
-                  ? 'ring-1 ring-amber-400/70'
-                  : 'hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
+                  ? 'ring-1 ring-amber-300/90 dark:ring-amber-400/60'
+                  : 'hover:bg-slate-100/50 dark:hover:bg-slate-800/40'
             ]"
           >
             <!-- Dual Bar -->
-            <div class="w-full flex items-end justify-center gap-[1.5px] h-full px-[1px]">
+            <div class="w-full flex items-end justify-center gap-[2px] h-full">
               <div
-                class="w-1/2 rounded-t-sm transition-all duration-300"
+                class="w-1/2 rounded-[2.5px] transition-all duration-300"
                 :class="
                   getPacingVal(d, 'selada') > 0
-                    ? 'bg-emerald-500'
+                    ? 'bg-emerald-600 dark:bg-emerald-500'
                     : d <= currentDay
-                      ? 'bg-emerald-200/70 dark:bg-emerald-900/40'
-                      : 'bg-slate-200/70 dark:bg-slate-800'
+                      ? 'bg-emerald-200/80 dark:bg-emerald-900/50'
+                      : 'bg-slate-100 dark:bg-slate-800/70'
                 "
                 :style="{
-                  height: `${getPacingHeight(d, 'selada')}%`,
-                  opacity: d <= currentDay ? 1 : 0.45
+                  height: `${getPacingHeight(d, 'selada')}%`
                 }"
               ></div>
               <div
-                class="w-1/2 rounded-t-sm transition-all duration-300"
+                class="w-1/2 rounded-[2.5px] transition-all duration-300"
                 :class="
                   getPacingVal(d, 'sopiga') > 0
                     ? 'bg-sky-500'
                     : d <= currentDay
-                      ? 'bg-sky-200/70 dark:bg-sky-900/40'
-                      : 'bg-slate-200/70 dark:bg-slate-800'
+                      ? 'bg-sky-200/80 dark:bg-sky-900/50'
+                      : 'bg-slate-100 dark:bg-slate-800/70'
                 "
                 :style="{
-                  height: `${getPacingHeight(d, 'sopiga')}%`,
-                  opacity: d <= currentDay ? 1 : 0.45
+                  height: `${getPacingHeight(d, 'sopiga')}%`
                 }"
               ></div>
             </div>
@@ -94,7 +93,7 @@
         </div>
       </div>
 
-      <div class="flex justify-between items-center text-[11px] text-slate-500 dark:text-slate-400 pt-2 tabular-nums">
+      <div class="flex justify-between items-center text-xs text-slate-500 dark:text-slate-400 pt-2 tabular-nums">
         <span>Tgl 1</span>
         <span>Tgl 15</span>
         <span>Tgl {{ daysInMonth }}</span>
@@ -103,14 +102,24 @@
 
     <!-- Live Feed (1 col) -->
     <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-xs flex flex-col transition-colors">
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center justify-between mb-4 gap-2">
         <h3 class="font-semibold text-slate-900 dark:text-slate-100 text-base sm:text-lg flex items-center gap-2">
           <span>Live Insentif</span>
           <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block" aria-hidden="true"></span>
         </h3>
-        <span class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-          {{ liveFeeds.length }} item
-        </span>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+            {{ liveFeeds.length }} item
+          </span>
+          <button
+            v-if="liveFeeds.length > 0"
+            type="button"
+            @click="showAllFeedsModal = true"
+            class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 dark:hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30 text-[11px] font-semibold transition-colors cursor-pointer"
+          >
+            Lihat Detail
+          </button>
+        </div>
       </div>
 
       <!-- Empty State -->
@@ -176,12 +185,13 @@
     </div>
 
     <!-- Live Feed Detail Modal -->
-    <Teleport to="body">
-      <div
-        v-if="selectedFeed"
-        class="fixed inset-0 z-[999] bg-slate-950/60 flex items-center justify-center p-4"
-        @click.self="selectedFeed = null"
-      >
+    <ClientOnly>
+      <Teleport to="body">
+        <div
+          v-if="selectedFeed"
+          class="fixed inset-0 z-[9999] bg-slate-950/60 flex items-center justify-center p-4"
+          @click.self="selectedFeed = null"
+        >
         <div
           role="dialog"
           aria-modal="true"
@@ -262,12 +272,103 @@
           </div>
         </div>
       </div>
-    </Teleport>
+      </Teleport>
+    </ClientOnly>
+
+    <!-- All Live Insentif Detail Modal -->
+    <ClientOnly>
+      <Teleport to="body">
+        <div
+          v-if="showAllFeedsModal"
+          class="fixed inset-0 z-[9998] bg-slate-950/65 flex items-center justify-center p-4"
+          @click.self="showAllFeedsModal = false"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full shadow-2xl flex flex-col max-h-[85vh] overflow-hidden"
+          >
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <span>Detail Live Insentif</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold tabular-nums">
+                    {{ liveFeeds.length }} item
+                  </span>
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Rincian estimasi insentif transaksi dan bonus bulan berjalan.
+                </p>
+              </div>
+              <button
+                type="button"
+                @click="showAllFeedsModal = false"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                aria-label="Tutup modal live insentif"
+              >
+                <AppIcon name="close" class="w-4 h-4" />
+              </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-2.5">
+              <div
+                v-for="(feed, idx) in liveFeeds"
+                :key="idx"
+                @click="selectedFeed = feed"
+                class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 hover:border-amber-300 dark:hover:border-amber-500/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer transition-all"
+              >
+                <div class="flex items-start gap-3 min-w-0">
+                  <div
+                    class="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 mt-0.5"
+                    :class="getFeedBadgeClass(feed)"
+                  >
+                    <AppIcon name="coin" v-if="getFeedCategory(feed) === 'emas'" class="w-4 h-4" />
+                    <AppIcon name="monitor" v-else-if="getFeedCategory(feed) === 'nonemas'" class="w-4 h-4" />
+                    <AppIcon name="user-plus" v-else-if="getFeedCategory(feed) === 'cif'" class="w-4 h-4" />
+                    <AppIcon name="star" v-else class="w-4 h-4" />
+                  </div>
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-xs font-bold text-slate-900 dark:text-slate-100">{{ feed.type }}</span>
+                      <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">{{ feed.code }}</span>
+                    </div>
+                    <p class="text-xs text-slate-700 dark:text-slate-300 font-medium truncate">
+                      {{ feed.customer || '-' }}
+                    </p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                      {{ feed.date || '-' }} • {{ feed.sub || '-' }}
+                    </p>
+                  </div>
+                </div>
+                <div class="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0 tabular-nums">
+                  <span class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                    +Rp {{ formatNum(feed.amount) }}
+                  </span>
+                  <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                    {{ feed.poin ?? 0 }} pts • UP Rp {{ formatNum(feed.loan_amount ?? 0) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex justify-end">
+              <button
+                type="button"
+                @click="showAllFeedsModal = false"
+                class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-amber-500 hover:bg-slate-800 dark:hover:bg-amber-600 text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      </Teleport>
+    </ClientOnly>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import type { LiveFeedItem } from '../types/dashboard.types'
 
 interface Props {
@@ -287,18 +388,26 @@ const currentDay = now.getDate()
 const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
 const selectedDay = ref(currentDay)
 const selectedFeed = ref<LiveFeedItem | null>(null)
+const showAllFeedsModal = ref(false)
 
 const getPacingVal = (day: number, type: 'selada' | 'sopiga') => {
   const data = type === 'selada' ? props.pacingSelada : props.pacingSopiga
   return data[day] || 0
 }
 
+const maxPacingVal = computed(() => {
+  let max = 0
+  for (let d = 1; d <= daysInMonth; d++) {
+    max = Math.max(max, getPacingVal(d, 'selada'), getPacingVal(d, 'sopiga'))
+  }
+  return max > 0 ? max : 5000000
+})
+
 const getPacingHeight = (day: number, type: 'selada' | 'sopiga') => {
   const val = getPacingVal(day, type)
-  const maxVal = 5000000
-  if (day > currentDay) return 8
-  if (val === 0) return 12
-  return Math.min(100, Math.max(15, (val / maxVal) * 85 + 15))
+  if (day > currentDay) return 6
+  if (val === 0) return 10
+  return Math.min(100, Math.max(15, (val / maxPacingVal.value) * 85 + 15))
 }
 
 const getFeedCategory = (feed: any) => {

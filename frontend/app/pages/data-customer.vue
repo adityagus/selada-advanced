@@ -3,8 +3,8 @@
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-slate-800 dark:text-white tracking-tight">Data Customer & CIF</h1>
-        <p class="text-slate-500 dark:text-slate-400 text-sm">Direktori nasabah, data CIF terintegrasi, dan riwayat inquiry dari database.</p>
+        <h1 class="text-2xl font-bold text-slate-800 dark:text-white tracking-tight">Data Customer</h1>
+        <p class="text-slate-500 dark:text-slate-400 text-sm">Direktori nasabah dan riwayat inquiry dari database.</p>
       </div>
       <div class="flex items-center gap-3">
         <button
@@ -18,7 +18,7 @@
     </div>
 
     <!-- Metric Summary Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs flex items-center justify-between">
         <div>
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Customer</span>
@@ -26,16 +26,6 @@
         </div>
         <div class="p-3 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 rounded-xl">
           <AppIcon name="users" class="w-6 h-6" />
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs flex items-center justify-between">
-        <div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Customer Active SBG</span>
-          <div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">{{ activeSbgCount }}</div>
-        </div>
-        <div class="p-3 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 rounded-xl">
-          <AppIcon name="check-circle" class="w-6 h-6" />
         </div>
       </div>
 
@@ -52,14 +42,14 @@
 
     <!-- Search Box Card -->
     <div class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
-      <label for="customer-search-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Cari Data Customer & CIF</label>
+      <label for="customer-search-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Cari Data Customer</label>
       <div class="relative w-full md:max-w-md">
         <input
           id="customer-search-input"
           v-model="searchQuery"
           @input="debounceFetch"
           type="text"
-          placeholder="Ketik CIF, nama, nomor handphone, atau kota..."
+          placeholder="Ketik nama, nomor handphone, atau kota..."
           class="w-full pl-10 pr-9 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900/50 transition-all"
         />
         <AppIcon name="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -80,7 +70,7 @@
       <!-- Loading State -->
       <div v-if="isLoading" class="py-12 px-4 text-center">
         <AppIcon name="loader" class="w-7 h-7 text-amber-500 animate-spin mx-auto mb-2" />
-        <span class="text-xs font-medium text-slate-400">Memuat data Customer & CIF dari database...</span>
+        <span class="text-xs font-medium text-slate-400">Memuat data Customer dari database...</span>
       </div>
 
       <!-- Empty State -->
@@ -92,7 +82,7 @@
         <!-- Mobile & Tablet Card List (< lg) -->
         <div class="lg:hidden divide-y divide-slate-100 dark:divide-slate-700/60">
           <div
-            v-for="(c, idx) in customers"
+            v-for="(c, idx) in sortedCustomers"
             :key="c.id_customer || idx"
             class="p-4 space-y-3 hover:bg-amber-50/20 dark:hover:bg-amber-950/10 transition-colors"
           >
@@ -100,9 +90,6 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="text-[11px] font-semibold text-slate-400 tabular-nums">#{{ (currentPage - 1) * pageSize + idx + 1 }}</span>
-                  <span class="px-2 py-0.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-md font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400">
-                    {{ c.cif || ('CIF-' + c.id_customer) }}
-                  </span>
                 </div>
                 <button
                   type="button"
@@ -112,12 +99,6 @@
                   {{ c.nama }}
                 </button>
               </div>
-              <span
-                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap"
-                :class="getStatusBadgeClass(c.latest_status)"
-              >
-                {{ c.latest_status }}
-              </span>
             </div>
 
             <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs bg-slate-50 dark:bg-slate-900/50 rounded-xl p-3 border border-slate-100 dark:border-slate-700/60">
@@ -125,12 +106,20 @@
                 <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">No. HP</span>
                 <span class="font-mono font-medium text-slate-700 dark:text-slate-200 truncate block">{{ c.hp || '-' }}</span>
               </div>
-              <div class="min-w-0">
+              <div v-if="isSecurity" class="min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Status Customer</span>
+                <span class="font-semibold text-slate-700 dark:text-slate-200 truncate block">{{ c.status_customer || '-' }}</span>
+              </div>
+              <div v-else class="min-w-0">
                 <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Sumber Leads</span>
                 <span class="font-medium text-slate-700 dark:text-slate-200 truncate block">{{ c.source_name || 'Tidak diketahui' }}</span>
               </div>
+              <div v-if="isSecurity" class="col-span-2 min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Tujuan</span>
+                <span class="font-medium text-slate-700 dark:text-slate-200 line-clamp-1">{{ c.tujuan || '-' }}</span>
+              </div>
               <div class="col-span-2 min-w-0">
-                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Alamat / Kota</span>
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{{ alamatColLabel }}</span>
                 <span class="text-slate-600 dark:text-slate-300 line-clamp-1">{{ formatAddress(c.alamat, c.kota) }}</span>
               </div>
             </div>
@@ -143,7 +132,7 @@
                 <button
                   type="button"
                   @click="openHistoryModal(c)"
-                  class="min-h-[38px] px-3 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  class="min-h-[44px] px-3 py-2 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
                   <AppIcon name="eye" class="w-3.5 h-3.5" />
                   <span>Detail</span>
@@ -152,14 +141,14 @@
                   type="button"
                   @click="openWaModal(c)"
                   title="Kirim WhatsApp"
-                  class="min-h-[38px] min-w-[38px] p-2 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-xl transition-all flex items-center justify-center cursor-pointer"
+                  class="min-h-[44px] min-w-[44px] p-2 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-xl transition-all flex items-center justify-center cursor-pointer"
                 >
                   <AppIcon name="message" class="w-4 h-4" />
                 </button>
                 <a
                   :href="`tel:${cleanPhone(c.hp)}`"
                   title="Telepon Direct"
-                  class="min-h-[38px] min-w-[38px] p-2 bg-slate-50 hover:bg-slate-100 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-xl transition-all flex items-center justify-center"
+                  class="min-h-[44px] min-w-[44px] p-2 bg-slate-50 hover:bg-slate-100 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-xl transition-all flex items-center justify-center"
                 >
                   <AppIcon name="phone" class="w-4 h-4" />
                 </a>
@@ -174,17 +163,32 @@
             <thead>
               <tr class="bg-slate-50/80 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap">
                 <th class="w-12 px-3.5 py-3.5 text-center">No</th>
-                <th class="px-4 py-3.5">Customer & CIF</th>
-                <th class="px-3.5 py-3.5">No. Handphone</th>
-                <th class="px-4 py-3.5">Alamat / Kota</th>
-                <th class="px-3.5 py-3.5">Sumber Leads</th>
-                <th class="px-3.5 py-3.5">Status</th>
-                <th class="px-3.5 py-3.5 text-center">Inquiry</th>
+                <th @click="toggleSort('nama')" class="px-4 py-3.5 cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+                  <span class="inline-flex items-center gap-1">{{ namaColLabel }} <span class="text-[10px] opacity-70">{{ sortIndicator('nama') }}</span></span>
+                </th>
+                <th @click="toggleSort('hp')" class="px-3.5 py-3.5 cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+                  <span class="inline-flex items-center gap-1">{{ hpColLabel }} <span class="text-[10px] opacity-70">{{ sortIndicator('hp') }}</span></span>
+                </th>
+                <th @click="toggleSort('alamat')" class="px-4 py-3.5 cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+                  <span class="inline-flex items-center gap-1">{{ alamatColLabel }} <span class="text-[10px] opacity-70">{{ sortIndicator('alamat') }}</span></span>
+                </th>
+                <th v-if="isSecurity" @click="toggleSort('tujuan')" class="px-3.5 py-3.5 cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+                  <span class="inline-flex items-center gap-1">Tujuan <span class="text-[10px] opacity-70">{{ sortIndicator('tujuan') }}</span></span>
+                </th>
+                <th v-if="isSecurity" @click="toggleSort('status_customer')" class="px-3.5 py-3.5 cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+                  <span class="inline-flex items-center gap-1">Status Customer <span class="text-[10px] opacity-70">{{ sortIndicator('status_customer') }}</span></span>
+                </th>
+                <th v-if="!isSecurity" @click="toggleSort('source_name')" class="px-3.5 py-3.5 cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+                  <span class="inline-flex items-center gap-1">Sumber Leads <span class="text-[10px] opacity-70">{{ sortIndicator('source_name') }}</span></span>
+                </th>
+                <th v-if="!isSecurity" @click="toggleSort('total_inquiries')" class="px-3.5 py-3.5 text-center cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+                  <span class="inline-flex items-center justify-center gap-1">Inquiry <span class="text-[10px] opacity-70">{{ sortIndicator('total_inquiries') }}</span></span>
+                </th>
                 <th class="px-4 py-3.5 text-center">Aksi</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-slate-700 dark:text-slate-300">
-              <tr v-for="(c, idx) in customers" :key="c.id_customer || idx" class="hover:bg-amber-50/30 dark:hover:bg-amber-950/20 transition-colors">
+              <tr v-for="(c, idx) in sortedCustomers" :key="c.id_customer || idx" class="hover:bg-amber-50/30 dark:hover:bg-amber-950/20 transition-colors">
                 <td class="px-3.5 py-3 text-center text-slate-400 font-medium text-xs tabular-nums whitespace-nowrap">{{ (currentPage - 1) * pageSize + idx + 1 }}</td>
                 <td class="px-4 py-3 min-w-[180px] max-w-[240px]">
                   <button
@@ -195,29 +199,33 @@
                   >
                     {{ c.nama }}
                   </button>
-                  <span class="mt-1 px-2 py-0.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-md font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400 inline-block whitespace-nowrap">
-                    {{ c.cif || ('CIF-' + c.id_customer) }}
-                  </span>
                 </td>
                 <td class="px-3.5 py-3 text-slate-600 dark:text-slate-300 font-mono text-xs whitespace-nowrap">{{ c.hp || '-' }}</td>
                 <td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 max-w-[200px] truncate" :title="formatAddress(c.alamat, c.kota)">
                   {{ formatAddress(c.alamat, c.kota) }}
                 </td>
-                <td class="px-3.5 py-3 whitespace-nowrap">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                    {{ c.source_name || 'Tidak diketahui' }}
-                  </span>
-                </td>
-                <td class="px-3.5 py-3 whitespace-nowrap">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide" :class="getStatusBadgeClass(c.latest_status)">
-                    {{ c.latest_status }}
-                  </span>
-                </td>
-                <td class="px-3.5 py-3 text-center whitespace-nowrap">
-                  <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
-                    {{ c.total_inquiries || 0 }} Rencana
-                  </span>
-                </td>
+                <template v-if="isSecurity">
+                  <td class="px-3.5 py-3 whitespace-nowrap text-xs font-medium text-slate-700 dark:text-slate-200">
+                    {{ c.tujuan || '-' }}
+                  </td>
+                  <td class="px-3.5 py-3 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+                      {{ c.status_customer || '-' }}
+                    </span>
+                  </td>
+                </template>
+                <template v-else>
+                  <td class="px-3.5 py-3 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                      {{ c.source_name || 'Tidak diketahui' }}
+                    </span>
+                  </td>
+                  <td class="px-3.5 py-3 text-center whitespace-nowrap">
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+                      {{ c.total_inquiries || 0 }} Rencana
+                    </span>
+                  </td>
+                </template>
                 <td class="px-4 py-3 text-center whitespace-nowrap">
                   <div class="inline-flex items-center gap-1.5">
                     <button
@@ -325,11 +333,11 @@
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
           <div class="flex items-center gap-2">
             <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-sm">
-              CIF
+              <AppIcon name="user" class="w-4 h-4" />
             </div>
             <div>
               <h3 class="font-bold text-slate-800 dark:text-white text-base">Profil & Riwayat Inquiry Customer</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 font-mono">{{ historyCustomer.cif || ('CIF-' + historyCustomer.id_customer) }}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">{{ historyCustomer.nama }}</p>
             </div>
           </div>
           <button @click="historyCustomer = null" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 cursor-pointer"><AppIcon name="close" class="w-4 h-4" /></button>
@@ -361,7 +369,7 @@
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Riwayat Inquiry & Rencana Aktivitas (Database MySQL)
+              Riwayat Inquiry & Rencana Aktivitas
             </h4>
             <span class="text-xs font-semibold text-amber-600 dark:text-amber-400">
               Total: {{ customerInquiries.length }} Record
@@ -372,6 +380,11 @@
           <div v-if="isLoadingHistory" class="py-8 text-center bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700">
             <AppIcon name="loader" class="w-6 h-6  text-amber-500   animate-spin mx-auto mb-2" />
             <span class="text-xs text-slate-400 font-medium">Memuat riwayat inquiry dari database...</span>
+          </div>
+
+          <!-- Error state -->
+          <div v-else-if="historyError" class="py-6 px-4 text-center bg-rose-50 dark:bg-rose-950/30 rounded-xl border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-300 text-xs font-medium">
+            {{ historyError }}
           </div>
 
           <!-- Empty state -->
@@ -401,6 +414,18 @@
               </div>
 
               <div class="text-xs text-slate-700 dark:text-slate-300 space-y-1">
+                <p v-if="inq.tujuan">
+                  <strong class="text-slate-800 dark:text-slate-200">Tujuan:</strong> {{ inq.tujuan }}
+                </p>
+                <p v-if="inq.status_customer">
+                  <strong class="text-slate-800 dark:text-slate-200">Status Customer:</strong> {{ inq.status_customer }}
+                </p>
+                <p v-if="inq.id_sumbercust">
+                  <strong class="text-slate-800 dark:text-slate-200">SOA:</strong> {{ parseSoaText(inq.id_sumbercust, dynamicSoaList) }}
+                </p>
+                <p v-if="inq.aktivitas">
+                  <strong class="text-slate-800 dark:text-slate-200">Aktifitas:</strong> {{ parseAktifitasText(inq.aktivitas, dynamicSoaList) }}
+                </p>
                 <p v-if="inq.ket_rencana">
                   <strong class="text-slate-800 dark:text-slate-200">Keterangan Rencana:</strong> {{ inq.ket_rencana }}
                 </p>
@@ -436,6 +461,22 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useApi } from '~/composables/useApi'
+import { useUserRole } from '~/composables/useUserRole'
+import { parseSoaText, parseAktifitasText, type MasterItem } from '~/utils/soa'
+
+const { isSecurity } = useUserRole()
+
+const namaColLabel = computed(() => {
+  return 'Nama'
+})
+const hpColLabel = computed(() => {
+  if (isSecurity.value) return 'No Hp'
+  return 'No. Handphone'
+})
+const alamatColLabel = computed(() => {
+  if (isSecurity.value) return 'Alamat'
+  return 'Alamat / Kota'
+})
 
 interface CustomerItem {
   id_customer: number
@@ -444,6 +485,8 @@ interface CustomerItem {
   hp: string
   alamat: string
   kota: string
+  tujuan?: string
+  status_customer?: string
   id_login: string
   id_sumbercust: string
   source_name?: string
@@ -466,6 +509,41 @@ interface InquiryHistoryItem {
 }
 
 const customers = ref<CustomerItem[]>([])
+const sortKey = ref<'nama' | 'hp' | 'alamat' | 'tujuan' | 'status_customer' | 'source_name' | 'total_inquiries' | ''>('')
+const sortDir = ref<'asc' | 'desc'>('asc')
+
+const toggleSort = (key: typeof sortKey.value) => {
+  if (sortKey.value === key) {
+    if (sortDir.value === 'asc') {
+      sortDir.value = 'desc'
+    } else {
+      sortKey.value = ''
+      sortDir.value = 'asc'
+    }
+  } else {
+    sortKey.value = key
+    sortDir.value = 'asc'
+  }
+}
+
+const sortIndicator = (key: typeof sortKey.value) => {
+  if (sortKey.value !== key) return '↕'
+  return sortDir.value === 'asc' ? '↑' : '↓'
+}
+
+const sortedCustomers = computed(() => {
+  if (!sortKey.value) return customers.value
+  const key = sortKey.value
+  const dir = sortDir.value === 'asc' ? 1 : -1
+  return [...customers.value].sort((a, b) => {
+    if (key === 'total_inquiries') {
+      return ((Number(a.total_inquiries) || 0) - (Number(b.total_inquiries) || 0)) * dir
+    }
+    const va = key === 'alamat' ? `${a.alamat || ''} ${a.kota || ''}`.trim() : String((a as any)[key] || '')
+    const vb = key === 'alamat' ? `${b.alamat || ''} ${b.kota || ''}`.trim() : String((b as any)[key] || '')
+    return va.localeCompare(vb, 'id', { sensitivity: 'base' }) * dir
+  })
+})
 const totalCustomersCount = ref(0)
 const currentPage = ref(1)
 const pageSize = ref(10)
@@ -509,31 +587,29 @@ onMounted(() => {
   fetchCustomers()
 })
 
-let cachedSourceMap: Map<string, string> | null = null
+const dynamicSoaList = ref<MasterItem[]>([])
 
 const fetchCustomers = async () => {
   isLoading.value = true
 
   try {
     // 1. Fetch Master Reference Sources (once)
-    if (!cachedSourceMap) {
-      const map = new Map<string, string>()
+    if (dynamicSoaList.value.length === 0) {
       try {
         const appSource = await useApi('/sumbercust')
         const sourceList = Array.isArray(appSource?.data) ? appSource.data : (appSource?.data?.data || [])
         if (Array.isArray(sourceList)) {
-          for (const item of sourceList) {
-            if (item.kd_ref_cust) {
-              map.set(String(item.kd_ref_cust), item.nm_ref_cust || '')
-            }
-          }
+          dynamicSoaList.value = sourceList.map((item: any) => ({
+            id: Number(item.id || 0),
+            code: String(item.kd_ref_cust || item.code || ''),
+            name: String(item.nm_ref_cust || item.name || ''),
+            application_source_id: item.application_source_id ?? null
+          }))
         }
       } catch (e) {
         console.warn('Failed to load sumbercust', e)
       }
-      cachedSourceMap = map
     }
-    const sourceMap = cachedSourceMap
 
     // 2. Fetch Customer List from DB
     const res = await useApi('/customer/list', {
@@ -551,8 +627,8 @@ const fetchCustomers = async () => {
 
     // 3. Map Source Name
     for (const c of items) {
-      if (c.id_sumbercust && sourceMap.has(String(c.id_sumbercust))) {
-        c.source_name = sourceMap.get(String(c.id_sumbercust))
+      if (c.id_sumbercust) {
+        c.source_name = parseSoaText(c.id_sumbercust, dynamicSoaList.value)
       } else {
         c.source_name = 'Walk In'
       }
@@ -591,17 +667,25 @@ const openWaModal = (c: CustomerItem) => {
   waMessage.value = waTemplates[0]?.text.replace('{nama}', c.nama) ?? ''
 }
 
+const historyError = ref('')
+
 const openHistoryModal = async (c: CustomerItem) => {
   historyCustomer.value = c
   customerInquiries.value = []
+  historyError.value = ''
   isLoadingHistory.value = true
 
   try {
     const res = await useApi(`/customer/${c.id_customer}/inquiries`)
+    if (res?.error) {
+      historyError.value = typeof res.error === 'string' ? res.error : (res.error?.data?.error || res.error?.message || 'Gagal memuat riwayat inquiry.')
+      return
+    }
     const historyData = Array.isArray(res?.data) ? res.data : (res?.data?.data || [])
     customerInquiries.value = historyData
   } catch (err) {
     console.error('Failed to load customer inquiry history:', err)
+    historyError.value = 'Gagal memuat riwayat inquiry.'
   } finally {
     isLoadingHistory.value = false
   }

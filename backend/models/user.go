@@ -8,6 +8,7 @@ type UserPos struct {
 	IDCabang  string `gorm:"column:id_cabang"`
 	IDJabatan int    `gorm:"column:id_jabatan"`
 	NmJabatan string `gorm:"column:nm_jabatan"`
+	KdJabatan string `gorm:"column:kode_jabatan`
 	Void      int    `gorm:"column:void"`
 }
 

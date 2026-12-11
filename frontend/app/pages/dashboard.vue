@@ -14,18 +14,20 @@
       </div>
 
       <div class="flex items-center gap-3">
-        <NuxtLink
-          to="/inquiry"
-          class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition-all shadow-xs"
+        <button
+          type="button"
+          @click="showAddLeadsModal = true"
+          class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition-all shadow-xs cursor-pointer"
         >
           <AppIcon name="plus" class="w-4 h-4" />
           <span>Leads Baru</span>
-        </NuxtLink>
+        </button>
       </div>
     </div>
 
-    <!-- Section 1: Hero & Target & Leaderboard Summary -->
+    <!-- Section 1: Hero & Target & Leaderboard Summary (hidden for Security) -->
     <DashboardHero
+      v-if="!isSecurity"
       :is-review="isReview"
       v-model:selected-sales-user="selectedSalesUser"
       :sorted-sales-list="sortedSalesList"
@@ -75,12 +77,19 @@
       :live-feeds="liveFeeds"
     />
 
-    <!-- Section 5: Full Leaderboard Modal -->
+    <!-- Section 5: Full Leaderboard Modal (hidden for Security) -->
     <DashboardLeaderboardModal
+      v-if="!isSecurity"
       v-model:show="showLeaderboardModal"
       :leaderboard="leaderboard"
       :selected-sales-user="selectedSalesUser"
       :sales-name="salesName"
+    />
+
+    <!-- Section 6: Add Leads Modal -->
+    <AddLeadsModal
+      v-model:show="showAddLeadsModal"
+      @saved="refetch()"
     />
   </div>
 </template>
@@ -89,8 +98,19 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { useDashboardMetricsQuery } from '~/composables/useDashboardQueries'
 import type { LeaderboardInfo } from '~/features/dashboard/types/dashboard.types'
+import { useCookie } from '#app'
+import { useUserRole } from '~/composables/useUserRole'
+
+const { isSecurity } = useUserRole()
+const token = useCookie('auth_token')
+const userName = useCookie('user_name')
+const branchName = useCookie('user_branch_name')
+const jabatanName = useCookie('user_jabatan_name')
+const fkUser = useCookie('fk_user')
+
 
 const showLeaderboardModal = ref(false)
+const showAddLeadsModal = ref(false)
 
 const stats = ref({
   all: 0,

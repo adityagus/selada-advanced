@@ -5,7 +5,7 @@
       <div class="space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <h4 class="font-semibold text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
-            Gadai Emas
+            Emas
           </h4>
           <span class="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/30 font-semibold text-[11px] px-2 py-0.5 rounded-md tabular-nums">
             {{ gramasiEmas }}g
@@ -17,7 +17,7 @@
         </p>
       </div>
 
-      <div class="pt-4 space-y-1.5">
+      <div v-if="!isSecurity" class="pt-4 space-y-1.5">
         <div class="flex items-center justify-between text-xs">
           <span class="font-medium text-slate-500 dark:text-slate-400">Target {{ emasCard.target_emas_g }}g</span>
           <span class="font-bold text-amber-600 dark:text-amber-400 tabular-nums">{{ emasCard.pct_emas }}%</span>
@@ -37,9 +37,12 @@
       <div class="space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <h4 class="font-semibold text-slate-600 dark:text-slate-300 text-xs sm:text-sm">
-            Gadai Elektronik
+            Elektronik
           </h4>
-          <span class="inline-flex items-center bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/30 font-semibold text-[11px] px-2 py-0.5 rounded-md">
+          <span
+            v-if="!isSecurity"
+            class="inline-flex items-center bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/30 font-semibold text-[11px] px-2 py-0.5 rounded-md"
+          >
             Target 50 Jt
           </span>
         </div>
@@ -49,7 +52,7 @@
         </p>
       </div>
 
-      <div class="pt-4 space-y-1.5">
+      <div v-if="!isSecurity" class="pt-4 space-y-1.5">
         <div class="flex items-center justify-between text-xs">
           <span class="font-medium text-slate-500 dark:text-slate-400">Pencapaian UP</span>
           <span class="font-bold text-amber-600 dark:text-amber-400 tabular-nums">{{ nonEmasCard.pct_nonemas }}%</span>
@@ -127,6 +130,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { EmasCardInfo, NonEmasCardInfo } from '../types/dashboard.types'
+import { useUserRole } from '~/composables/useUserRole'
+
+const { isSecurity } = useUserRole()
 
 interface Props {
   stats: {

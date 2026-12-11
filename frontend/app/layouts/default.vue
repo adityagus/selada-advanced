@@ -87,10 +87,10 @@ onMounted(async () => {
     navigateTo('/login?reason=timeout')
   }
 
-  // Check saved theme
+  // Check saved theme (default to day/light mode)
   if (typeof window !== 'undefined') {
     const savedTheme = localStorage.getItem('theme')
-    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    if (savedTheme === 'dark') {
       isDark.value = true
       document.documentElement.classList.add('dark')
     } else {

@@ -14,23 +14,29 @@
       </div>
     </div>
 
-    <!-- Summary Metrics Bar -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <!-- Summary Metrics Bar (hidden for Security) -->
+    <div v-if="!isSecurity" class="grid gap-4" :class="summaryGridClass">
       <div @click="selectedStatus = 'all'; resetAndFetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-emerald-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-emerald-400 bg-emerald-50/20 dark:bg-emerald-500/10': selectedStatus === 'all' }">
         <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Semua Active</span>
-        <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{{ summaryCounts.leads + summaryCounts.prospect + summaryCounts.hotProspect }}</div>
+        <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{{ activeTotalCount }}</div>
       </div>
       <div @click="selectedStatus = 'Leads'; resetAndFetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-amber-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-amber-400 bg-amber-50/20 dark:bg-amber-500/10': selectedStatus === 'Leads' }">
         <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Leads</span>
         <div class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">{{ summaryCounts.leads }}</div>
       </div>
-      <div @click="selectedStatus = 'Prospect'; resetAndFetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-blue-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-blue-400 bg-blue-50/20 dark:bg-sky-500/10': selectedStatus === 'Prospect' }">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Prospect</span>
-        <div class="text-2xl font-bold text-blue-600 dark:text-sky-400 mt-1">{{ summaryCounts.prospect }}</div>
-      </div>
-      <div @click="selectedStatus = 'Hot Prospect'; resetAndFetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-rose-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-rose-400 bg-rose-50/20 dark:bg-rose-500/10': selectedStatus === 'Hot Prospect' }">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Hot Prospect</span>
-        <div class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">{{ summaryCounts.hotProspect }}</div>
+      <template v-if="!isSecurity">
+        <div @click="selectedStatus = 'Prospect'; resetAndFetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-blue-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-blue-400 bg-blue-50/20 dark:bg-sky-500/10': selectedStatus === 'Prospect' }">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Prospect</span>
+          <div class="text-2xl font-bold text-blue-600 dark:text-sky-400 mt-1">{{ summaryCounts.prospect }}</div>
+        </div>
+        <div @click="selectedStatus = 'Hot Prospect'; resetAndFetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-rose-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-rose-400 bg-rose-50/20 dark:bg-rose-500/10': selectedStatus === 'Hot Prospect' }">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Hot Prospect</span>
+          <div class="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-1">{{ summaryCounts.hotProspect }}</div>
+        </div>
+      </template>
+      <div v-else @click="selectedStatus = 'SBG'; resetAndFetchInquiries()" class="bg-white dark:bg-[#111827] p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-emerald-400 transition-all cursor-pointer" :class="{ 'ring-2 ring-emerald-400 bg-emerald-50/20 dark:bg-emerald-500/10': selectedStatus === 'SBG' }">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">SBG</span>
+        <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{{ summaryCounts.sbg }}</div>
       </div>
     </div>
 
@@ -55,8 +61,9 @@
         <select v-model="selectedStatus" @change="resetAndFetchInquiries" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all">
           <option value="all">Semua Status Aktif</option>
           <option value="Leads">Leads</option>
-          <option value="Prospect">Prospect</option>
-          <option value="Hot Prospect">Hot Prospect</option>
+          <option v-if="!isSecurity" value="Prospect">Prospect</option>
+          <option v-if="!isSecurity" value="Hot Prospect">Hot Prospect</option>
+          <option v-if="isSecurity" value="SBG">SBG</option>
         </select>
       </div>
 
@@ -64,7 +71,7 @@
         <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Sumber Leads</label>
         <select v-model="selectedSource" @change="resetAndFetchInquiries" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all">
           <option value="all">Semua Sumber</option>
-          <option v-for="s in sourcesList" :key="s" :value="s">{{ s }}</option>
+          <option v-for="s in filterSoaOptions" :key="s" :value="s">{{ s }}</option>
         </select>
       </div>
     </div>
@@ -121,7 +128,15 @@
                 <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Keterangan Barang</span>
                 <span class="font-semibold uppercase text-slate-700 dark:text-slate-200 truncate block">{{ item.keterangan_barang || '-' }}</span>
               </div>
-              <div class="col-span-2 min-w-0">
+              <div v-if="isSecurity" class="col-span-2 min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Tujuan</span>
+                <span class="font-medium text-slate-700 dark:text-slate-200 truncate block">{{ item.tujuan || '-' }}</span>
+              </div>
+              <div v-if="isSecurity" class="col-span-2 min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Status Customer</span>
+                <span class="font-semibold text-slate-700 dark:text-slate-200 truncate block">{{ item.status_customer || '-' }}</span>
+              </div>
+              <div v-else class="col-span-2 min-w-0">
                 <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Aktivitas Terakhir</span>
                 <span class="text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
                   {{ item.keterangan_aktivitas || item.ket_aktivitas || '-' }}
@@ -131,17 +146,32 @@
 
             <div class="flex items-center justify-end gap-1.5 pt-0.5">
               <NuxtLink
-                v-if="item.id_hslaktiv == 3"
+                v-if="canSecuritySubmitSbg(item)"
                 :to="`/input-sbg?id=${item.id_rencana || item.id_customer}`"
-                class="min-h-[38px] px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
+                class="min-h-[44px] px-3 py-2 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <AppIcon name="check-circle" class="w-3.5 h-3.5" />
+                <span>Submit SBG</span>
+              </NuxtLink>
+              <span
+                v-if="isSecurity && item.is_locked && item.id_hslaktiv == 7"
+                class="min-h-[44px] px-3 py-2 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <AppIcon name="lock" class="w-3.5 h-3.5" />
+                <span>Terkunci</span>
+              </span>
+              <NuxtLink
+                v-if="!isSecurity && item.id_hslaktiv == 3"
+                :to="`/input-sbg?id=${item.id_rencana || item.id_customer}`"
+                class="min-h-[44px] px-3 py-2 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <AppIcon name="check-circle" class="w-3.5 h-3.5" />
                 <span>Submit SBG</span>
               </NuxtLink>
               <NuxtLink
-                v-else
+                v-if="canEditProgress(item)"
                 :to="`/input-rencana?id=${item.id_rencana || item.id_customer}`"
-                class="min-h-[38px] px-3 py-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
+                class="min-h-[44px] px-3 py-2 bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <AppIcon name="edit" class="w-3.5 h-3.5" />
                 <span>Progress</span>
@@ -149,17 +179,18 @@
               <button
                 type="button"
                 @click="showDetail(item)"
-                class="min-h-[38px] px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                class="min-h-[44px] px-3 py-2 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <AppIcon name="eye" class="w-3.5 h-3.5" />
                 <span>Detail</span>
               </button>
               <button
+                v-if="!(isSecurity && item.is_locked)"
                 type="button"
                 @click="handleDelete(item.id_rencana)"
                 title="Hapus"
                 aria-label="Hapus inquiry"
-                class="min-h-[38px] min-w-[38px] p-2 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 rounded-xl transition-all flex items-center justify-center cursor-pointer"
+                class="min-h-[44px] min-w-[44px] p-2 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 rounded-xl transition-all flex items-center justify-center cursor-pointer"
               >
                 <AppIcon name="trash" class="w-4 h-4" />
               </button>
@@ -176,8 +207,10 @@
                 <th class="px-5 py-3.5">Nama Customer</th>
                 <th class="px-5 py-3.5 text-center">Sumber</th>
                 <th class="px-5 py-3.5 text-center">Status</th>
-                <th class="px-5 py-3.5">Aktivitas Terakhir</th>
-                <th class="px-5 py-3.5">Keterangan Barang</th>
+                <th v-if="isSecurity" class="px-5 py-3.5">Tujuan</th>
+                <th v-if="isSecurity" class="px-5 py-3.5 text-center">Status Customer</th>
+                <th v-if="!isSecurity" class="px-5 py-3.5">Aktivitas Terakhir</th>
+                <th v-if="!isSecurity" class="px-5 py-3.5">Keterangan Barang</th>
                 <th class="px-5 py-3.5 text-center">Aksi</th>
               </tr>
             </thead>
@@ -197,7 +230,15 @@
                     {{ item.status }}
                   </span>
                 </td>
-                <td class="px-5 py-3.5">
+                <td v-if="isSecurity" class="px-5 py-3.5 text-xs font-medium text-slate-700 dark:text-slate-200">
+                  {{ item.tujuan || '-' }}
+                </td>
+                <td v-if="isSecurity" class="px-5 py-3.5 text-center">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                    {{ item.status_customer || '-' }}
+                  </span>
+                </td>
+                <td v-if="!isSecurity" class="px-5 py-3.5">
                   <div class="flex flex-col gap-1 max-w-xs">
                     <p v-if="item.keterangan_aktivitas || item.ket_aktivitas" class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed font-normal" :title="item.keterangan_aktivitas || item.ket_aktivitas">
                       {{ item.keterangan_aktivitas || item.ket_aktivitas }}
@@ -205,23 +246,39 @@
                     <span v-else-if="!item.aktivitas || item.aktivitas === '-'" class="text-xs text-slate-400 dark:text-slate-500">-</span>
                   </div>
                 </td>
-                <td class="px-5 py-3.5">
+                <td v-if="!isSecurity" class="px-5 py-3.5">
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200">
                     {{ item.keterangan_barang || '-' }}
                   </span>
                 </td>
                 <td class="px-5 py-3.5 text-center">
                   <div class="inline-flex items-center gap-1.5" >
-                    <NuxtLink :to="`/input-sbg?id=${item.id_rencana || item.id_customer}`" class="p-1.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 rounded-lg border border-emerald-200 dark:border-emerald-500/30 transition-all" title="Submit SBG" v-if="item.id_hslaktiv == 3">
+                    <NuxtLink
+                      v-if="canSecuritySubmitSbg(item)"
+                      :to="`/input-sbg?id=${item.id_rencana || item.id_customer}`"
+                      class="p-1.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 rounded-lg border border-emerald-200 dark:border-emerald-500/30 transition-all"
+                      title="Submit SBG"
+                    >
                       <AppIcon name="check-circle" class="w-4 h-4" />
                     </NuxtLink>
-                    <NuxtLink :to="`/input-rencana?id=${item.id_rencana || item.id_customer}`" class="p-1.5 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/15 rounded-lg border border-amber-200 dark:border-amber-500/30 transition-all" title="Buka Halaman Progress & Form SBG" v-if="item.id_hslaktiv != 3">
+                    <span
+                      v-if="isSecurity && item.is_locked && item.id_hslaktiv == 7"
+                      class="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1"
+                      title="Data sudah dikunci"
+                    >
+                      <AppIcon name="lock" class="w-3 h-3" />
+                      <span>Terkunci</span>
+                    </span>
+                    <NuxtLink :to="`/input-sbg?id=${item.id_rencana || item.id_customer}`" class="p-1.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 rounded-lg border border-emerald-200 dark:border-emerald-500/30 transition-all" title="Submit SBG" v-if="!isSecurity && item.id_hslaktiv == 3">
+                      <AppIcon name="check-circle" class="w-4 h-4" />
+                    </NuxtLink>
+                    <NuxtLink :to="`/input-rencana?id=${item.id_rencana || item.id_customer}`" class="p-1.5 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/15 rounded-lg border border-amber-200 dark:border-amber-500/30 transition-all" title="Buka Halaman Progress" v-if="canEditProgress(item)">
                       <AppIcon name="edit" class="w-4 h-4" />
                     </NuxtLink>
                     <button @click="showDetail(item)" class="p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 transition-all" title="Detail">
                       <AppIcon name="eye" class="w-4 h-4" />
                     </button>
-                    <button @click="handleDelete(item.id_rencana)" class="p-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 rounded-lg border border-rose-200 dark:border-rose-500/30 transition-all" title="Hapus">
+                    <button v-if="!(isSecurity && item.is_locked)" @click="handleDelete(item.id_rencana)" class="p-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 rounded-lg border border-rose-200 dark:border-rose-500/30 transition-all" title="Hapus">
                       <AppIcon name="trash" class="w-4 h-4" />
                     </button>
                   </div>
@@ -243,106 +300,15 @@
     </div>
 
     <!-- MODAL: BUAT RENCANA LEADS BARU -->
-    <ClientOnly>
-      <Teleport to="body">
-        <div v-if="openModal" class="fixed inset-0 w-screen h-screen min-h-screen top-0 left-0 right-0 bottom-0 z-[9999] bg-slate-950/65 flex items-center justify-center p-4 !mt-0 overflow-y-auto">
-          <div class="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto my-auto">
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h3 class="font-semibold text-slate-800 dark:text-slate-100 text-base">Buat Rencana Leads Baru</h3>
-              <button @click="closeFormModal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 cursor-pointer"><AppIcon name="close" class="w-4 h-4" /></button>
-            </div>
-
-            <form @submit.prevent="handleSubmitRencana" class="space-y-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Tipe Customer</label>
-                <div class="grid grid-cols-2 gap-3">
-                  <label class="flex items-center gap-2 p-3 border rounded-xl cursor-pointer transition-all" :class="form.cust === 'Baru' ? 'border-amber-500 bg-amber-50/50 dark:bg-amber-500/10 text-amber-900 dark:text-amber-300 font-semibold' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'">
-                    <input type="radio" v-model="form.cust" value="Baru" class="text-amber-500 focus:ring-amber-400" />
-                    <span class="text-xs">Customer Baru</span>
-                  </label>
-                  <label class="flex items-center gap-2 p-3 border rounded-xl cursor-pointer transition-all" :class="form.cust === 'Lama' ? 'border-amber-500 bg-amber-50/50 dark:bg-amber-500/10 text-amber-900 dark:text-amber-300 font-semibold' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'">
-                    <input type="radio" v-model="form.cust" value="Lama" class="text-amber-500 focus:ring-amber-400" />
-                    <span class="text-xs">Pelanggan Lama</span>
-                  </label>
-                </div>
-              </div>
-
-              <template v-if="form.cust === 'Baru'">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Nama Lengkap</label>
-                  <input v-model="form.nm" type="text" placeholder="Masukkan nama lengkap customer" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100" required />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">No. Handphone / WA</label>
-                  <input v-model="form.hp" type="text" placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100" required />
-                </div>
-              </template>
-
-              <template v-else>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Pilih Customer Existing</label>
-                  <select v-model="form.custlama" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100" required>
-                    <option value="">- Pilih Customer -</option>
-                    <option v-for="c in existingCustomers" :key="c.id_customer" :value="c.id_customer">
-                      {{ c.nama }} ({{ c.hp }})
-                    </option>
-                  </select>
-                </div>
-              </template>
-              <div class="space-y-4 pt-1">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                    SOA <span class="text-rose-500">*</span>
-                  </label>
-                  <select v-model="form.soa" @change="onSoaChange" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all" required>
-                    <option value="">- Pilih SOA -</option>
-                    <option v-for="soaOpt in soaList" :key="soaOpt.id || soaOpt.code || soaOpt.name" :value="String(soaOpt.id || soaOpt.code || soaOpt.name)">
-                      {{ soaOpt.name || soaOpt.nm_ref_cust || soaOpt.code }}
-                    </option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                    Aktifitas <span class="text-rose-500">*</span>
-                  </label>
-                  <select v-model="form.aktifitas" :disabled="!form.soa" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed" required>
-                    <option value="">- Pilih Aktifitas -</option>
-                    <option v-for="aktOpt in availableAktifitasOptions" :key="aktOpt.id || aktOpt.code || aktOpt.name" :value="String(aktOpt.id || aktOpt.code || aktOpt.name)">
-                      {{ aktOpt.name || aktOpt.nm_ref_cust || aktOpt.code }}
-                    </option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                    Jenis Aplikasi <span class="text-rose-500">*</span>
-                  </label>
-                  <select v-model="form.jenisAplikasi" :disabled="!form.soa" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed" required>
-                    <option value="">- Pilih Jenis Aplikasi -</option>
-                    <option v-for="jenisOpt in availableJenisAplikasiOptions" :key="jenisOpt.id || jenisOpt.code || jenisOpt.name" :value="String(jenisOpt.id || jenisOpt.code || jenisOpt.name)">
-                      {{ jenisOpt.name || jenisOpt.code }}
-                    </option>
-                  </select>
-                </div>
-              </div>
-
-              <div v-if="modalError" class="p-3 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 rounded-xl text-xs text-rose-600 dark:text-rose-300">
-                {{ modalError }}
-              </div>
-
-              <div class="flex justify-end gap-3 pt-2">
-                <button type="button" @click="closeFormModal" class="px-4 py-2 border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-sm font-medium cursor-pointer">Batal</button>
-                <button type="submit" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-medium shadow-sm cursor-pointer" :disabled="isSubmitting">
-                  <span v-if="isSubmitting">Menyimpan...</span>
-                  <span v-else>Simpan Rencana</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </Teleport>
-    </ClientOnly>
+    <AddLeadsModal
+      v-model:show="openModal"
+      :existing-customers="existingCustomers"
+      :soa-list="dynamicSoaList"
+      :aktifitas-list="dynamicAktifitasList"
+      :jenis-list="dynamicJenisList"
+      :inquiries="inquiries"
+      @saved="onLeadsSaved"
+    />
 
     <!-- MODAL: DETAIL INQUIRY -->
     <ClientOnly>
@@ -402,6 +368,14 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+                <div v-if="selectedItem.tujuan">
+                  <span class="text-xs text-slate-400 block mb-0.5">Tujuan</span>
+                  <span class="font-medium text-slate-800 dark:text-slate-100">{{ selectedItem.tujuan }}</span>
+                </div>
+                <div v-if="selectedItem.status_customer">
+                  <span class="text-xs text-slate-400 block mb-0.5">Status Customer</span>
+                  <span class="font-semibold text-slate-800 dark:text-slate-100">{{ selectedItem.status_customer }}</span>
+                </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">SOA</span>
                   <span class="font-medium text-slate-800 dark:text-slate-100">{{ parseSoaText(selectedItem.soa || selectedItem.SOA || selectedItem.id_sumbercust, dynamicSoaList) }}</span>
@@ -534,6 +508,28 @@ import { useConfirm } from '~/composables/useConfirm'
 import { getRencanaDetails } from '~/utils/rencanaDetails'
 import { getAktifitasOptions, getJenisAplikasiOptions, parseSoaText, parseAktifitasText, parseJenisAplikasiText } from '~/utils/soa'
 import { getFotoBarang } from '~/utils/imageStorage'
+import { useUserRole } from '~/composables/useUserRole'
+import {
+  SECURITY_TUJUAN_OPTIONS,
+  SECURITY_SOA_OPTIONS,
+  SECURITY_STATUS_CUSTOMER_OPTIONS,
+  getSecurityAktifitasOptions,
+  isSecurityStopTujuan,
+  isSecurityStatusLockedAktif,
+  resolveSecurityStatusCustomer,
+} from '~/utils/security'
+
+const { isSecurity } = useUserRole()
+
+const summaryGridClass = computed(() => {
+  if (isSecurity.value) return 'grid-cols-1 sm:grid-cols-3'
+  return 'grid-cols-2 sm:grid-cols-4'
+})
+
+const activeTotalCount = computed(() => {
+  if (isSecurity.value) return summaryCounts.leads + summaryCounts.sbg
+  return summaryCounts.leads + summaryCounts.prospect + summaryCounts.hotProspect
+})
 
 const inquiries = ref<any[]>([])
 const searchQuery = ref('')
@@ -544,8 +540,6 @@ const pageSize = ref(10)
 const totalInquiries = ref(0)
 const isLoadingTable = ref(false)
 const openModal = ref(false)
-const isSubmitting = ref(false)
-const modalError = ref('')
 const existingCustomers = ref<any[]>([])
 const selectedItem = ref<any>(null)
 
@@ -560,28 +554,25 @@ const summaryCounts = reactive({
   sbg: 0
 })
 
-const form = reactive({
-  cust: 'Baru',
-  custlama: '',
-  nm: '',
-  hp: '',
-  sumbercust: '',
-  hslaktiv: 1,
-  katcust: '1',
-  ket: '',
-  aktiv: 1,
-  soa: '',
-  aktifitas: '',
-  jenisAplikasi: ''
-})
+const canSecuritySubmitSbg = (item: any) => {
+  if (!isSecurity.value) return false
+  if (isSecurityStopTujuan(item.tujuan)) return false
+  if (Number(item.id_hslaktiv) === 7) return false
+  return Boolean(item.is_locked)
+}
+
+const canEditProgress = (item: any) => {
+  if (isSecurity.value) {
+    if (isSecurityStopTujuan(item.tujuan)) return false
+    if (item.is_locked) return false
+    return true
+  }
+  return Number(item.id_hslaktiv) !== 3
+}
 
 const dynamicSoaList = ref<any[]>([])
 const dynamicAktifitasList = ref<any[]>([])
 const dynamicJenisList = ref<any[]>([])
-
-const soaList = computed(() => dynamicSoaList.value)
-const availableAktifitasOptions = computed(() => getAktifitasOptions(form.soa, dynamicAktifitasList.value, dynamicSoaList.value))
-const availableJenisAplikasiOptions = computed(() => getJenisAplikasiOptions(form.soa, dynamicJenisList.value, dynamicSoaList.value))
 
 const fetchDynamicSoaOptions = async () => {
   try {
@@ -618,12 +609,11 @@ const fetchDynamicSoaOptions = async () => {
   }
 }
 
-const onSoaChange = () => {
-  form.aktifitas = ''
-  form.jenisAplikasi = ''
-}
-
 const sourcesList = ref<string[]>([])
+const filterSoaOptions = computed(() => {
+  if (isSecurity.value) return [...SECURITY_SOA_OPTIONS]
+  return sourcesList.value
+})
 
 onMounted(async () => {
   await fetchDynamicSoaOptions()
@@ -787,64 +777,9 @@ const debounceFetch = () => {
   }, 400)
 }
 
-const handleSubmitRencana = async () => {
-  isSubmitting.value = true
-  modalError.value = ''
-
-  if (!form.soa || !form.aktifitas || !form.jenisAplikasi) {
-    modalError.value = 'Silakan lengkapi pilihan SOA, Aktifitas, dan Jenis Aplikasi terlebih dahulu.'
-    isSubmitting.value = false
-    return
-  }
-
-  if (form.cust === 'Lama' && form.custlama) {
-    const custId = Number(form.custlama)
-    const existingCount = inquiries.value.filter(
-      (i: any) => Number(i.id_customer) === custId
-    ).length
-    if (existingCount >= 2) {
-      modalError.value = 'Batas maksimal rencana / leads per customer hanya boleh 2. Customer ini sudah memiliki 2 rencana.'
-      isSubmitting.value = false
-      return
-    }
-  }
-
-  const payload: any = {
-    cust: form.cust,
-    sumbercust: form.soa,
-    hslaktiv: 1,
-    katcust: '1',
-    ket: form.ket,
-    aktiv: form.aktiv,
-    soa: form.soa,
-    aktifitas: form.aktifitas,
-    jenis_aplikasi: form.jenisAplikasi
-  }
-
-  if (form.cust === 'Lama') {
-    payload.custlama = Number(form.custlama)
-  } else {
-    payload.nm = form.nm
-    payload.hp = form.hp
-  }
-
-  const { data, error } = await useApi('/rencana/input', {
-    method: 'POST',
-    body: payload
-  })
-
-  isSubmitting.value = false
-
-  if (error) {
-    modalError.value = typeof error === 'string' ? error : (error.message || 'Gagal menyimpan rencana')
-    showAlert(modalError.value, 'error')
-    return
-  }
-
-  showAlert('Rencana Leads baru berhasil disimpan.', 'success')
+const onLeadsSaved = () => {
   fetchSummaryCounts()
   fetchInquiries()
-  closeFormModal()
 }
 
 const { showAlert } = useAlert()
@@ -866,7 +801,8 @@ const handleDelete = async (id: number) => {
     fetchSummaryCounts()
     fetchInquiries()
   } else {
-    showAlert('Gagal menghapus rencana aktivitas.', 'error')
+    const errMsg = typeof error === 'string' ? error : (error?.data?.error || error?.message || 'Gagal menghapus rencana aktivitas.')
+    showAlert(errMsg, 'error')
   }
 }
 
@@ -906,19 +842,6 @@ const handleKeydown = (e: KeyboardEvent) => {
       closeDetailModal()
     }
   }
-}
-
-const closeFormModal = () => {
-  openModal.value = false
-  modalError.value = ''
-  form.cust = 'Baru'
-  form.custlama = ''
-  form.nm = ''
-  form.hp = ''
-  form.ket = ''
-  form.soa = ''
-  form.aktifitas = ''
-  form.jenisAplikasi = ''
 }
 
 const getStatusBadgeClass = (status: string) => {

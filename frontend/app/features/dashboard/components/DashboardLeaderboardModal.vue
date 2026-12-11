@@ -236,7 +236,7 @@
                     <tr class="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold text-[11px]">
                       <th class="w-14 px-3.5 py-3 text-center">Rank</th>
                       <th class="px-4 py-3">Nama Sales</th>
-                      <th class="px-3.5 py-3 text-right">Gadai Emas</th>
+                      <th class="px-3.5 py-3 text-right">Emas</th>
                       <th class="px-3.5 py-3 text-right">Non Emas</th>
                       <th class="px-4 py-3 text-right">Total Omzet</th>
                       <th class="w-24 px-3.5 py-3 text-right">Poin</th>

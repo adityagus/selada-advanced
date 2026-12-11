@@ -62,7 +62,6 @@
             <th class="p-3.5">Jenis Barang</th>
             <th class="p-3.5">Nama Barang</th>
             <th class="p-3.5 text-right">Nilai Taksir</th>
-            <th class="p-3.5 text-right">Nilai Pinjaman (UP)</th>
           </tr>
         </thead>
         <tbody>
@@ -93,7 +92,6 @@
             </td>
             <td class="p-3.5 font-semibold text-slate-800 dark:text-slate-100">{{ item.nama_barang }}</td>
             <td class="p-3.5 text-right font-bold text-slate-800 dark:text-slate-100">Rp {{ formatNum(item.nilai_taksir) }}</td>
-            <td class="p-3.5 text-right font-extrabold text-amber-600 dark:text-amber-400">Rp {{ formatNum(item.nilai_pinjaman) }}</td>
           </tr>
         </tbody>
       </table>

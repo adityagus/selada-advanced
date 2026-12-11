@@ -33,6 +33,43 @@ func nowWIBWallClock() time.Time {
 	return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), 0, time.UTC)
 }
 
+func resolveJabatanFromPOS(c *gin.Context) (int, string) {
+	idJabatan := c.GetInt("id_jabatan")
+	nmJabatan := c.GetString("nm_jabatan")
+	username := strings.TrimSpace(c.GetString("username"))
+	if username == "" {
+		return idJabatan, nmJabatan
+	}
+	if config.DBMysqlPos == nil {
+		config.ConnectMySQLPos()
+	}
+	if config.DBMysqlPos != nil {
+		var posMeta struct {
+			IDJabatan int    `gorm:"column:id_jabatan"`
+			NmJabatan string `gorm:"column:nm_jabatan"`
+		}
+		if err := config.DBMysqlPos.Table("tbl_user u").
+			Select("u.id_jabatan, COALESCE(j.nm_jabatan, '') AS nm_jabatan").
+			Joins("LEFT JOIN mst_jabatan j ON j.id_jabatan = u.id_jabatan").
+			Where("LOWER(u.username) = LOWER(?)", username).
+			Limit(1).
+			Scan(&posMeta).Error; err == nil {
+			if posMeta.IDJabatan > 0 {
+				idJabatan = posMeta.IDJabatan
+			}
+			if posMeta.NmJabatan != "" {
+				nmJabatan = posMeta.NmJabatan
+			}
+		}
+	}
+	return idJabatan, nmJabatan
+}
+
+func isITSpv(c *gin.Context) bool {
+	_, nmJabatan := resolveJabatanFromPOS(c)
+	return strings.Contains(strings.ToUpper(nmJabatan), "IT SPV")
+}
+
 // InquiryCountsHandler returns the counts for badge indicators
 func InquiryCountsHandler(c *gin.Context) {
 	if config.DBSelada == nil {
@@ -61,22 +98,15 @@ func InquiryCountsHandler(c *gin.Context) {
 	var results []ScanResult
 	query := config.DBSelada.Table("inquiry.tb_rencana_det rd_sub").
 		Select("rd_sub.id_hslaktiv, COUNT(*) as total").
-		Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM inquiry.tb_rencana_det GROUP BY id_rencana) latest ON rd_sub.id_rencana_det = latest.max_id").
-		Joins("JOIN inquiry.tb_rencana a ON rd_sub.id_rencana = a.id_rencana")
+		Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM inquiry.tb_rencana_det WHERE COALESCE(status, 1) <> 0 GROUP BY id_rencana) latest ON rd_sub.id_rencana_det = latest.max_id").
+		Joins("JOIN inquiry.tb_rencana a ON rd_sub.id_rencana = a.id_rencana").
+		Where("COALESCE(rd_sub.status, 1) <> 0")
 
-	// log.Printf("isi query", query)
-	uLower := strings.ToLower(targetUser)
-	isSuper := uLower == "all" || uLower == "*" || uLower == "admin" || uLower == "superadmin" || uLower == "administrator"
-	if !isSuper {
-		if nmJabatanVal, ok := c.Get("nm_jabatan"); ok {
-			jStr := strings.ToUpper(fmt.Sprintf("%v", nmJabatanVal))
-			if strings.Contains(jStr, "IT SPV") || strings.Contains(jStr, "SPV") || strings.Contains(jStr, "SUPERVISOR") || strings.Contains(jStr, "ADMIN") {
-				isSuper = true
-			}
-		}
-	}
-	if !isSuper {
-		query = query.Where("a.id_login = ? OR a.id_login IS NULL OR a.id_login = ''", targetUser)
+	if !isITSpv(c) {
+		u := userId.(string)
+		query = query.Where("(LOWER(a.id_login) = LOWER(?) OR LOWER(a.assigned_sales) = LOWER(?))", u, u)
+	} else if targetUser != "" && strings.ToLower(targetUser) != "all" && targetUser != "*" && targetUser != userId.(string) {
+		query = query.Where("(LOWER(a.id_login) = LOWER(?) OR LOWER(a.assigned_sales) = LOWER(?))", targetUser, targetUser)
 	}
 
 	err := query.Group("rd_sub.id_hslaktiv").
@@ -140,9 +170,13 @@ type InquiryItem struct {
 	KetRencana   string `json:"ket_rencana" gorm:"column:ket_rencana"`
 	IDRencanaDet int    `json:"id_rencana_det" gorm:"column:id_rencana_det"`
 	KetAktivitas string `json:"ket_aktivitas" gorm:"column:ket_aktivitas"`
-	Aktivitas    string `json:"aktivitas" gorm:"column:aktivitas"`
-	Jenis        string `json:"jenis" gorm:"column:jenis"`
-	IDSumbercust string `json:"id_sumbercust" gorm:"column:id_sumbercust"`
+	Aktivitas      string `json:"aktivitas" gorm:"column:aktivitas"`
+	Jenis          string `json:"jenis" gorm:"column:jenis"`
+	Tujuan         string `json:"tujuan" gorm:"column:tujuan"`
+	StatusCustomer string `json:"status_customer" gorm:"column:status_customer"`
+	AssignedSales  string `json:"assigned_sales" gorm:"column:assigned_sales"`
+	IsLocked       bool   `json:"is_locked" gorm:"column:is_locked"`
+	IDSumbercust   string `json:"id_sumbercust" gorm:"column:id_sumbercust"`
 	UrlImg       string `json:"url_img" gorm:"column:url_img"`
 	NameImg      string `json:"name_img" gorm:"column:name_img"`
 }
@@ -216,27 +250,21 @@ func InquiryListHandler(c *gin.Context) {
 	baseQuery := config.DBSelada.Table("inquiry.tb_rencana a").
 		Joins("JOIN master.tb_customer b ON b.id_customer = a.id_customer").
 		Joins("JOIN inquiry.tb_rencana_det rd ON rd.id_rencana = a.id_rencana").
-		Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM inquiry.tb_rencana_det GROUP BY id_rencana) latest ON rd.id_rencana_det = latest.max_id").
+		Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM inquiry.tb_rencana_det WHERE COALESCE(status, 1) <> 0 GROUP BY id_rencana) latest ON rd.id_rencana_det = latest.max_id").
 		Joins("LEFT JOIN master.tb_hslaktiv ha ON ha.id_hslaktiv = rd.id_hslaktiv").
-		Joins("LEFT JOIN LATERAL (SELECT i.url_img, i.name_img FROM inquiry.tb_img i JOIN inquiry.tb_rencana_det rd2 ON rd2.id_rencana_det = i.detren_img WHERE rd2.id_rencana = a.id_rencana AND (COALESCE(i.url_img, '') <> '' OR COALESCE(i.name_img, '') <> '') ORDER BY (rd2.id_rencana_det = rd.id_rencana_det) DESC, i.detren_img DESC LIMIT 1) img ON true")
+		Joins("LEFT JOIN LATERAL (SELECT i.url_img, i.name_img FROM inquiry.tb_img i JOIN inquiry.tb_rencana_det rd2 ON rd2.id_rencana_det = i.detren_img WHERE rd2.id_rencana = a.id_rencana AND (COALESCE(i.url_img, '') <> '' OR COALESCE(i.name_img, '') <> '') ORDER BY (rd2.id_rencana_det = rd.id_rencana_det) DESC, i.detren_img DESC LIMIT 1) img ON true").
+		Where("COALESCE(rd.status, 1) <> 0")
 
 	idFilter := strings.TrimSpace(req.ID)
 	if idFilter == "" && searchParam == "" {
 		baseQuery = baseQuery.Where("rd.id_hslaktiv NOT IN ?", []int{6})
 	}
 
-	uLower := strings.ToLower(targetUser)
-	isSuper := uLower == "all" || uLower == "*" || uLower == "admin" || uLower == "superadmin" || uLower == "administrator"
-	if !isSuper {
-		if nmJabatanVal, ok := c.Get("nm_jabatan"); ok {
-			jStr := strings.ToUpper(fmt.Sprintf("%v", nmJabatanVal))
-			if strings.Contains(jStr, "IT SPV") || strings.Contains(jStr, "SPV") || strings.Contains(jStr, "SUPERVISOR") || strings.Contains(jStr, "ADMIN") {
-				isSuper = true
-			}
-		}
-	}
-	if !isSuper {
-		baseQuery = baseQuery.Where("a.id_login = ? OR a.id_login IS NULL OR a.id_login = ''", targetUser)
+	if !isITSpv(c) {
+		u := userId.(string)
+		baseQuery = baseQuery.Where("(LOWER(a.id_login) = LOWER(?) OR LOWER(a.assigned_sales) = LOWER(?))", u, u)
+	} else if targetUser != "" && strings.ToLower(targetUser) != "all" && targetUser != "*" {
+		baseQuery = baseQuery.Where("(LOWER(a.id_login) = LOWER(?) OR LOWER(a.assigned_sales) = LOWER(?))", targetUser, targetUser)
 	}
 
 	if idFilter != "" {
@@ -302,7 +330,7 @@ func InquiryListHandler(c *gin.Context) {
 	}
 
 	err := baseQuery.
-		Select("a.id_rencana, a.id_customer, b.nama, b.hp, b.alamat, b.rt, b.rw, b.kelurahan, b.kecamatan, b.kota, rd.tgl_rencana, ha.nama_hslaktiv, rd.id_hslaktiv, rd.ket_rencana, rd.id_rencana_det, rd.ket_aktivitas, a.id_sumbercust, b.nama as nama_cust, COALESCE(img.url_img, '') as url_img, COALESCE(img.name_img, '') as name_img, COALESCE(NULLIF(a.id_aktivitas, ''), b.aktivitas, '') as aktivitas, COALESCE(NULLIF(a.id_jenis, ''), b.jenis, '') as jenis").
+		Select("a.id_rencana, a.id_customer, b.nama, b.hp, b.alamat, b.rt, b.rw, b.kelurahan, b.kecamatan, b.kota, rd.tgl_rencana, ha.nama_hslaktiv, rd.id_hslaktiv, rd.ket_rencana, rd.id_rencana_det, rd.ket_aktivitas, a.id_sumbercust, b.nama as nama_cust, COALESCE(img.url_img, '') as url_img, COALESCE(img.name_img, '') as name_img, COALESCE(NULLIF(a.id_aktivitas, ''), b.aktivitas, '') as aktivitas, COALESCE(NULLIF(a.id_jenis, ''), b.jenis, '') as jenis, COALESCE(NULLIF(a.tujuan, ''), b.tujuan, '') as tujuan, COALESCE(NULLIF(a.status_customer, ''), b.status_customer, '') as status_customer, COALESCE(a.assigned_sales, '') as assigned_sales, COALESCE(a.is_locked, false) as is_locked").
 		Order("rd.id_rencana_det DESC").
 		Offset(req.Start).
 		Limit(req.Length).
@@ -355,8 +383,28 @@ type InputRencanaRequest struct {
 	SOA              string  `json:"soa"`
 	Aktifitas        string  `json:"aktifitas"`
 	JenisAplikasi    string  `json:"jenis_aplikasi"`
+	Tujuan           string  `json:"tujuan"`
+	StatusCustomer   string  `json:"status_customer"`
+	AssignedSales    string  `json:"assigned_sales"`
+	IsLocked         bool    `json:"is_locked"`
 	UrlImg           string  `json:"url_img"`
 	NameImg          string  `json:"name_img"`
+}
+
+func isSecurityUser(c *gin.Context) bool {
+	if nmJabatan, ok := c.Get("nm_jabatan"); ok {
+		jLower := strings.ToLower(strings.TrimSpace(fmt.Sprintf("%v", nmJabatan)))
+		return strings.Contains(jLower, "security") || strings.Contains(jLower, "satpam")
+	}
+	return false
+}
+
+func normalizeSecurityStatusCustomer(tujuan, statusCustomer string) string {
+	tLower := strings.ToLower(strings.TrimSpace(tujuan))
+	if strings.Contains(tLower, "pelunasan") || strings.Contains(tLower, "perpanjang") {
+		return "Aktif"
+	}
+	return strings.TrimSpace(statusCustomer)
 }
 
 // parseFollowUpDateTime parses an optional follow-up date ("YYYY-MM-DD" or RFC3339/datetime)
@@ -438,6 +486,11 @@ func InputRencanaHandler(c *gin.Context) {
 		if targetIDRencana > 0 {
 			var existingRencana models.Rencana
 			if err := tx.Table("inquiry.tb_rencana").Where("id_rencana = ?", targetIDRencana).First(&existingRencana).Error; err == nil {
+				if existingRencana.IsLocked && isSecurityUser(c) {
+					tx.Rollback()
+					c.JSON(http.StatusForbidden, gin.H{"error": "Data Leads ini sudah dikunci dan diserahkan ke Sales, tidak dapat diubah lagi."})
+					return
+				}
 				idCustomer = existingRencana.IDCustomer
 			}
 		}
@@ -524,19 +577,23 @@ func InputRencanaHandler(c *gin.Context) {
 		}
 		aktifitasValue := normalizeMasterScalar(req.Aktifitas)
 		jenisValue := normalizeMasterScalar(req.JenisAplikasi)
+		tujuanValue := strings.TrimSpace(req.Tujuan)
+		statusCustValue := normalizeSecurityStatusCustomer(tujuanValue, req.StatusCustomer)
 
 		newCust := models.Customer{
-			Nama:      strings.TrimSpace(req.Nama),
-			Hp:        telp,
-			Alamat:    strings.TrimSpace(req.Alamat),
-			Rt:        strings.TrimSpace(req.Rt),
-			Rw:        strings.TrimSpace(req.Rw),
-			Kelurahan: strings.TrimSpace(req.Kelurahan),
-			Kecamatan: strings.TrimSpace(req.Kecamatan),
-			Kota:      kotaCode,
-			IDLogin:   userId.(string),
-			Aktivitas: aktifitasValue,
-			Jenis:     jenisValue,
+			Nama:           strings.TrimSpace(req.Nama),
+			Hp:             telp,
+			Alamat:         strings.TrimSpace(req.Alamat),
+			Rt:             strings.TrimSpace(req.Rt),
+			Rw:             strings.TrimSpace(req.Rw),
+			Kelurahan:      strings.TrimSpace(req.Kelurahan),
+			Kecamatan:      strings.TrimSpace(req.Kecamatan),
+			Kota:           kotaCode,
+			IDLogin:        userId.(string),
+			Aktivitas:      aktifitasValue,
+			Jenis:          jenisValue,
+			Tujuan:         tujuanValue,
+			StatusCustomer: statusCustValue,
 		}
 		_ = soaValue
 		if err := tx.Create(&newCust).Error; err != nil {
@@ -593,12 +650,20 @@ func InputRencanaHandler(c *gin.Context) {
 		if jenisValue != "" {
 			updateMap["jenis"] = jenisValue
 		}
+		tujuanValue := strings.TrimSpace(req.Tujuan)
+		statusCustValue := normalizeSecurityStatusCustomer(tujuanValue, req.StatusCustomer)
+		if tujuanValue != "" {
+			updateMap["tujuan"] = tujuanValue
+		}
+		if statusCustValue != "" {
+			updateMap["status_customer"] = statusCustValue
+		}
 		if len(updateMap) > 0 {
 			_ = tx.Model(&models.Customer{}).Where("id_customer = ?", idCustomer).Updates(updateMap).Error
 		}
 	}
 
-	if req.Cust == "Lama" && hslAktiv == 1 && idCustomer > 0 {
+	if req.Cust == "Lama" && hslAktiv == 1 && idCustomer > 0 && !isSecurityUser(c) {
 		var hpCount int64
 		err := tx.Table("inquiry.tb_rencana r").
 			Joins("JOIN inquiry.tb_rencana_det rd ON r.id_rencana = rd.id_rencana").
@@ -616,14 +681,21 @@ func InputRencanaHandler(c *gin.Context) {
 	}
 	aktifitasValue := normalizeMasterScalar(req.Aktifitas)
 	jenisValue := normalizeMasterScalar(req.JenisAplikasi)
+	tujuanValue := strings.TrimSpace(req.Tujuan)
+	statusCustValue := normalizeSecurityStatusCustomer(tujuanValue, req.StatusCustomer)
+	assignedSalesValue := strings.TrimSpace(req.AssignedSales)
 
 	if targetIDRencana == 0 {
 		newRencana := models.Rencana{
-			IDCustomer:   idCustomer,
-			IDSumbercust: soaValue,
-			IDAktivitas:  aktifitasValue,
-			IDJenis:      jenisValue,
-			IDLogin:      userId.(string),
+			IDCustomer:     idCustomer,
+			IDSumbercust:   soaValue,
+			IDAktivitas:    aktifitasValue,
+			IDJenis:        jenisValue,
+			Tujuan:         tujuanValue,
+			StatusCustomer: statusCustValue,
+			AssignedSales:  assignedSalesValue,
+			IsLocked:       req.IsLocked,
+			IDLogin:        userId.(string),
 		}
 		if err := tx.Create(&newRencana).Error; err != nil {
 			log.Printf("Gagal membuat rencana: %v", err)
@@ -642,6 +714,18 @@ func InputRencanaHandler(c *gin.Context) {
 		}
 		if jenisValue != "" {
 			rencanaUpdates["id_jenis"] = jenisValue
+		}
+		if tujuanValue != "" {
+			rencanaUpdates["tujuan"] = tujuanValue
+		}
+		if statusCustValue != "" {
+			rencanaUpdates["status_customer"] = statusCustValue
+		}
+		if assignedSalesValue != "" {
+			rencanaUpdates["assigned_sales"] = assignedSalesValue
+		}
+		if req.IsLocked {
+			rencanaUpdates["is_locked"] = true
 		}
 		if len(rencanaUpdates) > 0 {
 			_ = tx.Model(&models.Rencana{}).Where("id_rencana = ?", targetIDRencana).Updates(rencanaUpdates).Error
@@ -764,11 +848,13 @@ func InputRencanaHandler(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"message":      "Rencana berhasil disimpan",
-		"id_rencana":   targetIDRencana,
-		"id_customer":  idCustomer,
-		"ro_status":    ro,
-		"final_status": hslAktiv,
+		"message":        "Rencana berhasil disimpan",
+		"id_rencana":     targetIDRencana,
+		"id_customer":    idCustomer,
+		"ro_status":      ro,
+		"final_status":   hslAktiv,
+		"is_locked":      req.IsLocked,
+		"assigned_sales": assignedSalesValue,
 	})
 }
 
@@ -793,13 +879,21 @@ func DeleteRencanaHandler(c *gin.Context) {
 	}
 
 	var renc models.Rencana
-	err = config.DBSelada.Where("id_rencana = ? AND id_login = ?", id, userId).First(&renc).Error
+	deleteQuery := config.DBSelada.Where("id_rencana = ?", id)
+	if !isITSpv(c) {
+		deleteQuery = deleteQuery.Where("LOWER(id_login) = LOWER(?)", userId)
+	}
+	err = deleteQuery.First(&renc).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Rencana tidak ditemukan atau Anda tidak berwenang"})
 		} else {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Database error"})
 		}
+		return
+	}
+	if renc.IsLocked && isSecurityUser(c) {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Data Leads yang sudah dikunci tidak dapat dihapus."})
 		return
 	}
 
@@ -839,7 +933,7 @@ func resolveSalesNumericIDs(userStr string) []int {
 	if numID, err := strconv.Atoi(userStr); err == nil && numID > 0 {
 		query = query.Where("e.employee_id = ?", numID)
 	} else {
-		query = query.Where("e.employee_code = ? OR u.username = ?", userStr, userStr)
+		query = query.Where("LOWER(e.employee_code) = LOWER(?) OR LOWER(u.username) = LOWER(?)", userStr, userStr)
 	}
 
 	_ = query.Scan(&empResults).Error
@@ -856,7 +950,7 @@ func resolveSalesNumericIDs(userStr string) []int {
 		}
 		err := config.DBPostgres.Table("auth.users").
 			Select("employee_id").
-			Where("username = ?", userStr).
+			Where("LOWER(username) = LOWER(?)", userStr).
 			First(&uRow).Error
 		if err == nil && uRow.EmployeeID > 0 {
 			validIDs = append(validIDs, uRow.EmployeeID)
@@ -1370,6 +1464,32 @@ func fetchActiveSalesList() []SalesInfo {
 }
 
 // DashboardMetricsHandler returns real-time metrics matching legacy C_sistem and IncentiveCalculator
+func resolveUserJabatan(username string) (int, string) {
+	username = strings.TrimSpace(username)
+	if username == "" {
+		return 0, ""
+	}
+	if config.DBMysqlPos == nil {
+		config.ConnectMySQLPos()
+	}
+	if config.DBMysqlPos != nil {
+		var posRow struct {
+			IDJabatan int    `gorm:"column:id_jabatan"`
+			NmJabatan string `gorm:"column:nm_jabatan"`
+		}
+		err := config.DBMysqlPos.Table("tbl_user u").
+			Select("u.id_jabatan, COALESCE(j.nm_jabatan, '') AS nm_jabatan").
+			Joins("LEFT JOIN mst_jabatan j ON j.id_jabatan = u.id_jabatan").
+			Where("LOWER(u.username) = LOWER(?)", username).
+			Limit(1).
+			Scan(&posRow).Error
+		if err == nil && (posRow.IDJabatan > 0 || strings.TrimSpace(posRow.NmJabatan) != "") {
+			return posRow.IDJabatan, strings.TrimSpace(posRow.NmJabatan)
+		}
+	}
+	return 0, ""
+}
+
 func DashboardMetricsHandler(c *gin.Context) {
 	userId, exists := c.Get("username")
 	if !exists {
@@ -1385,65 +1505,47 @@ func DashboardMetricsHandler(c *gin.Context) {
 	isReview := false
 	var salesList []gin.H
 
-	// 1. Fetch user grade & info from MySQL POS
-	var idJabatan int = 17
-	var nmJabatan string = "JUNIOR"
+	// 1. Fetch user grade & info from POS / PostgreSQL position
+	idJabatan, nmJabatan := resolveUserJabatan(loggedInUser)
+	if idJabatan == 0 {
+		idJabatan = c.GetInt("id_jabatan")
+	}
+	if nmJabatan == "" {
+		nmJabatan = strings.TrimSpace(c.GetString("nm_jabatan"))
+	}
 
-	if config.DBMysqlPos != nil {
-		var userPos struct {
-			IDJabatan int    `gorm:"column:id_jabatan"`
-			NmJabatan string `gorm:"column:nm_jabatan"`
+	if idJabatan == 4 || idJabatan == 21 || idJabatan == 74 {
+		isReview = true
+	}
+
+	if isReview {
+		activeSales := fetchActiveSalesList()
+		for _, s := range activeSales {
+			salesList = append(salesList, gin.H{
+				"username":    s.Username,
+				"nama":        s.Nama,
+				"id_jabatan":  s.IDJabatan,
+				"nm_jabatan":  s.NmJabatan,
+				"fkuser":      s.Username,
+				"total_omzet": s.TotalOmzet,
+			})
 		}
-		err := config.DBMysqlPos.Table("tbl_user u").
-			Select("u.id_jabatan, COALESCE(j.nm_jabatan, '') AS nm_jabatan").
-			Joins("LEFT JOIN mst_jabatan j ON j.id_jabatan = u.id_jabatan").
-			Where("u.username = ?", loggedInUser).
-			First(&userPos).Error
 
-		if err == nil && userPos.IDJabatan > 0 {
-			if userPos.IDJabatan == 4 || userPos.IDJabatan == 21 || userPos.IDJabatan == 74 {
-				isReview = true
-			}
-		}
-
-		if isReview {
-			activeSales := fetchActiveSalesList()
-			for _, s := range activeSales {
-				salesList = append(salesList, gin.H{
-					"username":    s.Username,
-					"nama":        s.Nama,
-					"id_jabatan":  s.IDJabatan,
-					"nm_jabatan":  s.NmJabatan,
-					"fkuser":      s.Username,
-					"total_omzet": s.TotalOmzet,
-				})
-			}
-
-			if paramSales != "" {
-				userStr = paramSales
-			} else if len(salesList) > 0 {
-				userStr = salesList[0]["username"].(string)
-			}
+		if paramSales != "" {
+			userStr = paramSales
+		} else if len(salesList) > 0 {
+			userStr = salesList[0]["username"].(string)
 		}
 	}
 
-	// Fetch selected target sales info from POS
-	if config.DBMysqlPos != nil {
-		var targetPos struct {
-			IDJabatan int    `gorm:"column:id_jabatan"`
-			NmJabatan string `gorm:"column:nm_jabatan"`
+	// Fetch selected target sales info from POS / PostgreSQL position
+	if !strings.EqualFold(userStr, loggedInUser) {
+		targetID, targetNm := resolveUserJabatan(userStr)
+		if targetID > 0 {
+			idJabatan = targetID
 		}
-		err := config.DBMysqlPos.Table("tbl_user u").
-			Select("u.id_jabatan, COALESCE(j.nm_jabatan, '') AS nm_jabatan").
-			Joins("LEFT JOIN mst_jabatan j ON j.id_jabatan = u.id_jabatan").
-			Where("u.username = ?", userStr).
-			First(&targetPos).Error
-
-		if err == nil && targetPos.IDJabatan > 0 {
-			idJabatan = targetPos.IDJabatan
-			if targetPos.NmJabatan != "" {
-				nmJabatan = targetPos.NmJabatan
-			}
+		if targetNm != "" {
+			nmJabatan = targetNm
 		}
 	}
 
@@ -1476,9 +1578,9 @@ func DashboardMetricsHandler(c *gin.Context) {
 		var activeResults []ActiveResult
 		_ = config.DBSelada.Table("inquiry.tb_rencana_det rd_sub").
 			Select("rd_sub.id_hslaktiv, COUNT(*) as total").
-			Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM inquiry.tb_rencana_det GROUP BY id_rencana) latest ON rd_sub.id_rencana_det = latest.max_id").
+			Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM inquiry.tb_rencana_det WHERE COALESCE(status, 1) <> 0 GROUP BY id_rencana) latest ON rd_sub.id_rencana_det = latest.max_id").
 			Joins("JOIN inquiry.tb_rencana a ON rd_sub.id_rencana = a.id_rencana").
-			Where("a.id_login = ?", userStr).
+			Where("(LOWER(a.id_login) = LOWER(?) OR LOWER(a.assigned_sales) = LOWER(?)) AND COALESCE(rd_sub.status, 1) <> 0", userStr, userStr).
 			Group("rd_sub.id_hslaktiv").
 			Scan(&activeResults).Error
 
@@ -1513,9 +1615,9 @@ func DashboardMetricsHandler(c *gin.Context) {
 		var monthlyResults []MonthlyResult
 		_ = config.DBSelada.Table("inquiry.tb_rencana_det rd_sub").
 			Select("rd_sub.id_hslaktiv, COUNT(DISTINCT rd_sub.id_rencana) as total").
-			Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM inquiry.tb_rencana_det WHERE tgl_rencana BETWEEN ? AND ? GROUP BY id_rencana) latest ON rd_sub.id_rencana_det = latest.max_id", tgl1Str, tgl2Str).
+			Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM inquiry.tb_rencana_det WHERE COALESCE(status, 1) <> 0 AND tgl_rencana BETWEEN ? AND ? GROUP BY id_rencana) latest ON rd_sub.id_rencana_det = latest.max_id", tgl1Str, tgl2Str).
 			Joins("JOIN inquiry.tb_rencana a ON rd_sub.id_rencana = a.id_rencana").
-			Where("a.id_login = ?", userStr).
+			Where("(LOWER(a.id_login) = LOWER(?) OR LOWER(a.assigned_sales) = LOWER(?)) AND COALESCE(rd_sub.status, 1) <> 0", userStr, userStr).
 			Group("rd_sub.id_hslaktiv").
 			Scan(&monthlyResults).Error
 
@@ -1543,7 +1645,7 @@ func DashboardMetricsHandler(c *gin.Context) {
 		_ = config.DBSelada.Table("inquiry.tb_rencana_det a").
 			Select("COUNT(DISTINCT a.id_rencana) as total").
 			Joins("JOIN inquiry.tb_rencana b ON a.id_rencana = b.id_rencana").
-			Where("b.id_login = ? AND a.tgl_rencana BETWEEN ? AND ? AND a.id_hslaktiv = 1", userStr, lastTgl1Str, lastTgl2Str).
+			Where("(LOWER(b.id_login) = LOWER(?) OR LOWER(b.assigned_sales) = LOWER(?)) AND a.tgl_rencana BETWEEN ? AND ? AND a.id_hslaktiv = 1 AND COALESCE(a.status, 1) <> 0", userStr, userStr, lastTgl1Str, lastTgl2Str).
 			Scan(&lastLeadsRes).Error
 		lastMonthLeads = lastLeadsRes.Total
 	}
@@ -1629,9 +1731,9 @@ func DashboardMetricsHandler(c *gin.Context) {
 
 	totalAdminAlokasi := (biayaAdminEmas + biayaAdminNonEmas) * 0.45
 
-	rawNmJabatan := nmJabatan
+	rawNmJabatan := strings.TrimSpace(nmJabatan)
 	if rawNmJabatan == "" {
-		rawNmJabatan = "SALES OFFICER JUNIOR"
+		rawNmJabatan = "-"
 	}
 
 	nmUpper := strings.ToUpper(rawNmJabatan)
@@ -1807,7 +1909,7 @@ func DashboardMetricsHandler(c *gin.Context) {
 
 	leaderboardRes := getLeaderboardPosition(validNumericIDs, tgl1Str, tgl2Str)
 	pacingDailyRes := getDailyPacingBooking(userStr, validNumericIDs, tgl1Str, tgl2Str, daysInMonth)
-	liveFeeds := fetchLiveFeeds(userStr, tgl1Str, tgl2Str, rateForIncentive)
+	liveFeeds := fetchLiveFeeds(userStr, validNumericIDs, tgl1Str, tgl2Str, rateForIncentive, gramasiEmas, nonemas)
 
 	// Motivational Carousel Labels
 	ptsNeeded := math.Max(0, targetGoalPoints-poinTotal)
@@ -1855,7 +1957,7 @@ func DashboardMetricsHandler(c *gin.Context) {
 		"total_take_home":       totalTakeHome,
 		"is_qualified":          isQualified,
 		"user_grade":            rawNmJabatan,
-		"applied_rate":          int(appliedRate * 100),
+		"applied_rate":          int(math.Round(rateForIncentive * 100)),
 		"poin_total":            poinTotalFormatted,
 		"target_goal_points":    int(targetGoalPoints),
 		"daily_target_progress": math.Round(dailyTargetProgress),
@@ -1931,116 +2033,224 @@ func GetCustomerSelectHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, results)
 }
 
-func fetchLiveFeeds(userStr, tgl1Str, tgl2Str string, rateForIncentive float64) []gin.H {
+func fetchLiveFeeds(userStr string, validNumericIDs []int, tgl1Str, tgl2Str string, rateForIncentive, gramasiEmas, nonemas float64) []gin.H {
 	feeds := make([]gin.H, 0)
-	if config.DBSelada == nil || userStr == "" {
+	if userStr == "" && len(validNumericIDs) == 0 {
 		return feeds
 	}
 
-	type seladaBooking struct {
-		IDRencanaDet int       `gorm:"column:id_rencana_det"`
-		NoDO         string    `gorm:"column:no_do"`
-		TglRencana   time.Time `gorm:"column:tgl_rencana"`
-		KetRencana   string    `gorm:"column:ket_rencana"`
-		IDProduk     int       `gorm:"column:id_produk"`
-		CustomerNama string    `gorm:"column:customer_nama"`
+	salesKeys := make([]string, 0, len(validNumericIDs)+1)
+	if strings.TrimSpace(userStr) != "" {
+		salesKeys = append(salesKeys, strings.ToLower(strings.TrimSpace(userStr)))
 	}
-	var bookings []seladaBooking
-	_ = config.DBSelada.Table("inquiry.tb_rencana_det rd").
-		Select("rd.id_rencana_det, TRIM(rd.no_do) AS no_do, rd.tgl_rencana, COALESCE(rd.ket_rencana, '') AS ket_rencana, COALESCE(rd.id_produk, 0) AS id_produk, COALESCE(c.nama, 'Customer') AS customer_nama").
-		Joins("JOIN inquiry.tb_rencana r ON rd.id_rencana = r.id_rencana").
-		Joins("LEFT JOIN master.tb_customer c ON r.id_customer = c.id_customer").
-		Where("r.id_login = ? AND rd.id_hslaktiv = 7 AND COALESCE(TRIM(rd.no_do), '') <> '' AND rd.tgl_rencana BETWEEN ? AND ?", userStr, tgl1Str, tgl2Str).
-		Order("rd.tgl_rencana DESC, rd.id_rencana_det DESC").
-		Limit(10).
-		Scan(&bookings).Error
-
-	if len(bookings) == 0 {
-		return feeds
+	for _, id := range validNumericIDs {
+		salesKeys = append(salesKeys, strconv.Itoa(id))
 	}
 
-	type trxDetail struct {
-		DocNo           string  `gorm:"column:doc_no"`
-		RequestedLoan   float64 `gorm:"column:requested_loan"`
-		AdminCostAmount float64 `gorm:"column:admin_cost_amount"`
-		OfferingName    string  `gorm:"column:offering_name"`
-		ProductID       int     `gorm:"column:product_id"`
-		CustomerName    string  `gorm:"column:full_name"`
-	}
-	trxByDoc := make(map[string]trxDetail)
+	hasBonusInFeeds := false
 
-	if config.DBPostgres != nil {
-		docNos := uniqueDocNos(bookings, func(b seladaBooking) string { return b.NoDO })
-		var trxList []trxDetail
+	// 1. Primary source: insentive.log_daily_incentive in Selada (matching M_incentive::get_live_incentive_feed)
+	if config.DBSelada != nil && len(salesKeys) > 0 {
+		type dailyLogRow struct {
+			NoSBG           string     `gorm:"column:no_sbg"`
+			TglTrx          string     `gorm:"column:tgl_trx"`
+			TglSopigaPro    *time.Time `gorm:"column:tglsopigapro"`
+			TglSelada       *time.Time `gorm:"column:tglselada"`
+			CreatedAt       *time.Time `gorm:"column:created_at"`
+			JenisTrx        string     `gorm:"column:jenis_trx"`
+			NamaCustomer    string     `gorm:"column:nama_customer"`
+			NominalPinjaman float64    `gorm:"column:nominal_pinjaman"`
+			Poin            float64    `gorm:"column:poin"`
+			PotensiInsentif float64    `gorm:"column:potensi_insentif"`
+			ProductID       int        `gorm:"column:product_id"`
+			IsBonus         int        `gorm:"column:is_bonus"`
+		}
+		var rows []dailyLogRow
+		_ = config.DBSelada.Table("insentive.log_daily_incentive").
+			Select("COALESCE(no_sbg, '') AS no_sbg, COALESCE(tgl_trx, '') AS tgl_trx, tglsopigapro, tglselada, created_at, COALESCE(jenis_trx, 'Gadai SBG') AS jenis_trx, COALESCE(nama_customer, 'Nasabah') AS nama_customer, COALESCE(nominal_pinjaman, 0) AS nominal_pinjaman, COALESCE(poin, 0) AS poin, COALESCE(potensi_insentif, 0) AS potensi_insentif, COALESCE(product_id, 1) AS product_id, COALESCE(is_bonus, 0) AS is_bonus").
+			Where("(LOWER(COALESCE(sales_id, '')) IN ? OR LOWER(COALESCE(user_login, '')) IN ?)", salesKeys, salesKeys).
+			Where("COALESCE(tglselada, tglsopigapro, created_at) BETWEEN ? AND ?", tgl1Str, tgl2Str).
+			Order("COALESCE(tglselada, tglsopigapro, created_at) DESC, id DESC").
+			Limit(20).
+			Scan(&rows).Error
+
+		for _, r := range rows {
+			var dt time.Time
+			switch {
+			case r.TglSelada != nil && !r.TglSelada.IsZero():
+				dt = *r.TglSelada
+			case r.TglSopigaPro != nil && !r.TglSopigaPro.IsZero():
+				dt = *r.TglSopigaPro
+			case r.CreatedAt != nil && !r.CreatedAt.IsZero():
+				dt = *r.CreatedAt
+			default:
+				dt = time.Now()
+			}
+
+			isNonEmas := r.ProductID == 2 || r.ProductID == 3 || strings.Contains(strings.ToLower(r.JenisTrx), "elektronik") || strings.Contains(strings.ToLower(r.JenisTrx), "non")
+			iconText := "AU"
+			if isNonEmas {
+				iconText = "EL"
+			}
+			isBonus := r.IsBonus != 0
+			if isBonus {
+				hasBonusInFeeds = true
+			}
+			subText := fmt.Sprintf("%.1f Poin • Pinjaman Rp %s", r.Poin, formatDotNumber(int64(r.NominalPinjaman)))
+			if isBonus {
+				subText = "Bonus Pencapaian"
+			}
+
+			feeds = append(feeds, gin.H{
+				"id":          r.NoSBG,
+				"code":        r.NoSBG,
+				"date":        dt.Format("02 Jan 2006, 15:04"),
+				"type":        r.JenisTrx,
+				"customer":    r.NamaCustomer,
+				"amount":      math.Round(r.PotensiInsentif),
+				"poin":        math.Round(r.Poin*100) / 100,
+				"sub":         subText,
+				"loan_amount": r.NominalPinjaman,
+				"iconText":    iconText,
+				"is_bonus":    isBonus,
+			})
+		}
+	}
+
+	// 2. Fallback to Sopiga Pro (gadai.transactions) when log_daily_incentive has no rows
+	if len(feeds) == 0 && config.DBPostgres != nil && len(validNumericIDs) > 0 {
+		type sopigaRow struct {
+			DocNo           string     `gorm:"column:doc_no"`
+			SubmissionDate  *time.Time `gorm:"column:submission_date"`
+			CreatedAt       *time.Time `gorm:"column:created_at"`
+			RequestedLoan   float64    `gorm:"column:requested_loan"`
+			AdminCostAmount float64    `gorm:"column:admin_cost_amount"`
+			OfferingName    string     `gorm:"column:offering_name"`
+			ProductID       int        `gorm:"column:product_id"`
+			CustomerName    string     `gorm:"column:full_name"`
+		}
+		var trxList []sopigaRow
 		_ = config.DBPostgres.Table("gadai.transactions t").
-			Select("t.doc_no, COALESCE(t.requested_loan, 0) AS requested_loan, COALESCE(t.admin_cost_amount, 0) AS admin_cost_amount, COALESCE(o.offering_name, '') AS offering_name, COALESCE(o.product_id, 0) AS product_id, COALESCE(c.full_name, '') AS full_name").
+			Select("t.doc_no, t.submission_date, t.created_at, COALESCE(t.requested_loan, 0) AS requested_loan, COALESCE(t.admin_cost_amount, 0) AS admin_cost_amount, COALESCE(o.offering_name, '') AS offering_name, COALESCE(o.product_id, 1) AS product_id, COALESCE(c.full_name, 'Nasabah') AS full_name").
 			Joins("LEFT JOIN product.product_offerings o ON t.offering_id = o.offering_id").
 			Joins("LEFT JOIN customer.customers c ON t.customer_id = c.customer_id").
-			Where("t.doc_no IN ? AND COALESCE(t.application_status, 'NEW') NOT IN ('CANCELLED', 'REJECTED') AND COALESCE(t.loan_status, 'ACTIVE') NOT IN ('CANCELLED', 'REJECTED')", docNos).
+			Where("t.sales_employee_id IN ?", validNumericIDs).
+			Where("t.application_status IN ('NEW', 'ADO', 'REO')").
+			Where("t.loan_status IN ('ACTIVE', 'REDEEM', 'LUNAS', 'EXTEND')").
+			Where("COALESCE(t.submission_date, t.created_at) BETWEEN ? AND ?", tgl1Str, tgl2Str).
+			Order("COALESCE(t.submission_date, t.created_at) DESC").
+			Limit(20).
 			Scan(&trxList).Error
 
 		for _, td := range trxList {
-			trxByDoc[td.DocNo] = td
+			var dt time.Time
+			if td.SubmissionDate != nil && !td.SubmissionDate.IsZero() {
+				dt = *td.SubmissionDate
+			} else if td.CreatedAt != nil && !td.CreatedAt.IsZero() {
+				dt = *td.CreatedAt
+			} else {
+				dt = time.Now()
+			}
+
+			isNonEmas := td.ProductID == 2 || td.ProductID == 3
+			divisor := 15000000.0
+			iconText := "AU"
+			offeringType := td.OfferingName
+			if isNonEmas {
+				divisor = 2000000.0
+				iconText = "EL"
+				if offeringType == "" {
+					offeringType = "Elektronik"
+				}
+			} else if offeringType == "" {
+				offeringType = "Emas"
+			}
+
+			poin := td.RequestedLoan / divisor
+			potensi := (td.AdminCostAmount * 0.45) * rateForIncentive
+
+			feeds = append(feeds, gin.H{
+				"id":          td.DocNo,
+				"code":        td.DocNo,
+				"date":        dt.Format("02 Jan 2006, 15:04"),
+				"type":        offeringType,
+				"customer":    td.CustomerName,
+				"amount":      math.Round(potensi),
+				"poin":        math.Round(poin*100) / 100,
+				"sub":         fmt.Sprintf("%.1f Poin • Pinjaman Rp %s", poin, formatDotNumber(int64(td.RequestedLoan))),
+				"loan_amount": td.RequestedLoan,
+				"iconText":    iconText,
+				"is_bonus":    false,
+			})
 		}
 	}
 
-	for _, b := range bookings {
-		td, matched := trxByDoc[b.NoDO]
-		if !matched {
-			subText := strings.TrimSpace(b.KetRencana)
-			if subText == "" {
-				subText = "Booking Selada"
-			}
-			feeds = append(feeds, gin.H{
-				"id":          b.NoDO,
-				"code":        b.NoDO,
-				"date":        b.TglRencana.Format("02 Jan 2006, 15:04"),
-				"type":        "Booking Selada",
-				"customer":    b.CustomerNama,
-				"amount":      0,
+	// 3. Prepend achievement bonuses when reached (matching M_incentive::fetch_sopigapro_incentive_feed)
+	if !hasBonusInFeeds {
+		todayLabel := time.Now().Format("02 Jan 2006")
+		var bonusItems []gin.H
+		if nonemas >= 50000000 {
+			bonusItems = append(bonusItems, gin.H{
+				"id":          "BONUS-NONEMAS-50M",
+				"code":        "BONUS-NONEMAS-50M",
+				"date":        todayLabel,
+				"type":        "Bonus Non-Emas (50Jt+)",
+				"customer":    "Bonus Pencapaian",
+				"amount":      500000,
 				"poin":        0,
-				"sub":         subText,
+				"sub":         "Bonus Pencapaian",
+				"loan_amount": 0,
+				"iconText":    "EL",
+				"is_bonus":    true,
+			})
+		}
+		switch {
+		case gramasiEmas >= 1000.1:
+			bonusItems = append(bonusItems, gin.H{
+				"id":          "BONUS-EMAS-1000.1G",
+				"code":        "BONUS-EMAS-1000.1G",
+				"date":        todayLabel,
+				"type":        "Bonus Gramasi Emas (1000.1g+)",
+				"customer":    "Bonus Pencapaian",
+				"amount":      3500000,
+				"poin":        0,
+				"sub":         "Bonus Pencapaian",
 				"loan_amount": 0,
 				"iconText":    "AU",
-				"is_bonus":    false,
+				"is_bonus":    true,
 			})
-			continue
+		case gramasiEmas >= 500.1:
+			bonusItems = append(bonusItems, gin.H{
+				"id":          "BONUS-EMAS-500.1G",
+				"code":        "BONUS-EMAS-500.1G",
+				"date":        todayLabel,
+				"type":        "Bonus Gramasi Emas (500.1g+)",
+				"customer":    "Bonus Pencapaian",
+				"amount":      2000000,
+				"poin":        0,
+				"sub":         "Bonus Pencapaian",
+				"loan_amount": 0,
+				"iconText":    "AU",
+				"is_bonus":    true,
+			})
+		case gramasiEmas >= 300.1:
+			bonusItems = append(bonusItems, gin.H{
+				"id":          "BONUS-EMAS-300.1G",
+				"code":        "BONUS-EMAS-300.1G",
+				"date":        todayLabel,
+				"type":        "Bonus Gramasi Emas (300.1g+)",
+				"customer":    "Bonus Pencapaian",
+				"amount":      1000000,
+				"poin":        0,
+				"sub":         "Bonus Pencapaian",
+				"loan_amount": 0,
+				"iconText":    "AU",
+				"is_bonus":    true,
+			})
 		}
-
-		isNonEmas := td.ProductID == 2 || td.ProductID == 3
-		divisor := 15000000.0
-		iconText := "AU"
-		offeringType := td.OfferingName
-		if isNonEmas {
-			divisor = 2000000.0
-			iconText = "EL"
-			if offeringType == "" {
-				offeringType = "Gadai Non Emas"
-			}
-		} else if offeringType == "" {
-			offeringType = "Gadai Emas"
+		if len(bonusItems) > 0 {
+			feeds = append(bonusItems, feeds...)
 		}
-
-		poin := td.RequestedLoan / divisor
-		potensi := (td.AdminCostAmount * 0.45) * rateForIncentive
-		custName := td.CustomerName
-		if custName == "" {
-			custName = b.CustomerNama
-		}
-
-		feeds = append(feeds, gin.H{
-			"id":          b.NoDO,
-			"code":        b.NoDO,
-			"date":        b.TglRencana.Format("02 Jan 2006, 15:04"),
-			"type":        offeringType,
-			"customer":    custName,
-			"amount":      math.Round(potensi),
-			"poin":        math.Round(poin*100) / 100,
-			"sub":         fmt.Sprintf("%.1f Poin • Pinjaman Rp %s", poin, formatDotNumber(int64(td.RequestedLoan))),
-			"loan_amount": td.RequestedLoan,
-			"iconText":    iconText,
-			"is_bonus":    false,
-		})
 	}
 
 	return feeds

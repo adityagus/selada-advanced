@@ -9,6 +9,8 @@ export interface UserProfileData {
   display_name: string
   cabang: string
   branch_name: string
+  id_jabatan?: number
+  nm_jabatan?: string
   fk_user: string
   employee_id?: number | null
   phone: string
@@ -42,6 +44,12 @@ export function useProfile() {
       const { data } = await useApi<UserProfileData>('/profile/me')
       if (data) {
         profile.value = data
+        if (data.nm_jabatan) {
+          useCookie('user_jabatan_name').value = data.nm_jabatan
+        }
+        if (data.id_jabatan) {
+          useCookie('user_jabatan_id').value = String(data.id_jabatan)
+        }
       }
       return data
     } finally {
