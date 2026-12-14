@@ -90,20 +90,56 @@
             </template>
 
             <template v-else>
-              <div>
+              <div class="relative">
                 <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  Pilih Customer Existing
+                  Cari &amp; Pilih Customer Existing <span class="text-rose-500">*</span>
                 </label>
-                <select
-                  v-model="form.custlama"
-                  class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100"
-                  required
+                <div class="relative">
+                  <input
+                    v-model="customerSearchQuery"
+                    type="text"
+                    @focus="showCustomerDropdown = true"
+                    @input="onCustomerSearchInput"
+                    placeholder="Ketik nama atau no. HP customer..."
+                    autocomplete="off"
+                    class="w-full pl-9 pr-9 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+                  />
+                  <AppIcon name="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <button
+                    v-if="customerSearchQuery || form.custlama"
+                    type="button"
+                    @click="clearSelectedCustomer"
+                    aria-label="Hapus pilihan customer"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                  >
+                    <AppIcon name="close" class="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div
+                  v-if="showCustomerDropdown"
+                  class="mt-1.5 max-h-48 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg divide-y divide-slate-100 dark:divide-slate-800"
                 >
-                  <option value="">- Pilih Customer -</option>
-                  <option v-for="c in resolvedCustomers" :key="c.id_customer" :value="c.id_customer">
-                    {{ c.nama }} ({{ c.hp }})
-                  </option>
-                </select>
+                  <div v-if="isSearchingCustomers" class="px-3.5 py-2.5 text-xs text-slate-400 flex items-center gap-2">
+                    <AppIcon name="loader" class="w-3.5 h-3.5 animate-spin text-amber-500" />
+                    <span>Mencari customer...</span>
+                  </div>
+                  <div v-else-if="filteredCustomers.length === 0" class="px-3.5 py-2.5 text-xs text-slate-400">
+                    Customer tidak ditemukan.
+                  </div>
+                  <button
+                    v-else
+                    v-for="c in filteredCustomers"
+                    :key="c.id_customer"
+                    type="button"
+                    @click="selectExistingCustomer(c)"
+                    class="w-full text-left px-3.5 py-2.5 text-xs hover:bg-amber-50/70 dark:hover:bg-amber-500/10 transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                    :class="String(form.custlama) === String(c.id_customer) ? 'bg-amber-50 dark:bg-amber-500/15 font-semibold text-amber-800 dark:text-amber-300' : 'text-slate-700 dark:text-slate-200'"
+                  >
+                    <span class="truncate">{{ c.nama }}</span>
+                    <span v-if="c.hp" class="text-[11px] font-mono text-slate-400 shrink-0">{{ c.hp }}</span>
+                  </button>
+                </div>
               </div>
             </template>
 
@@ -313,6 +349,11 @@ const { showConfirm } = useConfirm()
 const isSubmitting = ref(false)
 const modalError = ref('')
 const localCustomers = ref<any[]>([])
+const searchedCustomers = ref<any[]>([])
+const customerSearchQuery = ref('')
+const showCustomerDropdown = ref(false)
+const isSearchingCustomers = ref(false)
+let customerSearchTimer: ReturnType<typeof setTimeout> | null = null
 const localSoaList = ref<any[]>([])
 const localAktifitasList = ref<any[]>([])
 const localJenisList = ref<any[]>([])
@@ -339,6 +380,61 @@ const hpInputLabel = computed(() => (isSecurity.value ? 'No. Telp' : 'No. Handph
 const resolvedCustomers = computed(() =>
   props.existingCustomers.length > 0 ? props.existingCustomers : localCustomers.value
 )
+
+const filteredCustomers = computed(() => {
+  const q = customerSearchQuery.value.trim().toLowerCase()
+  if (q && searchedCustomers.value.length > 0) {
+    return searchedCustomers.value
+  }
+  if (!q) return resolvedCustomers.value.slice(0, 20)
+  return resolvedCustomers.value.filter(
+    (c: any) =>
+      String(c.nama || '').toLowerCase().includes(q) ||
+      String(c.hp || '').toLowerCase().includes(q)
+  )
+})
+
+const onCustomerSearchInput = () => {
+  form.custlama = ''
+  showCustomerDropdown.value = true
+  const q = customerSearchQuery.value.trim()
+  if (customerSearchTimer) clearTimeout(customerSearchTimer)
+  if (!q) {
+    searchedCustomers.value = []
+    isSearchingCustomers.value = false
+    return
+  }
+  isSearchingCustomers.value = true
+  customerSearchTimer = setTimeout(async () => {
+    try {
+      const { data } = await useApi<any[]>('/customer/select', { params: { q } })
+      if (Array.isArray(data)) {
+        searchedCustomers.value = data.map((c: any) => ({
+          id_customer: c.id,
+          nama: c.text,
+          hp: '',
+        }))
+      }
+    } catch (e) {
+      console.error('Failed to search customers:', e)
+    } finally {
+      isSearchingCustomers.value = false
+    }
+  }, 250)
+}
+
+const selectExistingCustomer = (c: any) => {
+  form.custlama = String(c.id_customer)
+  customerSearchQuery.value = c.hp ? `${c.nama} (${c.hp})` : String(c.nama || '')
+  showCustomerDropdown.value = false
+}
+
+const clearSelectedCustomer = () => {
+  form.custlama = ''
+  customerSearchQuery.value = ''
+  searchedCustomers.value = []
+  showCustomerDropdown.value = true
+}
 const resolvedSoaList = computed(() => (props.soaList.length > 0 ? props.soaList : localSoaList.value))
 const resolvedAktifitasList = computed(() =>
   props.aktifitasList.length > 0 ? props.aktifitasList : localAktifitasList.value
@@ -471,6 +567,12 @@ const handleSubmitRencana = async (lockToSales = false) => {
     return
   }
 
+  if (form.cust === 'Lama' && !form.custlama) {
+    modalError.value = 'Silakan cari dan pilih customer existing terlebih dahulu.'
+    isSubmitting.value = false
+    return
+  }
+
   if (form.cust === 'Lama' && form.custlama && props.inquiries.length > 0) {
     const custId = Number(form.custlama)
     const existingCount = props.inquiries.filter((i: any) => Number(i.id_customer) === custId).length
@@ -538,6 +640,9 @@ const closeFormModal = () => {
   modalError.value = ''
   form.cust = 'Baru'
   form.custlama = ''
+  customerSearchQuery.value = ''
+  searchedCustomers.value = []
+  showCustomerDropdown.value = false
   form.nm = ''
   form.hp = ''
   form.ket = ''
