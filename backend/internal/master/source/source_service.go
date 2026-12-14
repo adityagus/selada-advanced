@@ -74,15 +74,22 @@ func (s *service) GetApplicationTypes(ctx context.Context) ([]ApplicationTypeRes
 }
 
 func (s *service) GetSoaOptions(ctx context.Context) (SoaOptionsResponse, error) {
+	appSources, errApp := s.GetApplicationSources(ctx)
+	if errApp != nil {
+		log.Printf("GetSoaOptions: gagal memuat application_sources dari db_gadaimulia: %v", errApp)
+	}
 	refSources, errRef := s.GetReferenceSources(ctx)
 	if errRef != nil {
-		log.Printf("GetSoaOptions: gagal memuat reference_sources dari selada: %v", errRef)
+		log.Printf("GetSoaOptions: gagal memuat reference_sources dari db_gadaimulia: %v", errRef)
 	}
 	appTypes, errType := s.GetApplicationTypes(ctx)
 	if errType != nil {
 		log.Printf("GetSoaOptions: gagal memuat application_types dari db_gadaimulia: %v", errType)
 	}
 
+	if appSources == nil {
+		appSources = []ApplicationSourceResponse{}
+	}
 	if refSources == nil {
 		refSources = []SumberCustResponse{}
 	}
@@ -90,18 +97,8 @@ func (s *service) GetSoaOptions(ctx context.Context) (SoaOptionsResponse, error)
 		appTypes = []ApplicationTypeResponse{}
 	}
 
-	soaItems := make([]ApplicationSourceResponse, 0, len(refSources))
-	for _, r := range refSources {
-		soaItems = append(soaItems, ApplicationSourceResponse{
-			ID:                  r.ID,
-			Code:                r.KdRefCust,
-			Name:                r.NmRefCust,
-			ApplicationSourceID: r.ApplicationSourceID,
-		})
-	}
-
 	return SoaOptionsResponse{
-		SOA:           soaItems,
+		SOA:           appSources,
 		Aktifitas:     refSources,
 		JenisAplikasi: appTypes,
 	}, nil

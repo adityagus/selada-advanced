@@ -29,18 +29,20 @@ func (s *stubRepo) FindApplicationTypes(ctx context.Context) ([]ApplicationType,
 	return s.appTypes, s.typeErr
 }
 
-func TestFindReferenceSourcesRequiresSeladaDB(t *testing.T) {
-	repo := NewRepository(&gorm.DB{}, nil)
+func TestFindReferenceSourcesRequiresPostgresDB(t *testing.T) {
+	repo := NewRepository(nil, &gorm.DB{})
 	_, err := repo.FindReferenceSources(context.Background())
 	if err == nil {
-		t.Fatal("expected error when dbSelada is nil, got nil")
+		t.Fatal("expected error when dbPG is nil, got nil")
 	}
 }
 
-func TestGetSoaOptionsMapsReferenceSources(t *testing.T) {
+func TestGetSoaOptionsMapsAllSourcesFromDBPG(t *testing.T) {
 	svc := NewService(&stubRepo{
+		appSources: []ApplicationSource{
+			{ID: 1, Code: "WALKIN", Name: "WALK IN", IsActive: true},
+		},
 		refSources: []ReferenceSource{
-			{ID: 1, Code: "2", Name: "MEDIA SOSIAL", IsActive: true},
 			{ID: 4, Code: "9", Name: "CRM", IsActive: true},
 		},
 		appTypes: []ApplicationType{
@@ -52,14 +54,11 @@ func TestGetSoaOptionsMapsReferenceSources(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(res.SOA) != 2 || len(res.Aktifitas) != 2 {
-		t.Fatalf("expected 2 SOA and 2 Aktifitas items, got SOA=%d Aktifitas=%d", len(res.SOA), len(res.Aktifitas))
+	if len(res.SOA) != 1 || res.SOA[0].Code != "WALKIN" || res.SOA[0].Name != "WALK IN" {
+		t.Fatalf("unexpected SOA: %+v", res.SOA)
 	}
-	if res.SOA[0].Code != "2" || res.SOA[0].Name != "MEDIA SOSIAL" {
-		t.Fatalf("unexpected first SOA item: %+v", res.SOA[0])
-	}
-	if res.Aktifitas[1].KdRefCust != "9" || res.Aktifitas[1].NmRefCust != "CRM" {
-		t.Fatalf("unexpected second Aktifitas item: %+v", res.Aktifitas[1])
+	if len(res.Aktifitas) != 1 || res.Aktifitas[0].KdRefCust != "9" || res.Aktifitas[0].NmRefCust != "CRM" {
+		t.Fatalf("unexpected Aktifitas: %+v", res.Aktifitas)
 	}
 	if len(res.JenisAplikasi) != 1 || res.JenisAplikasi[0].Code != "NEW" {
 		t.Fatalf("unexpected JenisAplikasi: %+v", res.JenisAplikasi)
@@ -68,8 +67,9 @@ func TestGetSoaOptionsMapsReferenceSources(t *testing.T) {
 
 func TestGetSoaOptionsHandlesRepoErrorsGracefully(t *testing.T) {
 	svc := NewService(&stubRepo{
-		refErr:  errors.New("selada db down"),
-		typeErr: errors.New("pg db down"),
+		appErr:  errors.New("pg app_sources error"),
+		refErr:  errors.New("pg ref_sources error"),
+		typeErr: errors.New("pg app_types error"),
 	})
 
 	res, err := svc.GetSoaOptions(context.Background())
