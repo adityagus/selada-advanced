@@ -68,9 +68,9 @@
       </div>
 
       <div class="w-full md:w-48">
-        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Sumber Leads</label>
+        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">SOA</label>
         <select v-model="selectedSource" @change="resetAndFetchInquiries" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all">
-          <option value="all">Semua Sumber</option>
+          <option value="all">Semua SOA</option>
           <option v-for="s in filterSoaOptions" :key="s" :value="s">{{ s }}</option>
         </select>
       </div>
@@ -121,8 +121,16 @@
 
             <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs bg-slate-50 dark:bg-slate-900/50 rounded-xl p-3 border border-slate-100 dark:border-slate-800">
               <div class="min-w-0">
-                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Sumber</span>
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">SOA</span>
                 <span class="font-medium text-slate-700 dark:text-slate-200 truncate block">{{ item.source }}</span>
+              </div>
+              <div class="min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Aktifitas</span>
+                <span class="font-medium text-slate-700 dark:text-slate-200 truncate block">{{ item.aktivitas || '-' }}</span>
+              </div>
+              <div v-if="!isSecurity" class="min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Jenis Aplikasi</span>
+                <span class="font-medium text-slate-700 dark:text-slate-200 truncate block">{{ item.jenis_aplikasi || '-' }}</span>
               </div>
               <div class="min-w-0">
                 <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Keterangan Barang</span>
@@ -205,7 +213,9 @@
               <tr class="bg-slate-50/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                 <th class="px-5 py-3.5">Tanggal</th>
                 <th class="px-5 py-3.5">Nama Customer</th>
-                <th class="px-5 py-3.5 text-center">Sumber</th>
+                <th class="px-5 py-3.5 text-center">SOA</th>
+                <th class="px-5 py-3.5 text-center">Aktifitas</th>
+                <th v-if="!isSecurity" class="px-5 py-3.5 text-center">Jenis Aplikasi</th>
                 <th class="px-5 py-3.5 text-center">Status</th>
                 <th v-if="isSecurity" class="px-5 py-3.5">Tujuan</th>
                 <th v-if="isSecurity" class="px-5 py-3.5 text-center">Status Customer</th>
@@ -223,6 +233,16 @@
                 <td class="px-5 py-3.5">
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                     {{ item.source }}
+                  </span>
+                </td>
+                <td class="px-5 py-3.5 text-center">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300">
+                    {{ item.aktivitas || '-' }}
+                  </span>
+                </td>
+                <td v-if="!isSecurity" class="px-5 py-3.5 text-center">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300">
+                    {{ item.jenis_aplikasi || '-' }}
                   </span>
                 </td>
                 <td class="px-5 py-3.5 text-center">
@@ -378,15 +398,15 @@
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">SOA</span>
-                  <span class="font-medium text-slate-800 dark:text-slate-100">{{ parseSoaText(selectedItem.soa || selectedItem.SOA || selectedItem.id_sumbercust, dynamicSoaList) }}</span>
+                  <span class="font-medium text-slate-800 dark:text-slate-100">{{ selectedItem.source || '-' }}</span>
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">Aktifitas</span>
-                  <span class="font-medium text-slate-800 dark:text-slate-100">{{ parseAktifitasText(selectedItem.aktifitas || selectedItem.aktivitas, dynamicAktifitasList) }}</span>
+                  <span class="font-medium text-slate-800 dark:text-slate-100">{{ selectedItem.aktivitas || '-' }}</span>
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">Jenis Aplikasi</span>
-                  <span class="font-medium text-slate-800 dark:text-slate-100">{{ parseJenisAplikasiText(selectedItem.jenis_aplikasi || selectedItem.jenisAplikasi || selectedItem.jenis, dynamicJenisList) }}</span>
+                  <span class="font-medium text-slate-800 dark:text-slate-100">{{ selectedItem.jenis_aplikasi || '-' }}</span>
                 </div>
                 <div class="sm:col-span-2">
                   <span class="text-xs text-slate-400 block mb-0.5">Alamat</span>
@@ -691,20 +711,26 @@ const fetchInquiries = async () => {
 
     if (rawList && rawList.length >= 0) {
       let list = rawList.map((i: any) => {
-        const source = parseSoaText(i.id_sumbercust, dynamicSoaList.value)
         const statusName = i.nama_hslaktiv || (Number(i.id_hslaktiv) === 1 ? 'Leads' : Number(i.id_hslaktiv) === 2 ? 'Prospect' : Number(i.id_hslaktiv) === 3 ? 'Hot Prospect' : Number(i.id_hslaktiv) === 7 ? 'SBG' : 'Leads')
         const details = getRencanaDetails(i)
-        const rawAkt = details.aktifitas || i.aktivitas || '-'
+        const rawAkt = (details.aktifitas && details.aktifitas !== '-') ? details.aktifitas : (i.aktivitas && i.aktivitas !== '-' ? i.aktivitas : '')
+        const rawJenis = (details.jenis_aplikasi && details.jenis_aplikasi !== '-') ? details.jenis_aplikasi : (i.jenis && i.jenis !== '-' ? i.jenis : '')
+        const isLegacyRow = !rawAkt && !rawJenis
+        const resolvedSoa = isLegacyRow ? '-' : parseSoaText(i.id_sumbercust, dynamicSoaList.value)
+        const resolvedAkt = isLegacyRow
+          ? parseAktifitasText(i.id_sumbercust, dynamicAktifitasList.value)
+          : parseAktifitasText(rawAkt, dynamicAktifitasList.value)
         return {
           ...i,
           id_customer: i.id_customer || i.id_rencana,
           nama: i.nama || i.nm_customer || i.name || 'Customer',
           hp: i.hp || i.phone || i.no_hp || '-',
           status: statusName,
-          source: source === '-' ? 'Walk In' : source,
+          source: resolvedSoa,
           foto: i.url_img || i.foto || i.gambar || '',
           ...details,
-          aktivitas: parseAktifitasText(rawAkt, dynamicAktifitasList.value),
+          aktivitas: resolvedAkt,
+          jenis_aplikasi: parseJenisAplikasiText(rawJenis, dynamicJenisList.value),
           keterangan_aktivitas: i.ket_aktivitas || details.keterangan_aktivitas || '',
           keterangan: i.ket_aktivitas || details.keterangan_aktivitas || '-',
         }

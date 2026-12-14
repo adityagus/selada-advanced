@@ -31,7 +31,7 @@
 
       <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs flex items-center justify-between">
         <div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Sumber Leads Terbanyak</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">SOA Terbanyak</span>
           <div class="text-xl font-bold text-amber-600 dark:text-amber-400 mt-1 truncate max-w-[180px]">{{ topSource }}</div>
         </div>
         <div class="p-3 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 rounded-xl">
@@ -111,8 +111,16 @@
                 <span class="font-semibold text-slate-700 dark:text-slate-200 truncate block">{{ c.status_customer || '-' }}</span>
               </div>
               <div v-else class="min-w-0">
-                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Sumber Leads</span>
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">SOA</span>
                 <span class="font-medium text-slate-700 dark:text-slate-200 truncate block">{{ c.source_name || 'Tidak diketahui' }}</span>
+              </div>
+              <div v-if="!isSecurity" class="min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Aktifitas</span>
+                <span class="font-medium text-slate-700 dark:text-slate-200 truncate block">{{ c.aktivitas_name || '-' }}</span>
+              </div>
+              <div v-if="!isSecurity" class="min-w-0">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Jenis Aplikasi</span>
+                <span class="font-medium text-slate-700 dark:text-slate-200 truncate block">{{ c.jenis_name || '-' }}</span>
               </div>
               <div v-if="isSecurity" class="col-span-2 min-w-0">
                 <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Tujuan</span>
@@ -179,7 +187,13 @@
                   <span class="inline-flex items-center gap-1">Status Customer <span class="text-[10px] opacity-70">{{ sortIndicator('status_customer') }}</span></span>
                 </th>
                 <th v-if="!isSecurity" @click="toggleSort('source_name')" class="px-3.5 py-3.5 cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
-                  <span class="inline-flex items-center gap-1">Sumber Leads <span class="text-[10px] opacity-70">{{ sortIndicator('source_name') }}</span></span>
+                  <span class="inline-flex items-center gap-1">SOA <span class="text-[10px] opacity-70">{{ sortIndicator('source_name') }}</span></span>
+                </th>
+                <th v-if="!isSecurity" @click="toggleSort('aktivitas_name')" class="px-3.5 py-3.5 cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+                  <span class="inline-flex items-center gap-1">Aktifitas <span class="text-[10px] opacity-70">{{ sortIndicator('aktivitas_name') }}</span></span>
+                </th>
+                <th v-if="!isSecurity" @click="toggleSort('jenis_name')" class="px-3.5 py-3.5 cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+                  <span class="inline-flex items-center gap-1">Jenis Aplikasi <span class="text-[10px] opacity-70">{{ sortIndicator('jenis_name') }}</span></span>
                 </th>
                 <th v-if="!isSecurity" @click="toggleSort('total_inquiries')" class="px-3.5 py-3.5 text-center cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
                   <span class="inline-flex items-center justify-center gap-1">Inquiry <span class="text-[10px] opacity-70">{{ sortIndicator('total_inquiries') }}</span></span>
@@ -218,6 +232,16 @@
                   <td class="px-3.5 py-3 whitespace-nowrap">
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
                       {{ c.source_name || 'Tidak diketahui' }}
+                    </span>
+                  </td>
+                  <td class="px-3.5 py-3 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300">
+                      {{ c.aktivitas_name || '-' }}
+                    </span>
+                  </td>
+                  <td class="px-3.5 py-3 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300">
+                      {{ c.jenis_name || '-' }}
                     </span>
                   </td>
                   <td class="px-3.5 py-3 text-center whitespace-nowrap">
@@ -358,7 +382,7 @@
             <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">{{ formatAddress(historyCustomer.alamat, historyCustomer.kota) }}</p>
           </div>
           <div>
-            <span class="text-slate-400 font-medium">Sumber Leads & Officer:</span>
+            <span class="text-slate-400 font-medium">SOA &amp; Officer:</span>
             <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5 font-medium">
               {{ historyCustomer.source_name || 'Walk In' }} • {{ historyCustomer.id_login || 'System' }}
             </p>
@@ -420,11 +444,11 @@
                 <p v-if="inq.status_customer">
                   <strong class="text-slate-800 dark:text-slate-200">Status Customer:</strong> {{ inq.status_customer }}
                 </p>
-                <p v-if="inq.id_sumbercust">
+                <p v-if="inq.id_sumbercust && (inq.aktivitas || inq.jenis)">
                   <strong class="text-slate-800 dark:text-slate-200">SOA:</strong> {{ parseSoaText(inq.id_sumbercust, dynamicSoaList) }}
                 </p>
-                <p v-if="inq.aktivitas">
-                  <strong class="text-slate-800 dark:text-slate-200">Aktifitas:</strong> {{ parseAktifitasText(inq.aktivitas, dynamicSoaList) }}
+                <p v-if="inq.aktivitas || inq.id_sumbercust">
+                  <strong class="text-slate-800 dark:text-slate-200">Aktifitas:</strong> {{ parseAktifitasText(inq.aktivitas || (!inq.jenis ? inq.id_sumbercust : ''), dynamicAktifitasList) }}
                 </p>
                 <p v-if="inq.ket_rencana">
                   <strong class="text-slate-800 dark:text-slate-200">Keterangan Rencana:</strong> {{ inq.ket_rencana }}
@@ -462,7 +486,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useApi } from '~/composables/useApi'
 import { useUserRole } from '~/composables/useUserRole'
-import { parseSoaText, parseAktifitasText, type MasterItem } from '~/utils/soa'
+import { parseSoaText, parseAktifitasText, parseJenisAplikasiText, type MasterItem } from '~/utils/soa'
 
 const { isSecurity } = useUserRole()
 
@@ -490,6 +514,10 @@ interface CustomerItem {
   id_login: string
   id_sumbercust: string
   source_name?: string
+  aktivitas?: string
+  aktivitas_name?: string
+  jenis?: string
+  jenis_name?: string
   latest_status_id: number
   latest_status: string
   latest_tgl: string
@@ -509,7 +537,7 @@ interface InquiryHistoryItem {
 }
 
 const customers = ref<CustomerItem[]>([])
-const sortKey = ref<'nama' | 'hp' | 'alamat' | 'tujuan' | 'status_customer' | 'source_name' | 'total_inquiries' | ''>('')
+const sortKey = ref<'nama' | 'hp' | 'alamat' | 'tujuan' | 'status_customer' | 'source_name' | 'aktivitas_name' | 'jenis_name' | 'total_inquiries' | ''>('')
 const sortDir = ref<'asc' | 'desc'>('asc')
 
 const toggleSort = (key: typeof sortKey.value) => {
@@ -588,26 +616,46 @@ onMounted(() => {
 })
 
 const dynamicSoaList = ref<MasterItem[]>([])
+const dynamicAktifitasList = ref<MasterItem[]>([])
+const dynamicJenisList = ref<MasterItem[]>([])
 
 const fetchCustomers = async () => {
   isLoading.value = true
 
   try {
-    // 1. Fetch Master Reference Sources (once)
-    if (dynamicSoaList.value.length === 0) {
+    // 1. Fetch Master SOA, Aktifitas & Jenis Aplikasi Options (once)
+    if (dynamicSoaList.value.length === 0 || dynamicAktifitasList.value.length === 0 || dynamicJenisList.value.length === 0) {
       try {
-        const appSource = await useApi('/sumbercust')
-        const sourceList = Array.isArray(appSource?.data) ? appSource.data : (appSource?.data?.data || [])
-        if (Array.isArray(sourceList)) {
-          dynamicSoaList.value = sourceList.map((item: any) => ({
-            id: Number(item.id || 0),
-            code: String(item.kd_ref_cust || item.code || ''),
-            name: String(item.nm_ref_cust || item.name || ''),
-            application_source_id: item.application_source_id ?? null
-          }))
+        const resSoa = await useApi<any>('/master/soa-options')
+        const data = resSoa?.data
+        if (data) {
+          if (Array.isArray(data.soa)) {
+            dynamicSoaList.value = data.soa.map((item: any) => ({
+              id: Number(item.id || 0),
+              code: String(item.code || item.kd_ref_cust || ''),
+              name: String(item.name || item.nm_ref_cust || ''),
+              application_source_id: item.application_source_id ?? null
+            }))
+          }
+          if (Array.isArray(data.aktifitas)) {
+            dynamicAktifitasList.value = data.aktifitas.map((item: any) => ({
+              id: Number(item.id || 0),
+              code: String(item.kd_ref_cust || item.code || ''),
+              name: String(item.nm_ref_cust || item.name || ''),
+              application_source_id: item.application_source_id ?? null
+            }))
+          }
+          if (Array.isArray(data.jenis_aplikasi)) {
+            dynamicJenisList.value = data.jenis_aplikasi.map((item: any) => ({
+              id: Number(item.id || 0),
+              code: String(item.code || ''),
+              name: String(item.name || ''),
+              application_source_id: item.application_source_id ?? null
+            }))
+          }
         }
       } catch (e) {
-        console.warn('Failed to load sumbercust', e)
+        console.warn('Failed to load soa-options', e)
       }
     }
 
@@ -625,12 +673,18 @@ const fetchCustomers = async () => {
     const serverTotal = Number(rawData?.recordsTotal ?? items.length)
     totalCustomersCount.value = Number.isNaN(serverTotal) ? items.length : serverTotal
 
-    // 3. Map Source Name
+    // 3. Map SOA, Aktifitas & Jenis Aplikasi Names
+    // Data lama menyimpan Aktifitas di id_sumbercust, sedangkan SOA & Jenis Aplikasi baru memang kosong
     for (const c of items) {
-      if (c.id_sumbercust) {
-        c.source_name = parseSoaText(c.id_sumbercust, dynamicSoaList.value)
+      const hasNewFields = Boolean((c.aktivitas && c.aktivitas !== '-') || (c.jenis && c.jenis !== '-'))
+      if (hasNewFields) {
+        c.source_name = c.id_sumbercust ? parseSoaText(c.id_sumbercust, dynamicSoaList.value) : '-'
+        c.aktivitas_name = c.aktivitas ? parseAktifitasText(c.aktivitas, dynamicAktifitasList.value) : '-'
+        c.jenis_name = c.jenis ? parseJenisAplikasiText(c.jenis, dynamicJenisList.value) : '-'
       } else {
-        c.source_name = 'Walk In'
+        c.source_name = '-'
+        c.aktivitas_name = c.id_sumbercust ? parseAktifitasText(c.id_sumbercust, dynamicAktifitasList.value) : '-'
+        c.jenis_name = '-'
       }
     }
 
