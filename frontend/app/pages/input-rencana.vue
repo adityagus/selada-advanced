@@ -429,6 +429,12 @@
                 >
                   {{ soaOpt }}
                 </option>
+                <option
+                  v-if="customerInfo.soa && !SECURITY_SOA_OPTIONS.includes(customerInfo.soa as any)"
+                  :value="customerInfo.soa"
+                >
+                  {{ customerInfo.soa }}
+                </option>
               </template>
               <template v-else>
                 <option
@@ -468,6 +474,12 @@
                   :value="aktOpt"
                 >
                   {{ aktOpt }}
+                </option>
+                <option
+                  v-if="customerInfo.aktifitas && !securityCustomerAktifitasOptions.includes(customerInfo.aktifitas)"
+                  :value="customerInfo.aktifitas"
+                >
+                  {{ customerInfo.aktifitas }}
                 </option>
               </template>
               <template v-else>
@@ -1642,6 +1654,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useQueryClient } from "@tanstack/vue-query";
 import { useApi } from "~/composables/useApi";
 import { useAlert } from "~/composables/useAlert";
+import { useConfirm } from "~/composables/useConfirm";
 import { useInputRencanaMutation } from "~/composables/useRencanaMutations";
 import { useInquiryDetailQuery } from "~/composables/useRencanaQueries";
 import {
@@ -1658,6 +1671,8 @@ import {
   isSecurityStopTujuan,
   isSecurityStatusLockedAktif,
   resolveSecurityStatusCustomer,
+  resolveSecuritySoaValue,
+  resolveSecurityAktifitasValue,
 } from "~/utils/security";
 import {
   getAktifitasOptions,
@@ -1702,6 +1717,7 @@ watch(
 const { mutate: inputRencanaMutate, isPending: isMutating } =
   useInputRencanaMutation();
 const { showAlert } = useAlert();
+const { showConfirm } = useConfirm();
 const isSubmitting = computed(() => isMutating.value);
 const stepWarning = ref("");
 const fieldErrors = reactive<Record<string, string>>({
@@ -2000,23 +2016,25 @@ const fetchDynamicSoaOptions = async () => {
           application_source_id: j.application_source_id ?? null,
         }));
       }
-      if (customerInfo.soa) {
-        customerInfo.soa = resolveOptionValue(
-          customerInfo.soa,
-          dynamicSoaList.value,
-        );
-      }
-      if (customerInfo.aktifitas) {
-        customerInfo.aktifitas = resolveOptionValue(
-          customerInfo.aktifitas,
-          dynamicAktifitasList.value,
-        );
-      }
-      if (customerInfo.jenisAplikasi) {
-        customerInfo.jenisAplikasi = resolveOptionValue(
-          customerInfo.jenisAplikasi,
-          dynamicJenisList.value,
-        );
+      if (!isSecurity.value) {
+        if (customerInfo.soa) {
+          customerInfo.soa = resolveOptionValue(
+            customerInfo.soa,
+            dynamicSoaList.value,
+          );
+        }
+        if (customerInfo.aktifitas) {
+          customerInfo.aktifitas = resolveOptionValue(
+            customerInfo.aktifitas,
+            dynamicAktifitasList.value,
+          );
+        }
+        if (customerInfo.jenisAplikasi) {
+          customerInfo.jenisAplikasi = resolveOptionValue(
+            customerInfo.jenisAplikasi,
+            dynamicJenisList.value,
+          );
+        }
       }
     }
   } catch (e) {
@@ -2449,18 +2467,16 @@ watch(
       }
 
       if (isInitialLoad || !customerInfo.soa) {
-        customerInfo.soa = resolveOptionValue(
-          details.soa,
-          dynamicSoaList.value,
-        );
+        customerInfo.soa = isSecurity.value
+          ? resolveSecuritySoaValue(details.soa)
+          : resolveOptionValue(details.soa, dynamicSoaList.value);
       }
       if (isInitialLoad || !customerInfo.aktifitas) {
-        customerInfo.aktifitas = resolveOptionValue(
-          details.aktifitas,
-          dynamicAktifitasList.value,
-        );
+        customerInfo.aktifitas = isSecurity.value
+          ? resolveSecurityAktifitasValue(customerInfo.soa || details.soa, details.aktifitas)
+          : resolveOptionValue(details.aktifitas, dynamicAktifitasList.value);
       }
-      if (isInitialLoad || !customerInfo.jenisAplikasi) {
+      if (!isSecurity.value && (isInitialLoad || !customerInfo.jenisAplikasi)) {
         customerInfo.jenisAplikasi = resolveOptionValue(
           details.jenis_aplikasi,
           dynamicJenisList.value,

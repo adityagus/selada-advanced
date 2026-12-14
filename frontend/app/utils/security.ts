@@ -56,3 +56,21 @@ export function getSecurityAktifitasOptions(soa?: string | null): readonly strin
   }
   return []
 }
+
+export function resolveSecuritySoaValue(soa?: string | null): string {
+  const raw = String(soa || '').trim()
+  if (!raw) return ''
+  const lower = raw.toLowerCase()
+  if (lower === 'marketing') return 'Marketing'
+  if (lower === 'walk in' || lower === 'walkin' || lower === 'walk-in') return 'Walk in'
+  return raw
+}
+
+export function resolveSecurityAktifitasValue(soa?: string | null, aktifitas?: string | null): string {
+  const raw = String(aktifitas || '').trim()
+  if (!raw) return ''
+  const lower = raw.toLowerCase()
+  const options = getSecurityAktifitasOptions(soa)
+  const matched = options.find((opt) => opt.toLowerCase() === lower)
+  return matched || raw
+}
