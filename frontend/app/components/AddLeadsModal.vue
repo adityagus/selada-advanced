@@ -575,10 +575,17 @@ const handleSubmitRencana = async (lockToSales = false) => {
 
   if (form.cust === 'Lama' && form.custlama && props.inquiries.length > 0) {
     const custId = Number(form.custlama)
-    const existingCount = props.inquiries.filter((i: any) => Number(i.id_customer) === custId).length
+    const existingCount = props.inquiries.filter(
+      (i: any) =>
+        Number(i.id_customer) === custId &&
+        Number(i.id_hslaktiv) !== 6 &&
+        Number(i.id_hslaktiv) !== 7 &&
+        String(i.status || '').toLowerCase() !== 'batal' &&
+        String(i.status || '').toLowerCase() !== 'sbg'
+    ).length
     if (existingCount >= 2) {
       modalError.value =
-        'Batas maksimal rencana / leads per customer hanya boleh 2. Customer ini sudah memiliki 2 rencana.'
+        'Batas maksimal rencana / leads per customer hanya boleh 2. Customer ini sudah memiliki 2 rencana aktif.'
       isSubmitting.value = false
       return
     }
@@ -612,7 +619,7 @@ const handleSubmitRencana = async (lockToSales = false) => {
     payload.hp = form.hp
   }
 
-  const { error } = await useApi('/rencana/input', {
+  const { data, error } = await useApi<any>('/rencana/input', {
     method: 'POST',
     body: payload,
   })
@@ -633,6 +640,11 @@ const handleSubmitRencana = async (lockToSales = false) => {
 
   emit('saved')
   closeFormModal()
+  if (data?.id_rencana) {
+    await navigateTo(`/input-rencana?id=${data.id_rencana}`)
+  } else {
+    await navigateTo('/inquiry')
+  }
 }
 
 const closeFormModal = () => {

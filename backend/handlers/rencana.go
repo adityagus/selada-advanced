@@ -514,10 +514,14 @@ func InputRencanaHandler(c *gin.Context) {
 
 		if targetIDRencana == 0 && idCustomer > 0 {
 			var activePlanCount int64
-			err := tx.Table("inquiry.tb_rencana").Where("id_customer = ?", idCustomer).Count(&activePlanCount).Error
+			err := tx.Table("inquiry.tb_rencana r").
+				Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) AS max_id FROM inquiry.tb_rencana_det WHERE COALESCE(status, 1) <> 0 GROUP BY id_rencana) latest ON latest.id_rencana = r.id_rencana").
+				Joins("JOIN inquiry.tb_rencana_det rd ON rd.id_rencana_det = latest.max_id").
+				Where("r.id_customer = ? AND COALESCE(rd.status, 1) <> 0 AND rd.id_hslaktiv NOT IN (6, 7)", idCustomer).
+				Count(&activePlanCount).Error
 			if err == nil && activePlanCount >= 2 {
 				tx.Rollback()
-				c.JSON(http.StatusBadRequest, gin.H{"error": "Batas maksimal rencana / leads per customer hanya boleh 2. Customer ini sudah memiliki 2 rencana."})
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Batas maksimal rencana / leads per customer hanya boleh 2. Customer ini sudah memiliki 2 rencana aktif."})
 				return
 			}
 		}
