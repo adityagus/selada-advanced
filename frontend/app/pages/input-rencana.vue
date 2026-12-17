@@ -1790,6 +1790,7 @@ const validateLeadsFields = () => {
   }
 
   if (firstInvalid) {
+    stepWarning.value = fieldErrors[firstInvalid] || "Mohon lengkapi field yang wajib diisi.";
     scrollToFirstFieldError(firstInvalid);
     return false;
   }
@@ -2438,9 +2439,11 @@ watch(
 
       customerInfo.id_customer =
         found.id_customer || found.id_rencana || found.id || 0;
-      customerInfo.nama =
-        found.nama || found.nm_customer || found.name || "Customer";
-      customerInfo.hp = String(found.hp || found.phone || found.no_hp || "");
+      if (isInitialLoad) {
+        customerInfo.nama =
+          found.nama || found.nm_customer || found.name || "Customer";
+        customerInfo.hp = String(found.hp || found.phone || found.no_hp || "");
+      }
 
       const matchedSource = sources.find(
         (s: any) => s.kd_ref_cust === found.id_sumbercust,

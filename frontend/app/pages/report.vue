@@ -82,19 +82,22 @@
                 <th class="px-5 py-3.5">No</th>
                 <th class="px-5 py-3.5">Nama Customer</th>
                 <th class="px-5 py-3.5">Tanggal Rencana / Booking</th>
-                <th class="px-5 py-3.5">Sumber Leads</th>
+                <th class="px-5 py-3.5 text-center">Selisih Hari</th>
+                <th class="px-5 py-3.5 text-center">SOA</th>
+                <th class="px-5 py-3.5 text-center">Aktifitas</th>
+                <th v-if="!isSecurity" class="px-5 py-3.5 text-center">Jenis Aplikasi</th>
                 <th class="px-5 py-3.5">Status Akhir</th>
                 <th class="px-5 py-3.5 text-center">Aksi Detail</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               <tr v-if="isLoading">
-                <td colspan="6" class="text-center py-8">
+                <td :colspan="isSecurity ? 8 : 9" class="text-center py-8">
                   <AppIcon name="loader" class="w-6 h-6 text-amber-500 animate-spin mx-auto" />
                 </td>
               </tr>
               <tr v-else-if="filteredBookings.length === 0">
-                <td colspan="6" class="text-center py-8 text-slate-400 dark:text-slate-500 font-medium">
+                <td :colspan="isSecurity ? 8 : 9" class="text-center py-8 text-slate-400 dark:text-slate-500 font-medium">
                   Tidak ada data booking/rencana untuk periode yang dipilih.
                 </td>
               </tr>
@@ -102,9 +105,24 @@
                 <td class="px-5 py-3.5 text-slate-500 dark:text-slate-400">{{ idx + 1 }}</td>
                 <td class="px-5 py-3.5 font-semibold text-slate-800 dark:text-slate-100">{{ row.nama }}</td>
                 <td class="px-5 py-3.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">{{ formatDate(row.tgl_rencana) }}</td>
-                <td class="px-5 py-3.5">
+                <td class="px-5 py-3.5 text-center whitespace-nowrap">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60">
+                    {{ Number(row.selisih_hari || 0) }} hari
+                  </span>
+                </td>
+                <td class="px-5 py-3.5 text-center">
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    {{ row.source || 'Walk In' }}
+                    {{ row.source || '-' }}
+                  </span>
+                </td>
+                <td class="px-5 py-3.5 text-center">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300">
+                    {{ row.aktivitas || '-' }}
+                  </span>
+                </td>
+                <td v-if="!isSecurity" class="px-5 py-3.5 text-center">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300">
+                    {{ row.jenis_aplikasi || '-' }}
                   </span>
                 </td>
                 <td class="px-5 py-3.5">
@@ -216,8 +234,8 @@
                   </span>
                 </div>
                 <div>
-                  <span class="text-xs text-slate-400 block mb-0.5">Sumber Lead</span>
-                  <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.source || 'Walk In' }}</span>
+                  <span class="text-xs text-slate-400 block mb-0.5">No. SBG</span>
+                  <span class="font-mono font-semibold text-emerald-700 dark:text-emerald-300">{{ selectedItem.no_do || '-' }}</span>
                 </div>
                 <div>
                   <span class="text-xs text-slate-400 block mb-0.5">Tanggal Rencana</span>
@@ -350,6 +368,7 @@ import { getRencanaDetails } from '~/utils/rencanaDetails'
 import { parseSoaText, parseAktifitasText, parseJenisAplikasiText } from '~/utils/soa'
 import { getFotoBarang } from '~/utils/imageStorage'
 
+const { isSecurity } = useUserRole()
 const tabs = ['Daftar Booking', 'Ringkasan Performance']
 const activeTab = ref('Daftar Booking')
 const isLoading = ref(false)
@@ -454,19 +473,25 @@ const applyFilter = async () => {
 
   if (rawList) {
     const list = rawList.map((row: any) => {
-      const source = parseSoaText(row.id_sumbercust, dynamicSoaList.value)
       const details = getRencanaDetails(row)
-      const rawAkt = details.aktifitas || row.aktivitas || '-'
+      const rawAkt = (details.aktifitas && details.aktifitas !== '-') ? details.aktifitas : (row.aktivitas && row.aktivitas !== '-' ? row.aktivitas : '')
+      const rawJenis = (details.jenis_aplikasi && details.jenis_aplikasi !== '-') ? details.jenis_aplikasi : (row.jenis && row.jenis !== '-' ? row.jenis : '')
+      const isLegacyRow = !rawAkt && !rawJenis
+      const resolvedSoa = isLegacyRow ? '-' : parseSoaText(row.id_sumbercust, dynamicSoaList.value)
+      const resolvedAkt = isLegacyRow
+        ? parseAktifitasText(row.id_sumbercust, dynamicAktifitasList.value)
+        : parseAktifitasText(rawAkt, dynamicAktifitasList.value)
       return {
         ...row,
         id_customer: row.id_customer || row.id_rencana,
         nama: row.nama || row.nm_customer || row.name || 'Customer',
         hp: row.hp || row.phone || row.no_hp || '-',
         status: row.nama_hslaktiv || row.status || 'Leads',
-        source: source === '-' ? (row.nm_ref_cust || row.source || 'Walk In') : source,
+        source: resolvedSoa,
         foto: row.url_img || row.foto || row.gambar || '',
         ...details,
-        aktivitas: parseAktifitasText(rawAkt, dynamicAktifitasList.value),
+        aktivitas: resolvedAkt,
+        jenis_aplikasi: parseJenisAplikasiText(rawJenis, dynamicJenisList.value),
         keterangan_aktivitas: row.ket_aktivitas || details.keterangan_aktivitas || '',
         keterangan: row.ket_aktivitas || details.keterangan_aktivitas || row.ket_rencana || row.keterangan || '-'
       }
@@ -564,7 +589,11 @@ const exportExcel = () => {
             <th>No</th>
             <th>Nama Customer</th>
             <th>Tanggal Rencana / Booking</th>
-            <th>Sumber Leads</th>
+            <th>Selisih Hari</th>
+            <th>SOA</th>
+            <th>Aktifitas</th>
+            ${!isSecurity.value ? '<th>Jenis Aplikasi</th>' : ''}
+            <th>No. SBG</th>
             <th>Status Akhir</th>
             <th>Keterangan</th>
           </tr>
@@ -578,7 +607,11 @@ const exportExcel = () => {
         <td class="text-center">${idx + 1}</td>
         <td>${row.nama || '-'}</td>
         <td class="text-center">${formatDate(row.tgl_rencana)}</td>
-        <td>${row.source || 'Walk In'}</td>
+        <td class="text-center">${Number(row.selisih_hari || 0)} hari</td>
+        <td class="text-center">${row.source || '-'}</td>
+        <td class="text-center">${row.aktivitas || '-'}</td>
+        ${!isSecurity.value ? `<td class="text-center">${row.jenis_aplikasi || '-'}</td>` : ''}
+        <td class="text-center">${row.no_do || '-'}</td>
         <td class="text-center"><b>${row.status || '-'}</b></td>
         <td>${row.keterangan || '-'}</td>
       </tr>
