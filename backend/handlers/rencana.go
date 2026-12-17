@@ -179,6 +179,8 @@ type InquiryItem struct {
 	IDSumbercust   string `json:"id_sumbercust" gorm:"column:id_sumbercust"`
 	UrlImg       string `json:"url_img" gorm:"column:url_img"`
 	NameImg      string `json:"name_img" gorm:"column:name_img"`
+	SelisihHari  int    `json:"selisih_hari" gorm:"column:selisih_hari"`
+	NoDO         string `json:"no_do" gorm:"column:no_do"`
 }
 
 // InquiryListRequest represents Datatables query parameters
@@ -330,7 +332,7 @@ func InquiryListHandler(c *gin.Context) {
 	}
 
 	err := baseQuery.
-		Select("a.id_rencana, a.id_customer, b.nama, b.hp, b.alamat, b.rt, b.rw, b.kelurahan, b.kecamatan, b.kota, rd.tgl_rencana, ha.nama_hslaktiv, rd.id_hslaktiv, rd.ket_rencana, rd.id_rencana_det, rd.ket_aktivitas, a.id_sumbercust, b.nama as nama_cust, COALESCE(img.url_img, '') as url_img, COALESCE(img.name_img, '') as name_img, COALESCE(NULLIF(a.id_aktivitas, ''), b.aktivitas, '') as aktivitas, COALESCE(NULLIF(a.id_jenis, ''), b.jenis, '') as jenis, COALESCE(NULLIF(a.tujuan, ''), b.tujuan, '') as tujuan, COALESCE(NULLIF(a.status_customer, ''), b.status_customer, '') as status_customer, COALESCE(a.assigned_sales, '') as assigned_sales, COALESCE(a.is_locked, false) as is_locked").
+		Select("a.id_rencana, a.id_customer, b.nama, b.hp, b.alamat, b.rt, b.rw, b.kelurahan, b.kecamatan, b.kota, rd.tgl_rencana, ha.nama_hslaktiv, rd.id_hslaktiv, rd.ket_rencana, rd.id_rencana_det, rd.ket_aktivitas, a.id_sumbercust, b.nama as nama_cust, COALESCE(img.url_img, '') as url_img, COALESCE(img.name_img, '') as name_img, COALESCE(NULLIF(a.id_aktivitas, ''), b.aktivitas, '') as aktivitas, COALESCE(NULLIF(a.id_jenis, ''), b.jenis, '') as jenis, COALESCE(NULLIF(a.tujuan, ''), b.tujuan, '') as tujuan, COALESCE(NULLIF(a.status_customer, ''), b.status_customer, '') as status_customer, COALESCE(a.assigned_sales, '') as assigned_sales, COALESCE(a.is_locked, false) as is_locked, COALESCE(rd.selisih_hari, 0) as selisih_hari, COALESCE(TRIM(rd.no_do), '') as no_do").
 		Order("rd.id_rencana_det DESC").
 		Offset(req.Start).
 		Limit(req.Length).
@@ -342,11 +344,41 @@ func InquiryListHandler(c *gin.Context) {
 		return
 	}
 
+	cityIDSet := make(map[int]struct{})
+	var cityIDs []int
 	for idx := range items {
 		items[idx].IDSumbercust = normalizeMasterScalar(items[idx].IDSumbercust)
 		items[idx].Aktivitas = normalizeMasterScalar(items[idx].Aktivitas)
 		items[idx].Jenis = normalizeMasterScalar(items[idx].Jenis)
 		items[idx].UrlImg = normalizeInquiryImageURL(items[idx].UrlImg, items[idx].NameImg)
+		if cid, convErr := strconv.Atoi(strings.TrimSpace(items[idx].Kota)); convErr == nil && cid > 0 {
+			if _, exists := cityIDSet[cid]; !exists {
+				cityIDSet[cid] = struct{}{}
+				cityIDs = append(cityIDs, cid)
+			}
+		}
+	}
+
+	if len(cityIDs) > 0 && config.DBPostgres != nil {
+		type cityRow struct {
+			CityID   int    `gorm:"column:city_id"`
+			CityName string `gorm:"column:city_name"`
+		}
+		var cities []cityRow
+		if err := config.DBPostgres.Table("master.city").
+			Select("city_id, city_name").
+			Where("city_id IN ?", cityIDs).
+			Scan(&cities).Error; err == nil {
+			cityMap := make(map[string]string, len(cities))
+			for _, city := range cities {
+				cityMap[strconv.Itoa(city.CityID)] = city.CityName
+			}
+			for idx := range items {
+				if name, ok := cityMap[strings.TrimSpace(items[idx].Kota)]; ok && name != "" {
+					items[idx].Kota = name
+				}
+			}
+		}
 	}
 
 	c.JSON(http.StatusOK, gin.H{
@@ -628,6 +660,9 @@ func InputRencanaHandler(c *gin.Context) {
 		}
 
 		updateMap := make(map[string]interface{})
+		if cleanNama := strings.TrimSpace(req.Nama); cleanNama != "" {
+			updateMap["nama"] = cleanNama
+		}
 		if cleanAlamat != "" {
 			updateMap["alamat"] = cleanAlamat
 		}
@@ -663,7 +698,12 @@ func InputRencanaHandler(c *gin.Context) {
 			updateMap["status_customer"] = statusCustValue
 		}
 		if len(updateMap) > 0 {
-			_ = tx.Model(&models.Customer{}).Where("id_customer = ?", idCustomer).Updates(updateMap).Error
+			if err := tx.Model(&models.Customer{}).Where("id_customer = ?", idCustomer).Updates(updateMap).Error; err != nil {
+				log.Printf("Gagal memperbarui data customer %d: %v", idCustomer, err)
+				tx.Rollback()
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui data customer"})
+				return
+			}
 		}
 	}
 
@@ -778,12 +818,14 @@ func InputRencanaHandler(c *gin.Context) {
 
 	sameFollowUp := tglFollowUp == nil || (hasLatestDet && latestDet.TglFollowUp != nil && tglFollowUp.Equal(*latestDet.TglFollowUp))
 
+	hasNewImageUpload := strings.HasPrefix(strings.TrimSpace(req.UrlImg), "data:image/")
+
 	// Skip inserting a duplicate tb_rencana_det row when status and all activity fields are unchanged.
 	isUnchangedActivity := hasLatestDet &&
 		latestDet.IDHslaktiv == hslAktiv &&
 		(trimmedKet == "" || trimmedKet == latestDet.KetAktivitas) &&
 		(barangDescription == "" || barangDescription == latestDet.KetRencana) &&
-		strings.TrimSpace(req.UrlImg) == "" &&
+		!hasNewImageUpload &&
 		strings.TrimSpace(req.NoSbg) == "" &&
 		sameFollowUp
 
@@ -833,7 +875,7 @@ func InputRencanaHandler(c *gin.Context) {
 		return
 	}
 
-	if req.UrlImg != "" {
+	if hasNewImageUpload {
 		savedURL, savedName := uploadInquiryBase64ToS3(c.Request.Context(), req.UrlImg, req.NameImg, newRencanaDet.IDRencanaDet)
 		imgRecord := map[string]interface{}{
 			"detren_img": newRencanaDet.IDRencanaDet,

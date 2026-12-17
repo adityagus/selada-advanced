@@ -385,6 +385,10 @@
                   <span class="text-xs text-slate-400 block mb-0.5">Jam Rencana</span>
                   <span class="text-slate-700 dark:text-slate-300">{{ selectedItem.jam_rencana ? selectedItem.jam_rencana + ' WIB' : '-' }}</span>
                 </div>
+                <div>
+                  <span class="text-xs text-slate-400 block mb-0.5">No. SBG</span>
+                  <span class="font-mono font-semibold text-emerald-700 dark:text-emerald-300">{{ selectedItem.no_do || '-' }}</span>
+                </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
