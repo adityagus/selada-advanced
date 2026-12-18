@@ -104,7 +104,7 @@
     <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-xs flex flex-col transition-colors">
       <div class="flex items-center justify-between mb-4 gap-2">
         <h3 class="font-semibold text-slate-900 dark:text-slate-100 text-base sm:text-lg flex items-center gap-2">
-          <span>Live Insentif</span>
+          <span>Live Feed</span>
           <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block" aria-hidden="true"></span>
         </h3>
         <div class="flex items-center gap-2">
@@ -128,10 +128,10 @@
         class="flex-1 py-8 px-4 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center gap-2"
       >
         <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">
-          Belum ada insentif tercatat
+          Belum ada submit SBG tercatat
         </p>
         <p class="text-[11px] text-slate-500 dark:text-slate-400">
-          Realisasi pencairan atau bonus terbaru akan muncul di sini.
+          Submit SBG terbaru akan muncul di sini.
         </p>
       </div>
 
@@ -164,10 +164,10 @@
           <div class="flex items-center gap-2 shrink-0">
             <div class="text-right tabular-nums">
               <p class="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                +Rp {{ formatNum(feed.amount) }}
+                {{ feed.is_bonus ? `+Rp ${formatNum(feed.amount)}` : `Rp ${formatNum(feed.loan_amount ?? 0)}` }}
               </p>
               <p class="text-[10px] text-amber-700 dark:text-amber-400 font-medium">
-                {{ feed.sub }}
+                {{ feed.is_bonus ? feed.sub : feed.date }}
               </p>
             </div>
             <button
@@ -228,9 +228,9 @@
           </div>
 
           <div class="bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 rounded-xl p-3.5 flex items-center justify-between">
-            <span class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Estimasi Insentif</span>
+            <span class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">{{ selectedFeed.is_bonus ? 'Bonus Pencapaian' : 'Nominal Pinjaman (UP)' }}</span>
             <span class="text-lg font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">
-              +Rp {{ formatNum(selectedFeed.amount) }}
+              {{ selectedFeed.is_bonus ? `+Rp ${formatNum(selectedFeed.amount)}` : `Rp ${formatNum(selectedFeed.loan_amount ?? 0)}` }}
             </span>
           </div>
 
@@ -291,20 +291,20 @@
             <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
               <div>
                 <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <span>Detail Live Insentif</span>
+                  <span>Detail Live Feed</span>
                   <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold tabular-nums">
                     {{ liveFeeds.length }} item
                   </span>
                 </h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Rincian estimasi insentif transaksi dan bonus bulan berjalan.
+                  Rincian submit SBG bulan berjalan.
                 </p>
               </div>
               <button
                 type="button"
                 @click="showAllFeedsModal = false"
                 class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                aria-label="Tutup modal live insentif"
+                aria-label="Tutup modal live feed"
               >
                 <AppIcon name="close" class="w-4 h-4" />
               </button>
@@ -342,10 +342,10 @@
                 </div>
                 <div class="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0 tabular-nums">
                   <span class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
-                    +Rp {{ formatNum(feed.amount) }}
+                    {{ feed.is_bonus ? `+Rp ${formatNum(feed.amount)}` : `Rp ${formatNum(feed.loan_amount ?? 0)}` }}
                   </span>
                   <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                    {{ feed.poin ?? 0 }} pts • UP Rp {{ formatNum(feed.loan_amount ?? 0) }}
+                    {{ feed.is_bonus ? 'Bonus Pencapaian' : `${feed.poin ?? 0} pts` }}
                   </span>
                 </div>
               </div>

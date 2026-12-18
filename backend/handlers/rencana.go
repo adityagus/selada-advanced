@@ -1254,7 +1254,34 @@ func getDailyPacingBooking(userStr string, validIDs []int, tgl1Str, tgl2Str stri
 }
 
 func fillSeladaPacing(pacingSelada map[string]float64, userStr, tgl1Str, tgl2Str string, daysInMonth int) {
-	if config.DBSelada == nil || config.DBPostgres == nil || userStr == "" {
+	if config.DBSelada == nil || userStr == "" {
+		return
+	}
+
+	// 1. Primary source for Selada chart: insentive.log_daily_incentive
+	type logDailyRow struct {
+		Day        int     `gorm:"column:tgl_hari"`
+		TotalOmzet float64 `gorm:"column:total_omzet"`
+	}
+	var logRows []logDailyRow
+	_ = config.DBSelada.Table("insentive.log_daily_incentive").
+		Select("EXTRACT(DAY FROM COALESCE(tglselada, tglsopigapro, created_at))::int AS tgl_hari, SUM(COALESCE(nominal_pinjaman, 0)) AS total_omzet").
+		Where("(LOWER(COALESCE(user_login, '')) = LOWER(?) OR LOWER(COALESCE(sales_id, '')) = LOWER(?))", userStr, userStr).
+		Where("COALESCE(is_bonus, 0) = 0").
+		Where("COALESCE(tglselada, tglsopigapro, created_at) BETWEEN ? AND ?", tgl1Str, tgl2Str).
+		Group("EXTRACT(DAY FROM COALESCE(tglselada, tglsopigapro, created_at))::int").
+		Scan(&logRows).Error
+
+	hasLogDay := make(map[int]bool, len(logRows))
+	for _, lr := range logRows {
+		if lr.Day >= 1 && lr.Day <= daysInMonth && lr.TotalOmzet > 0 {
+			pacingSelada[strconv.Itoa(lr.Day)] = lr.TotalOmzet
+			hasLogDay[lr.Day] = true
+		}
+	}
+
+	// 2. Real-time fallback for days not yet in log_daily_incentive: tb_rencana_det (no_do)
+	if config.DBPostgres == nil {
 		return
 	}
 
@@ -1266,7 +1293,7 @@ func fillSeladaPacing(pacingSelada map[string]float64, userStr, tgl1Str, tgl2Str
 	err := config.DBSelada.Table("inquiry.tb_rencana_det rd").
 		Select("EXTRACT(DAY FROM rd.tgl_rencana)::int AS tgl_hari, TRIM(rd.no_do) AS no_do").
 		Joins("JOIN inquiry.tb_rencana r ON rd.id_rencana = r.id_rencana").
-		Where("r.id_login = ? AND rd.id_hslaktiv = 7 AND COALESCE(TRIM(rd.no_do), '') <> '' AND rd.tgl_rencana BETWEEN ? AND ?", userStr, tgl1Str, tgl2Str).
+		Where("(LOWER(r.id_login) = LOWER(?) OR LOWER(r.assigned_sales) = LOWER(?)) AND rd.id_hslaktiv = 7 AND COALESCE(TRIM(rd.no_do), '') <> '' AND COALESCE(rd.status, 1) <> 0 AND rd.tgl_rencana BETWEEN ? AND ?", userStr, userStr, tgl1Str, tgl2Str).
 		Scan(&seladaRows).Error
 	if err != nil || len(seladaRows) == 0 {
 		return
@@ -1276,7 +1303,7 @@ func fillSeladaPacing(pacingSelada map[string]float64, userStr, tgl1Str, tgl2Str
 	loanByDoc := fetchLoansByDocNo(docNos)
 
 	for _, sr := range seladaRows {
-		if sr.Day >= 1 && sr.Day <= daysInMonth {
+		if sr.Day >= 1 && sr.Day <= daysInMonth && !hasLogDay[sr.Day] {
 			pacingSelada[strconv.Itoa(sr.Day)] += loanByDoc[sr.NoDO]
 		}
 	}
@@ -1822,11 +1849,11 @@ func DashboardMetricsHandler(c *gin.Context) {
 	}
 
 	bonusGramasi := 0.0
-	if gramasiEmas >= 1000.0 {
+	if gramasiEmas >= 1000.1 {
 		bonusGramasi = 3500000.0
-	} else if gramasiEmas >= 500.0 {
+	} else if gramasiEmas >= 500.1 {
 		bonusGramasi = 2000000.0
-	} else if gramasiEmas >= 300.0 {
+	} else if gramasiEmas >= 300.1 {
 		bonusGramasi = 1000000.0
 	}
 
@@ -1914,17 +1941,17 @@ func DashboardMetricsHandler(c *gin.Context) {
 		bonusEmasTitle = "Bonus Rp 3.500.000 Tercapai"
 		subEmasText = "Bonus Gramasi Emas Maksimal (1000g+) telah dicapai"
 		isEmasBonusDone = true
-	} else if gramasiEmas >= 500.0 {
+	} else if gramasiEmas >= 500.1 {
 		targetEmasG = 1000.1
 		pctEmas = math.Min(100.0, (gramasiEmas/1000.1)*100.0)
 		bonusEmasTitle = "Bonus Rp 2.000.000 Tercapai"
-		subEmasText = fmt.Sprintf("Lanjut kejar 1000g untuk Bonus Rp 3.5 Jt (Kurang %.1fg)", 1000.1-gramasiEmas)
+		subEmasText = fmt.Sprintf("Lanjut kejar 1000.1g untuk Bonus Rp 3.5 Jt (Kurang %.1fg)", 1000.1-gramasiEmas)
 		isEmasBonusDone = true
-	} else if gramasiEmas >= 300.0 {
+	} else if gramasiEmas >= 300.1 {
 		targetEmasG = 500.1
 		pctEmas = math.Min(100.0, (gramasiEmas/500.1)*100.0)
 		bonusEmasTitle = "Bonus Rp 1.000.000 Tercapai"
-		subEmasText = fmt.Sprintf("Lanjut kejar 500g untuk Bonus Rp 2 Jt (Kurang %.1fg)", 500.1-gramasiEmas)
+		subEmasText = fmt.Sprintf("Lanjut kejar 500.1g untuk Bonus Rp 2 Jt (Kurang %.1fg)", 500.1-gramasiEmas)
 		isEmasBonusDone = true
 	} else {
 		targetEmasG = 300.1
@@ -1945,7 +1972,7 @@ func DashboardMetricsHandler(c *gin.Context) {
 
 	if gapNonEmas > 0 {
 		motivationText = fmt.Sprintf("Kurang Rp %s lagi untuk klaim Bonus UP Elektronik (500 Ribu)!", formatDotNumber(int64(gapNonEmas)))
-	} else if gramasiEmas < 300.0 {
+	} else if gramasiEmas < 300.1 {
 		gapG := 300.1 - gramasiEmas
 		if gapG < 0 {
 			gapG = 0
@@ -2081,25 +2108,71 @@ func GetCustomerSelectHandler(c *gin.Context) {
 
 func fetchLiveFeeds(userStr string, validNumericIDs []int, tgl1Str, tgl2Str string, rateForIncentive, gramasiEmas, nonemas float64) []gin.H {
 	feeds := make([]gin.H, 0)
-	if userStr == "" && len(validNumericIDs) == 0 {
+	if config.DBSelada == nil || strings.TrimSpace(userStr) == "" {
 		return feeds
 	}
 
-	salesKeys := make([]string, 0, len(validNumericIDs)+1)
-	if strings.TrimSpace(userStr) != "" {
-		salesKeys = append(salesKeys, strings.ToLower(strings.TrimSpace(userStr)))
+	type sopigaRow struct {
+		DocNo           string     `gorm:"column:doc_no"`
+		SubmissionDate  *time.Time `gorm:"column:submission_date"`
+		CreatedAt       *time.Time `gorm:"column:created_at"`
+		RequestedLoan   float64    `gorm:"column:requested_loan"`
+		AdminCostAmount float64    `gorm:"column:admin_cost_amount"`
+		OfferingName    string     `gorm:"column:offering_name"`
+		ProductID       int        `gorm:"column:product_id"`
+		CustomerName    string     `gorm:"column:full_name"`
 	}
-	for _, id := range validNumericIDs {
-		salesKeys = append(salesKeys, strconv.Itoa(id))
+	type seladaSbgRow struct {
+		NoDO         string     `gorm:"column:no_do"`
+		TglRencana   *time.Time `gorm:"column:tgl_rencana"`
+		NamaCustomer string     `gorm:"column:nama_customer"`
+		IDProduk     string     `gorm:"column:id_produk"`
 	}
 
-	hasBonusInFeeds := false
+	var seladaRows []seladaSbgRow
+	_ = config.DBSelada.Table("inquiry.tb_rencana_det rd").
+		Select("TRIM(rd.no_do) AS no_do, rd.tgl_rencana, COALESCE(c.nama, 'Nasabah') AS nama_customer, COALESCE(CAST(rd.id_produk AS TEXT), '') AS id_produk").
+		Joins("JOIN inquiry.tb_rencana r ON rd.id_rencana = r.id_rencana").
+		Joins("LEFT JOIN master.tb_customer c ON r.id_customer = c.id_customer").
+		Where("(LOWER(r.id_login) = LOWER(?) OR LOWER(r.assigned_sales) = LOWER(?))", userStr, userStr).
+		Where("rd.id_hslaktiv = 7 AND COALESCE(TRIM(rd.no_do), '') <> '' AND COALESCE(rd.status, 1) <> 0").
+		Where("rd.tgl_rencana BETWEEN ? AND ?", tgl1Str, tgl2Str).
+		Order("rd.tgl_rencana DESC, rd.id_rencana_det DESC").
+		Limit(20).
+		Scan(&seladaRows).Error
 
-	// 1. Primary source: insentive.log_daily_incentive in Selada (matching M_incentive::get_live_incentive_feed)
-	if config.DBSelada != nil && len(salesKeys) > 0 {
+	pickDisplayTime := func(primary, fallback *time.Time) time.Time {
+		hasTime := func(t *time.Time) bool {
+			return t != nil && !t.IsZero() && (t.Hour() != 0 || t.Minute() != 0 || t.Second() != 0)
+		}
+		if hasTime(primary) {
+			return *primary
+		}
+		if hasTime(fallback) {
+			if primary != nil && !primary.IsZero() {
+				return time.Date(primary.Year(), primary.Month(), primary.Day(), fallback.Hour(), fallback.Minute(), fallback.Second(), 0, primary.Location())
+			}
+			return *fallback
+		}
+		if primary != nil && !primary.IsZero() {
+			return *primary
+		}
+		if fallback != nil && !fallback.IsZero() {
+			return *fallback
+		}
+		return time.Now()
+	}
+	formatFeedDate := func(dt time.Time) string {
+		if dt.Hour() == 0 && dt.Minute() == 0 && dt.Second() == 0 {
+			return dt.Format("02 Jan 2006")
+		}
+		return dt.Format("02 Jan 2006, 15:04") + " WIB"
+	}
+
+	if len(seladaRows) == 0 {
+		// Fallback to insentive.log_daily_incentive when tb_rencana_det has no SBG rows
 		type dailyLogRow struct {
 			NoSBG           string     `gorm:"column:no_sbg"`
-			TglTrx          string     `gorm:"column:tgl_trx"`
 			TglSopigaPro    *time.Time `gorm:"column:tglsopigapro"`
 			TglSelada       *time.Time `gorm:"column:tglselada"`
 			CreatedAt       *time.Time `gorm:"column:created_at"`
@@ -2111,28 +2184,18 @@ func fetchLiveFeeds(userStr string, validNumericIDs []int, tgl1Str, tgl2Str stri
 			ProductID       int        `gorm:"column:product_id"`
 			IsBonus         int        `gorm:"column:is_bonus"`
 		}
-		var rows []dailyLogRow
+		var logRows []dailyLogRow
 		_ = config.DBSelada.Table("insentive.log_daily_incentive").
-			Select("COALESCE(no_sbg, '') AS no_sbg, COALESCE(tgl_trx, '') AS tgl_trx, tglsopigapro, tglselada, created_at, COALESCE(jenis_trx, 'Gadai SBG') AS jenis_trx, COALESCE(nama_customer, 'Nasabah') AS nama_customer, COALESCE(nominal_pinjaman, 0) AS nominal_pinjaman, COALESCE(poin, 0) AS poin, COALESCE(potensi_insentif, 0) AS potensi_insentif, COALESCE(product_id, 1) AS product_id, COALESCE(is_bonus, 0) AS is_bonus").
-			Where("(LOWER(COALESCE(sales_id, '')) IN ? OR LOWER(COALESCE(user_login, '')) IN ?)", salesKeys, salesKeys).
+			Select("COALESCE(no_sbg, '') AS no_sbg, tglsopigapro, tglselada, created_at, COALESCE(jenis_trx, 'Gadai SBG') AS jenis_trx, COALESCE(nama_customer, 'Nasabah') AS nama_customer, COALESCE(nominal_pinjaman, 0) AS nominal_pinjaman, COALESCE(poin, 0) AS poin, COALESCE(potensi_insentif, 0) AS potensi_insentif, COALESCE(product_id, 1) AS product_id, COALESCE(is_bonus, 0) AS is_bonus").
+			Where("(LOWER(COALESCE(user_login, '')) = LOWER(?) OR LOWER(COALESCE(sales_id, '')) = LOWER(?))", userStr, userStr).
 			Where("COALESCE(tglselada, tglsopigapro, created_at) BETWEEN ? AND ?", tgl1Str, tgl2Str).
 			Order("COALESCE(tglselada, tglsopigapro, created_at) DESC, id DESC").
 			Limit(20).
-			Scan(&rows).Error
+			Scan(&logRows).Error
 
-		for _, r := range rows {
-			var dt time.Time
-			switch {
-			case r.TglSelada != nil && !r.TglSelada.IsZero():
-				dt = *r.TglSelada
-			case r.TglSopigaPro != nil && !r.TglSopigaPro.IsZero():
-				dt = *r.TglSopigaPro
-			case r.CreatedAt != nil && !r.CreatedAt.IsZero():
-				dt = *r.CreatedAt
-			default:
-				dt = time.Now()
-			}
-
+		hasBonusInLog := false
+		for _, r := range logRows {
+			dt := pickDisplayTime(r.TglSelada, pickTimePtr(r.TglSopigaPro, r.CreatedAt))
 			isNonEmas := r.ProductID == 2 || r.ProductID == 3 || strings.Contains(strings.ToLower(r.JenisTrx), "elektronik") || strings.Contains(strings.ToLower(r.JenisTrx), "non")
 			iconText := "AU"
 			if isNonEmas {
@@ -2140,17 +2203,16 @@ func fetchLiveFeeds(userStr string, validNumericIDs []int, tgl1Str, tgl2Str stri
 			}
 			isBonus := r.IsBonus != 0
 			if isBonus {
-				hasBonusInFeeds = true
+				hasBonusInLog = true
 			}
 			subText := fmt.Sprintf("%.1f Poin • Pinjaman Rp %s", r.Poin, formatDotNumber(int64(r.NominalPinjaman)))
 			if isBonus {
 				subText = "Bonus Pencapaian"
 			}
-
 			feeds = append(feeds, gin.H{
 				"id":          r.NoSBG,
 				"code":        r.NoSBG,
-				"date":        dt.Format("02 Jan 2006, 15:04"),
+				"date":        formatFeedDate(dt),
 				"type":        r.JenisTrx,
 				"customer":    r.NamaCustomer,
 				"amount":      math.Round(r.PotensiInsentif),
@@ -2161,144 +2223,184 @@ func fetchLiveFeeds(userStr string, validNumericIDs []int, tgl1Str, tgl2Str stri
 				"is_bonus":    isBonus,
 			})
 		}
+		if hasBonusInLog {
+			return feeds
+		}
+		return prependAchievementBonuses(feeds, gramasiEmas, nonemas)
 	}
 
-	// 2. Fallback to Sopiga Pro (gadai.transactions) when log_daily_incentive has no rows
-	if len(feeds) == 0 && config.DBPostgres != nil && len(validNumericIDs) > 0 {
-		type sopigaRow struct {
-			DocNo           string     `gorm:"column:doc_no"`
-			SubmissionDate  *time.Time `gorm:"column:submission_date"`
-			CreatedAt       *time.Time `gorm:"column:created_at"`
-			RequestedLoan   float64    `gorm:"column:requested_loan"`
-			AdminCostAmount float64    `gorm:"column:admin_cost_amount"`
-			OfferingName    string     `gorm:"column:offering_name"`
-			ProductID       int        `gorm:"column:product_id"`
-			CustomerName    string     `gorm:"column:full_name"`
+	docByKey := make(map[string]sopigaRow)
+	if config.DBPostgres != nil {
+		docNos := make([]string, 0, len(seladaRows))
+		for _, sr := range seladaRows {
+			docNos = append(docNos, sr.NoDO)
 		}
-		var trxList []sopigaRow
+		var matchedRows []sopigaRow
 		_ = config.DBPostgres.Table("gadai.transactions t").
-			Select("t.doc_no, t.submission_date, t.created_at, COALESCE(t.requested_loan, 0) AS requested_loan, COALESCE(t.admin_cost_amount, 0) AS admin_cost_amount, COALESCE(o.offering_name, '') AS offering_name, COALESCE(o.product_id, 1) AS product_id, COALESCE(c.full_name, 'Nasabah') AS full_name").
+			Select("TRIM(t.doc_no) AS doc_no, t.submission_date, t.created_at, COALESCE(t.requested_loan, 0) AS requested_loan, COALESCE(t.admin_cost_amount, 0) AS admin_cost_amount, COALESCE(o.offering_name, '') AS offering_name, COALESCE(o.product_id, 1) AS product_id, COALESCE(c.full_name, 'Nasabah') AS full_name").
 			Joins("LEFT JOIN product.product_offerings o ON t.offering_id = o.offering_id").
 			Joins("LEFT JOIN customer.customers c ON t.customer_id = c.customer_id").
-			Where("t.sales_employee_id IN ?", validNumericIDs).
-			Where("t.application_status IN ('NEW', 'ADO', 'REO')").
-			Where("t.loan_status IN ('ACTIVE', 'REDEEM', 'LUNAS', 'EXTEND')").
-			Where("COALESCE(t.submission_date, t.created_at) BETWEEN ? AND ?", tgl1Str, tgl2Str).
-			Order("COALESCE(t.submission_date, t.created_at) DESC").
-			Limit(20).
-			Scan(&trxList).Error
-
-		for _, td := range trxList {
-			var dt time.Time
-			if td.SubmissionDate != nil && !td.SubmissionDate.IsZero() {
-				dt = *td.SubmissionDate
-			} else if td.CreatedAt != nil && !td.CreatedAt.IsZero() {
-				dt = *td.CreatedAt
-			} else {
-				dt = time.Now()
-			}
-
-			isNonEmas := td.ProductID == 2 || td.ProductID == 3
-			divisor := 15000000.0
-			iconText := "AU"
-			offeringType := td.OfferingName
-			if isNonEmas {
-				divisor = 2000000.0
-				iconText = "EL"
-				if offeringType == "" {
-					offeringType = "Elektronik"
-				}
-			} else if offeringType == "" {
-				offeringType = "Emas"
-			}
-
-			poin := td.RequestedLoan / divisor
-			potensi := (td.AdminCostAmount * 0.45) * rateForIncentive
-
-			feeds = append(feeds, gin.H{
-				"id":          td.DocNo,
-				"code":        td.DocNo,
-				"date":        dt.Format("02 Jan 2006, 15:04"),
-				"type":        offeringType,
-				"customer":    td.CustomerName,
-				"amount":      math.Round(potensi),
-				"poin":        math.Round(poin*100) / 100,
-				"sub":         fmt.Sprintf("%.1f Poin • Pinjaman Rp %s", poin, formatDotNumber(int64(td.RequestedLoan))),
-				"loan_amount": td.RequestedLoan,
-				"iconText":    iconText,
-				"is_bonus":    false,
-			})
+			Where("TRIM(t.doc_no) IN ?", docNos).
+			Scan(&matchedRows).Error
+		for _, mr := range matchedRows {
+			docByKey[strings.ToUpper(strings.TrimSpace(mr.DocNo))] = mr
 		}
 	}
 
-	// 3. Prepend achievement bonuses when reached (matching M_incentive::fetch_sopigapro_incentive_feed)
-	if !hasBonusInFeeds {
-		todayLabel := time.Now().Format("02 Jan 2006")
-		var bonusItems []gin.H
-		if nonemas >= 50000000 {
-			bonusItems = append(bonusItems, gin.H{
-				"id":          "BONUS-NONEMAS-50M",
-				"code":        "BONUS-NONEMAS-50M",
-				"date":        todayLabel,
-				"type":        "Bonus Non-Emas (50Jt+)",
-				"customer":    "Bonus Pencapaian",
-				"amount":      500000,
-				"poin":        0,
-				"sub":         "Bonus Pencapaian",
-				"loan_amount": 0,
-				"iconText":    "EL",
-				"is_bonus":    true,
-			})
+	seenDocNos := make(map[string]bool)
+	for _, sr := range seladaRows {
+		key := strings.ToUpper(strings.TrimSpace(sr.NoDO))
+		if key == "" || seenDocNos[key] {
+			continue
 		}
-		switch {
-		case gramasiEmas >= 1000.1:
-			bonusItems = append(bonusItems, gin.H{
-				"id":          "BONUS-EMAS-1000.1G",
-				"code":        "BONUS-EMAS-1000.1G",
-				"date":        todayLabel,
-				"type":        "Bonus Gramasi Emas (1000.1g+)",
-				"customer":    "Bonus Pencapaian",
-				"amount":      3500000,
-				"poin":        0,
-				"sub":         "Bonus Pencapaian",
-				"loan_amount": 0,
-				"iconText":    "AU",
-				"is_bonus":    true,
-			})
-		case gramasiEmas >= 500.1:
-			bonusItems = append(bonusItems, gin.H{
-				"id":          "BONUS-EMAS-500.1G",
-				"code":        "BONUS-EMAS-500.1G",
-				"date":        todayLabel,
-				"type":        "Bonus Gramasi Emas (500.1g+)",
-				"customer":    "Bonus Pencapaian",
-				"amount":      2000000,
-				"poin":        0,
-				"sub":         "Bonus Pencapaian",
-				"loan_amount": 0,
-				"iconText":    "AU",
-				"is_bonus":    true,
-			})
-		case gramasiEmas >= 300.1:
-			bonusItems = append(bonusItems, gin.H{
-				"id":          "BONUS-EMAS-300.1G",
-				"code":        "BONUS-EMAS-300.1G",
-				"date":        todayLabel,
-				"type":        "Bonus Gramasi Emas (300.1g+)",
-				"customer":    "Bonus Pencapaian",
-				"amount":      1000000,
-				"poin":        0,
-				"sub":         "Bonus Pencapaian",
-				"loan_amount": 0,
-				"iconText":    "AU",
-				"is_bonus":    true,
-			})
+		seenDocNos[key] = true
+
+		dt := time.Now()
+		if sr.TglRencana != nil && !sr.TglRencana.IsZero() {
+			dt = *sr.TglRencana
 		}
-		if len(bonusItems) > 0 {
-			feeds = append(bonusItems, feeds...)
+
+		offeringType := ""
+		customerName := sr.NamaCustomer
+		productID := 1
+		if sr.IDProduk == "2" || sr.IDProduk == "3" {
+			productID = 2
 		}
+		requestedLoan := 0.0
+		adminCost := 0.0
+
+		if mr, ok := docByKey[key]; ok {
+			dt = pickDisplayTime(sr.TglRencana, mr.CreatedAt)
+			if sr.TglRencana == nil || sr.TglRencana.IsZero() {
+				dt = pickDisplayTime(mr.SubmissionDate, mr.CreatedAt)
+			} else if dt.Hour() == 0 && dt.Minute() == 0 && dt.Second() == 0 {
+				dt = pickDisplayTime(sr.TglRencana, mr.CreatedAt)
+			}
+			offeringType = mr.OfferingName
+			if strings.TrimSpace(mr.CustomerName) != "" && mr.CustomerName != "Nasabah" {
+				customerName = mr.CustomerName
+			}
+			productID = mr.ProductID
+			requestedLoan = mr.RequestedLoan
+			adminCost = mr.AdminCostAmount
+		} else {
+			dt = pickDisplayTime(sr.TglRencana, nil)
+		}
+
+		isNonEmas := productID == 2 || productID == 3 ||
+			strings.Contains(strings.ToLower(offeringType), "elektronik") ||
+			strings.Contains(strings.ToLower(offeringType), "non")
+		divisor := 15000000.0
+		iconText := "AU"
+		if isNonEmas {
+			divisor = 2000000.0
+			iconText = "EL"
+			if offeringType == "" {
+				offeringType = "Elektronik"
+			}
+		} else if offeringType == "" {
+			offeringType = "Emas"
+		}
+		if strings.TrimSpace(customerName) == "" {
+			customerName = "Nasabah"
+		}
+
+		poin := requestedLoan / divisor
+		potensi := (adminCost * 0.45) * rateForIncentive
+
+		feeds = append(feeds, gin.H{
+			"id":          sr.NoDO,
+			"code":        sr.NoDO,
+			"date":        formatFeedDate(dt),
+			"type":        offeringType,
+			"customer":    customerName,
+			"amount":      math.Round(potensi),
+			"poin":        math.Round(poin*100) / 100,
+			"sub":         fmt.Sprintf("%.1f Poin • Pinjaman Rp %s", poin, formatDotNumber(int64(requestedLoan))),
+			"loan_amount": requestedLoan,
+			"iconText":    iconText,
+			"is_bonus":    false,
+		})
 	}
 
+	return prependAchievementBonuses(feeds, gramasiEmas, nonemas)
+}
+
+func pickTimePtr(a, b *time.Time) *time.Time {
+	if a != nil && !a.IsZero() && (a.Hour() != 0 || a.Minute() != 0 || a.Second() != 0) {
+		return a
+	}
+	if b != nil && !b.IsZero() {
+		return b
+	}
+	return a
+}
+
+func prependAchievementBonuses(feeds []gin.H, gramasiEmas, nonemas float64) []gin.H {
+	todayLabel := time.Now().Format("02 Jan 2006")
+	var bonusItems []gin.H
+	if nonemas >= 50000000 {
+		bonusItems = append(bonusItems, gin.H{
+			"id":          "BONUS-NONEMAS-50M",
+			"code":        "BONUS-NONEMAS-50M",
+			"date":        todayLabel,
+			"type":        "Bonus Non-Emas (50Jt+)",
+			"customer":    "Bonus Pencapaian",
+			"amount":      500000,
+			"poin":        0,
+			"sub":         "Bonus Pencapaian",
+			"loan_amount": 0,
+			"iconText":    "EL",
+			"is_bonus":    true,
+		})
+	}
+	switch {
+	case gramasiEmas >= 1000.1:
+		bonusItems = append(bonusItems, gin.H{
+			"id":          "BONUS-EMAS-1000.1G",
+			"code":        "BONUS-EMAS-1000.1G",
+			"date":        todayLabel,
+			"type":        "Bonus Gramasi Emas (1000.1g+)",
+			"customer":    "Bonus Pencapaian",
+			"amount":      3500000,
+			"poin":        0,
+			"sub":         "Bonus Pencapaian",
+			"loan_amount": 0,
+			"iconText":    "AU",
+			"is_bonus":    true,
+		})
+	case gramasiEmas >= 500.1:
+		bonusItems = append(bonusItems, gin.H{
+			"id":          "BONUS-EMAS-500.1G",
+			"code":        "BONUS-EMAS-500.1G",
+			"date":        todayLabel,
+			"type":        "Bonus Gramasi Emas (500.1g+)",
+			"customer":    "Bonus Pencapaian",
+			"amount":      2000000,
+			"poin":        0,
+			"sub":         "Bonus Pencapaian",
+			"loan_amount": 0,
+			"iconText":    "AU",
+			"is_bonus":    true,
+		})
+	case gramasiEmas >= 300.1:
+		bonusItems = append(bonusItems, gin.H{
+			"id":          "BONUS-EMAS-300.1G",
+			"code":        "BONUS-EMAS-300.1G",
+			"date":        todayLabel,
+			"type":        "Bonus Gramasi Emas (300.1g+)",
+			"customer":    "Bonus Pencapaian",
+			"amount":      1000000,
+			"poin":        0,
+			"sub":         "Bonus Pencapaian",
+			"loan_amount": 0,
+			"iconText":    "AU",
+			"is_bonus":    true,
+		})
+	}
+	if len(bonusItems) > 0 {
+		return append(bonusItems, feeds...)
+	}
 	return feeds
 }
 

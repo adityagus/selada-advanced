@@ -28,6 +28,7 @@ type LogDailyIncentive struct {
 	AppliedRate       float64   `gorm:"column:applied_rate" json:"applied_rate"`
 	BonusGramasi      float64   `gorm:"column:bonus_gramasi" json:"bonus_gramasi"`
 	BonusElektronik   float64   `gorm:"column:bonus_elektronik" json:"bonus_elektronik"`
+	IsBonus           int       `gorm:"column:is_bonus" json:"is_bonus"`
 	EstimasiInsentif  float64   `gorm:"column:estimasi_insentif" json:"estimasi_insentif"`
 	TotalTakeHome     float64   `gorm:"column:total_take_home" json:"total_take_home"`
 	CreatedAt         time.Time `gorm:"column:created_at" json:"created_at"`

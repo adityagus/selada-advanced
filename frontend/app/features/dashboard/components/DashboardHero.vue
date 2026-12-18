@@ -485,7 +485,7 @@ onUnmounted(() => {
 
 const formatNum = (val?: number) => {
   if (!val && val !== 0) return '0'
-  return new Intl.NumberFormat('id-ID').format(val)
+  return new Intl.NumberFormat('id-ID').format(Math.ceil(val))
 }
 </script>
 

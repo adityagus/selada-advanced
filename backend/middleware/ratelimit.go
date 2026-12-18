@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
 	"sync"
@@ -22,6 +23,7 @@ func LoginRateLimitMiddleware(maxAttempts int, window time.Duration) gin.Handler
 	)
 
 	return func(c *gin.Context) {
+		fmt.Println("ini isi nya apa", c)
 		ip := c.ClientIP()
 		now := time.Now()
 
