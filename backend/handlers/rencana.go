@@ -454,6 +454,25 @@ func resolveCityCode(kdKota, kota string) string {
 	return code
 }
 
+// resolveMasterID resolves a master option (ID, code, or name) to its numeric ID string in selada_dev.
+func resolveMasterID(db *gorm.DB, tableName, raw string) string {
+	val := normalizeMasterScalar(raw)
+	if val == "" || numericIDRegex.MatchString(val) || db == nil {
+		return val
+	}
+	var id int
+	err := db.Table(tableName).
+		Select("id").
+		Where("LOWER(TRIM(name)) = LOWER(?) OR LOWER(TRIM(code)) = LOWER(?)", val, val).
+		Order("COALESCE(is_active, true) DESC, id DESC").
+		Limit(1).
+		Scan(&id).Error
+	if err == nil && id > 0 {
+		return strconv.Itoa(id)
+	}
+	return val
+}
+
 func normalizeSecurityStatusCustomer(tujuan, statusCustomer string) string {
 	tLower := strings.ToLower(strings.TrimSpace(tujuan))
 	if strings.Contains(tLower, "pelunasan") || strings.Contains(tLower, "perpanjang") {
@@ -616,12 +635,12 @@ func InputRencanaHandler(c *gin.Context) {
 
 		kotaCode := resolveCityCode(req.KdKota, req.Kota)
 
-		soaValue := normalizeMasterScalar(req.SOA)
+		soaValue := resolveMasterID(config.DBSelada, "master.application_sources", req.SOA)
 		if soaValue == "" {
-			soaValue = normalizeMasterScalar(req.SumberCust)
+			soaValue = resolveMasterID(config.DBSelada, "master.application_sources", req.SumberCust)
 		}
-		aktifitasValue := normalizeMasterScalar(req.Aktifitas)
-		jenisValue := normalizeMasterScalar(req.JenisAplikasi)
+		aktifitasValue := resolveMasterID(config.DBSelada, "master.reference_sources", req.Aktifitas)
+		jenisValue := resolveMasterID(config.DBSelada, "master.application_types", req.JenisAplikasi)
 		tujuanValue := strings.TrimSpace(req.Tujuan)
 		statusCustValue := normalizeSecurityStatusCustomer(tujuanValue, req.StatusCustomer)
 
@@ -676,8 +695,8 @@ func InputRencanaHandler(c *gin.Context) {
 		if kotaCode != "" {
 			updateMap["kota"] = kotaCode
 		}
-		aktifitasValue := normalizeMasterScalar(req.Aktifitas)
-		jenisValue := normalizeMasterScalar(req.JenisAplikasi)
+		aktifitasValue := resolveMasterID(config.DBSelada, "master.reference_sources", req.Aktifitas)
+		jenisValue := resolveMasterID(config.DBSelada, "master.application_types", req.JenisAplikasi)
 		if aktifitasValue != "" {
 			updateMap["aktivitas"] = aktifitasValue
 		}
@@ -714,12 +733,12 @@ func InputRencanaHandler(c *gin.Context) {
 		}
 	}
 
-	soaValue := normalizeMasterScalar(req.SOA)
+	soaValue := resolveMasterID(config.DBSelada, "master.application_sources", req.SOA)
 	if soaValue == "" {
-		soaValue = normalizeMasterScalar(req.SumberCust)
+		soaValue = resolveMasterID(config.DBSelada, "master.application_sources", req.SumberCust)
 	}
-	aktifitasValue := normalizeMasterScalar(req.Aktifitas)
-	jenisValue := normalizeMasterScalar(req.JenisAplikasi)
+	aktifitasValue := resolveMasterID(config.DBSelada, "master.reference_sources", req.Aktifitas)
+	jenisValue := resolveMasterID(config.DBSelada, "master.application_types", req.JenisAplikasi)
 	tujuanValue := strings.TrimSpace(req.Tujuan)
 	statusCustValue := normalizeSecurityStatusCustomer(tujuanValue, req.StatusCustomer)
 	assignedSalesValue := strings.TrimSpace(req.AssignedSales)

@@ -171,8 +171,13 @@ func LoginHandler(c *gin.Context) {
 		}
 	}
 
-	// Fallback lookup for branchName if still empty
-	if branchName == "" {
+	branchInfo := ResolveUserBranchInfo(user.Username, user.IDCabang)
+	if branchInfo.POSCabang != "" {
+		user.IDCabang = branchInfo.POSCabang
+	}
+	if branchInfo.POSBranchName != "" {
+		branchName = branchInfo.POSBranchName
+	} else if branchName == "" {
 		branchName = ResolveBranchName(user.IDCabang, user.Username)
 	}
 
@@ -198,12 +203,15 @@ func LoginHandler(c *gin.Context) {
 	isReview := user.IDJabatan == 4 || user.IDJabatan == 21 || user.IDJabatan == 74
 
 	c.JSON(http.StatusOK, gin.H{
-		"token":         token,
-		"username":      user.Username,
-		"nama":          user.Nama,
-		"cabang":        user.IDCabang,
-		"branch_name":   branchName,
-		"fk_user":       fkUser,
+		"token":              token,
+		"username":           user.Username,
+		"nama":               user.Nama,
+		"cabang":             user.IDCabang,
+		"cabang_pos":         branchInfo.POSCabang,
+		"branch_name":        branchName,
+		"sopiga_branch_id":   branchInfo.SopigaBranchID,
+		"sopiga_branch_code": branchInfo.SopigaBranchCode,
+		"fk_user":            fkUser,
 		"employee_id":   employeeID,
 		"employee_code": employeeCode,
 		"id_jabatan":    user.IDJabatan,
@@ -216,6 +224,105 @@ func LoginHandler(c *gin.Context) {
 // LogoutHandler handles POST /api/logout
 func LogoutHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Logout berhasil"})
+}
+
+// UserBranchInfo separates POS branch metadata (for bio/display) from Sopiga Pro branch codes (for transactions).
+type UserBranchInfo struct {
+	POSCabang        string
+	POSNickCabang    string
+	POSBranchName    string
+	SopigaBranchID   int
+	SopigaBranchCode string
+}
+
+// ResolveUserBranchInfo resolves both POS branch info and Sopiga Pro branch code/ID for a user.
+func ResolveUserBranchInfo(username, posCabangHint string) UserBranchInfo {
+	info := UserBranchInfo{POSCabang: strings.TrimSpace(posCabangHint)}
+
+	if config.DBMysqlPos == nil {
+		config.ConnectMySQLPos()
+	}
+	if config.DBMysqlPos != nil {
+		if info.POSCabang == "" && strings.TrimSpace(username) != "" {
+			var uc string
+			_ = config.DBMysqlPos.Table("tbl_user").
+				Select("COALESCE(CAST(id_cabang AS CHAR), '')").
+				Where("LOWER(username) = LOWER(?)", username).
+				Limit(1).
+				Scan(&uc).Error
+			info.POSCabang = strings.TrimSpace(uc)
+		}
+		if info.POSCabang != "" {
+			var cab struct {
+				IDCabang   string `gorm:"column:id_cabang"`
+				NickCabang string `gorm:"column:nick_cabang"`
+				NmCabang   string `gorm:"column:nm_cabang"`
+			}
+			if err := config.DBMysqlPos.Table("mst_cabang").
+				Select("COALESCE(CAST(id_cabang AS CHAR), '') AS id_cabang, COALESCE(nick_cabang, '') AS nick_cabang, COALESCE(nm_cabang, '') AS nm_cabang").
+				Where("CAST(id_cabang AS CHAR) = ? OR UPPER(nick_cabang) = UPPER(?)", info.POSCabang, info.POSCabang).
+				Limit(1).
+				Scan(&cab).Error; err == nil {
+				if cab.IDCabang != "" {
+					info.POSCabang = strings.TrimSpace(cab.IDCabang)
+				}
+				info.POSNickCabang = strings.TrimSpace(cab.NickCabang)
+				info.POSBranchName = strings.TrimSpace(cab.NmCabang)
+			}
+		}
+	}
+
+	if config.DBPostgres != nil {
+		if strings.TrimSpace(username) != "" {
+			var pgRow struct {
+				BranchID   int    `gorm:"column:branch_id"`
+				BranchCode string `gorm:"column:branch_code"`
+				BranchName string `gorm:"column:branch_name"`
+			}
+			if err := config.DBPostgres.Table("auth.users u").
+				Select("COALESCE(b.branch_id, 0) AS branch_id, COALESCE(b.branch_code, '') AS branch_code, COALESCE(b.branch_name, '') AS branch_name").
+				Joins("LEFT JOIN master.employee e ON e.employee_id = u.employee_id").
+				Joins("LEFT JOIN master.branch b ON e.branch_id = b.branch_id").
+				Where("LOWER(u.username) = LOWER(?)", username).
+				Limit(1).
+				Scan(&pgRow).Error; err == nil && (pgRow.BranchID > 0 || pgRow.BranchCode != "") {
+				info.SopigaBranchID = pgRow.BranchID
+				info.SopigaBranchCode = strings.TrimSpace(pgRow.BranchCode)
+				if info.POSBranchName == "" {
+					info.POSBranchName = strings.TrimSpace(pgRow.BranchName)
+				}
+				return info
+			}
+		}
+
+		// Fallback: map POS branch name / nick_cabang / id_cabang to Sopiga Pro master.branch
+		var candidates []string
+		for _, v := range []string{info.POSNickCabang, info.POSCabang} {
+			if strings.TrimSpace(v) != "" {
+				candidates = append(candidates, strings.ToUpper(strings.TrimSpace(v)))
+			}
+		}
+		var pgBranch struct {
+			BranchID   int    `gorm:"column:branch_id"`
+			BranchCode string `gorm:"column:branch_code"`
+		}
+		q := config.DBPostgres.Table("master.branch").Select("branch_id, COALESCE(branch_code, '') AS branch_code")
+		if info.POSBranchName != "" && len(candidates) > 0 {
+			q = q.Where("LOWER(TRIM(branch_name)) = LOWER(?) OR UPPER(TRIM(branch_code)) IN ?", info.POSBranchName, candidates)
+		} else if info.POSBranchName != "" {
+			q = q.Where("LOWER(TRIM(branch_name)) = LOWER(?)", info.POSBranchName)
+		} else if len(candidates) > 0 {
+			q = q.Where("UPPER(TRIM(branch_code)) IN ?", candidates)
+		}
+		if info.POSBranchName != "" || len(candidates) > 0 {
+			if err := q.Limit(1).Scan(&pgBranch).Error; err == nil && (pgBranch.BranchID > 0 || pgBranch.BranchCode != "") {
+				info.SopigaBranchID = pgBranch.BranchID
+				info.SopigaBranchCode = strings.TrimSpace(pgBranch.BranchCode)
+			}
+		}
+	}
+
+	return info
 }
 
 // ResolveBranchName resolves the textual branch name from MySQL POS (mst_cabang) or Postgres master.branch

@@ -1,7 +1,7 @@
 <template>
   <div class="loading-screen">
     <div class="spinner"></div>
-    <p>Loading Selada V2...</p>
+    <p>Loading Selada...</p>
   </div>
 </template>
 

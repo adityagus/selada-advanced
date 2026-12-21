@@ -9,7 +9,9 @@ import (
 
 type Repository interface {
 	FindReferenceSources(ctx context.Context) ([]ReferenceSource, error)
+	FindAllReferenceSources(ctx context.Context) ([]ReferenceSource, error)
 	FindApplicationSources(ctx context.Context) ([]ApplicationSource, error)
+	FindAllApplicationSources(ctx context.Context) ([]ApplicationSource, error)
 	FindApplicationTypes(ctx context.Context) ([]ApplicationType, error)
 }
 
@@ -42,7 +44,7 @@ func (r *repository) detectSoaFKColumn(ctx context.Context, db *gorm.DB, tableNa
 	return col
 }
 
-func (r *repository) FindReferenceSources(ctx context.Context) ([]ReferenceSource, error) {
+func (r *repository) findReferenceSources(ctx context.Context, activeOnly bool) ([]ReferenceSource, error) {
 	if r.dbSelada == nil {
 		return nil, fmt.Errorf("selada database is not initialized")
 	}
@@ -53,44 +55,62 @@ func (r *repository) FindReferenceSources(ctx context.Context) ([]ReferenceSourc
 	}
 
 	var sources []ReferenceSource
-	err := r.dbSelada.WithContext(ctx).
+	q := r.dbSelada.WithContext(ctx).
 		Table("master.reference_sources").
-		Select(selectCols).
-		Where("COALESCE(is_active, true) = ?", true).
-		Order("name ASC").
-		Find(&sources).Error
+		Select(selectCols)
+	if activeOnly {
+		q = q.Where("COALESCE(is_active, true) = ?", true)
+	}
+	err := q.Order("name ASC").Find(&sources).Error
 
 	return sources, err
 }
 
-func (r *repository) FindApplicationSources(ctx context.Context) ([]ApplicationSource, error) {
+func (r *repository) FindReferenceSources(ctx context.Context) ([]ReferenceSource, error) {
+	return r.findReferenceSources(ctx, true)
+}
+
+func (r *repository) FindAllReferenceSources(ctx context.Context) ([]ReferenceSource, error) {
+	return r.findReferenceSources(ctx, false)
+}
+
+func (r *repository) findApplicationSources(ctx context.Context, activeOnly bool) ([]ApplicationSource, error) {
 	if r.dbSelada == nil {
 		return nil, fmt.Errorf("selada database is not initialized")
 	}
 
 	var sources []ApplicationSource
-	err := r.dbSelada.WithContext(ctx).
+	q := r.dbSelada.WithContext(ctx).
 		Table("master.application_sources").
-		Select("id, code, name, COALESCE(is_active, true) AS is_active").
-		Where("COALESCE(is_active, true) = ?", true).
-		Order("name ASC").
-		Find(&sources).Error
+		Select("id, code, name, COALESCE(is_active, true) AS is_active")
+	if activeOnly {
+		q = q.Where("COALESCE(is_active, true) = ?", true)
+	}
+	err := q.Order("name ASC").Find(&sources).Error
 
 	return sources, err
 }
 
+func (r *repository) FindApplicationSources(ctx context.Context) ([]ApplicationSource, error) {
+	return r.findApplicationSources(ctx, true)
+}
+
+func (r *repository) FindAllApplicationSources(ctx context.Context) ([]ApplicationSource, error) {
+	return r.findApplicationSources(ctx, false)
+}
+
 func (r *repository) FindApplicationTypes(ctx context.Context) ([]ApplicationType, error) {
-	if r.dbPG == nil {
-		return nil, fmt.Errorf("postgres database is not initialized")
+	if r.dbSelada == nil {
+		return nil, fmt.Errorf("selada database is not initialized")
 	}
 
 	selectCols := "id, code, name, COALESCE(is_active, true) AS is_active"
-	if fkCol := r.detectSoaFKColumn(ctx, r.dbPG, "application_types"); fkCol != "" {
+	if fkCol := r.detectSoaFKColumn(ctx, r.dbSelada, "application_types"); fkCol != "" {
 		selectCols += fmt.Sprintf(", %s AS application_source_id", fkCol)
 	}
 
 	var types []ApplicationType
-	err := r.dbPG.WithContext(ctx).
+	err := r.dbSelada.WithContext(ctx).
 		Table("master.application_types").
 		Select(selectCols).
 		Where("COALESCE(is_active, true) = ?", true).

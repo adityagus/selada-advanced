@@ -298,12 +298,8 @@ import { getAktifitasOptions, getJenisAplikasiOptions } from '~/utils/soa'
 import { useUserRole } from '~/composables/useUserRole'
 import {
   USE_NEW_SOA_AKTIFITAS_CONFIG,
-  SALES_DEFAULT_SOA,
-  SALES_AKTIFITAS_OPTIONS,
   SECURITY_TUJUAN_OPTIONS,
-  SECURITY_SOA_OPTIONS,
   SECURITY_STATUS_CUSTOMER_OPTIONS,
-  getSecurityAktifitasOptions,
   isSecurityStopTujuan,
   isSecurityStatusLockedAktif,
   resolveSecurityStatusCustomer,
@@ -431,7 +427,6 @@ const resolvedAktifitasList = computed(() =>
 )
 const resolvedJenisList = computed(() => (props.jenisList.length > 0 ? props.jenisList : localJenisList.value))
 
-const securityAktifitasOptions = computed(() => getSecurityAktifitasOptions(form.soa))
 const availableAktifitasOptions = computed(() =>
   getAktifitasOptions(form.soa, resolvedAktifitasList.value, resolvedSoaList.value)
 )
@@ -523,7 +518,7 @@ watch(
         const mktOpt = resolvedSoaList.value.find(
           (s: any) => String(s.name || s.nm_ref_cust || '').trim().toLowerCase() === 'marketing'
         )
-        form.soa = mktOpt ? String(mktOpt.id || mktOpt.code || mktOpt.name) : SALES_DEFAULT_SOA
+        form.soa = mktOpt ? String(mktOpt.id || mktOpt.code || mktOpt.name) : ''
       }
     }
   }

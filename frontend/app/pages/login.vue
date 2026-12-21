@@ -158,6 +158,8 @@ const tokenExpiry = useCookie('token_expiry', { maxAge: SESSION_MAX_AGE_SEC })
 const name = useCookie('user_name', { maxAge: SESSION_MAX_AGE_SEC })
 const branch = useCookie('user_branch', { maxAge: SESSION_MAX_AGE_SEC })
 const branchName = useCookie('user_branch_name', { maxAge: SESSION_MAX_AGE_SEC })
+const branchSopiga = useCookie('user_branch_sopiga', { maxAge: SESSION_MAX_AGE_SEC })
+const branchSopigaId = useCookie('user_branch_sopiga_id', { maxAge: SESSION_MAX_AGE_SEC })
 const fkUser = useCookie('fk_user', { maxAge: SESSION_MAX_AGE_SEC })
 const jabatanId = useCookie('user_jabatan_id', { maxAge: SESSION_MAX_AGE_SEC })
 const jabatanName = useCookie('user_jabatan_name', { maxAge: SESSION_MAX_AGE_SEC })
@@ -254,8 +256,10 @@ const handleLogin = async () => {
       tokenExpiry.value = String(expiryMs)
 
       name.value = data.nama || ''
-      branch.value = data.cabang || ''
+      branch.value = data.cabang_pos || data.cabang || ''
       branchName.value = data.branch_name || ''
+      branchSopiga.value = data.sopiga_branch_code || ''
+      branchSopigaId.value = String(data.sopiga_branch_id || '')
       fkUser.value = data.fk_user || ''
       jabatanId.value = String(data.id_jabatan || '')
       jabatanName.value = data.nm_jabatan || ''
@@ -272,12 +276,14 @@ const handleLogin = async () => {
         persistSession({
           auth_token: data.token,
           token_expiry: String(expiryMs),
-          user_name: String(data.nama),
-          user_branch: String(data.cabang),
-          user_branch_name: String(data.branch_name),
-          fk_user: String(data.fk_user),
-          user_jabatan_id: String(data.id_jabatan),
-          user_jabatan_name: String(data.nm_jabatan)
+          user_name: String(data.nama || ''),
+          user_branch: String(data.cabang_pos || data.cabang || ''),
+          user_branch_name: String(data.branch_name || ''),
+          user_branch_sopiga: String(data.sopiga_branch_code || ''),
+          user_branch_sopiga_id: String(data.sopiga_branch_id || ''),
+          fk_user: String(data.fk_user || ''),
+          user_jabatan_id: String(data.id_jabatan || ''),
+          user_jabatan_name: String(data.nm_jabatan || '')
         })
         window.location.replace('/dashboard')
       }

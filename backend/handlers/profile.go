@@ -93,7 +93,13 @@ func GetMyProfileHandler(c *gin.Context) {
 		}
 	}
 
-	if resolved := ResolveBranchName(cabang, username); resolved != "" {
+	branchInfo := ResolveUserBranchInfo(username, cabang)
+	if branchInfo.POSCabang != "" {
+		cabang = branchInfo.POSCabang
+	}
+	if branchInfo.POSBranchName != "" {
+		branchName = branchInfo.POSBranchName
+	} else if resolved := ResolveBranchName(cabang, username); resolved != "" {
 		branchName = resolved
 	}
 
@@ -114,12 +120,15 @@ func GetMyProfileHandler(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"username":     username,
-		"nama":         nama,
-		"display_name": profile.DisplayName,
-		"cabang":       cabang,
-		"branch_name":  branchName,
-		"id_jabatan":   idJabatan,
+		"username":           username,
+		"nama":               nama,
+		"display_name":       profile.DisplayName,
+		"cabang":             cabang,
+		"cabang_pos":         cabang,
+		"branch_name":        branchName,
+		"sopiga_branch_id":   branchInfo.SopigaBranchID,
+		"sopiga_branch_code": branchInfo.SopigaBranchCode,
+		"id_jabatan":         idJabatan,
 		"nm_jabatan":   nmJabatan,
 		"fk_user":      fkUser,
 		"employee_id":  profile.EmployeeID,

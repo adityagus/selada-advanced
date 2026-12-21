@@ -1655,17 +1655,11 @@ import { useUserRole } from "~/composables/useUserRole";
 import {
   USE_NEW_SOA_AKTIFITAS_CONFIG,
   ENABLE_ELEKTRONIK_JENIS_BARANG_FIRST,
-  SALES_DEFAULT_SOA,
-  SALES_AKTIFITAS_OPTIONS,
   SECURITY_TUJUAN_OPTIONS,
-  SECURITY_SOA_OPTIONS,
   SECURITY_STATUS_CUSTOMER_OPTIONS,
-  getSecurityAktifitasOptions,
   isSecurityStopTujuan,
   isSecurityStatusLockedAktif,
   resolveSecurityStatusCustomer,
-  resolveSecuritySoaValue,
-  resolveSecurityAktifitasValue,
 } from "~/utils/security";
 import {
   getAktifitasOptions,
@@ -1956,9 +1950,6 @@ const customerInfo = reactive({
   isLocked: false,
 });
 
-const securityCustomerAktifitasOptions = computed(() =>
-  getSecurityAktifitasOptions(customerInfo.soa),
-);
 const onSecurityTujuanChange = () => {
   customerInfo.statusCustomer = resolveSecurityStatusCustomer(
     customerInfo.tujuan,
@@ -2010,25 +2001,31 @@ const fetchDynamicSoaOptions = async () => {
           application_source_id: j.application_source_id ?? null,
         }));
       }
-      if (!isSecurity.value) {
-        if (customerInfo.soa) {
-          customerInfo.soa = resolveOptionValue(
-            customerInfo.soa,
-            dynamicSoaList.value,
-          );
+      if (!isSecurity.value && !customerInfo.soa && USE_NEW_SOA_AKTIFITAS_CONFIG) {
+        const mktOpt = dynamicSoaList.value.find(
+          (s: any) => String(s.name || s.nm_ref_cust || "").trim().toLowerCase() === "marketing",
+        );
+        if (mktOpt) {
+          customerInfo.soa = String(mktOpt.id || mktOpt.code || mktOpt.name);
         }
-        if (customerInfo.aktifitas) {
-          customerInfo.aktifitas = resolveOptionValue(
-            customerInfo.aktifitas,
-            dynamicAktifitasList.value,
-          );
-        }
-        if (customerInfo.jenisAplikasi) {
-          customerInfo.jenisAplikasi = resolveOptionValue(
-            customerInfo.jenisAplikasi,
-            dynamicJenisList.value,
-          );
-        }
+      }
+      if (customerInfo.soa) {
+        customerInfo.soa = resolveOptionValue(
+          customerInfo.soa,
+          dynamicSoaList.value,
+        );
+      }
+      if (customerInfo.aktifitas) {
+        customerInfo.aktifitas = resolveOptionValue(
+          customerInfo.aktifitas,
+          dynamicAktifitasList.value,
+        );
+      }
+      if (!isSecurity.value && customerInfo.jenisAplikasi) {
+        customerInfo.jenisAplikasi = resolveOptionValue(
+          customerInfo.jenisAplikasi,
+          dynamicJenisList.value,
+        );
       }
     }
   } catch (e) {
@@ -2320,9 +2317,6 @@ const removeBarangFoto = () => {
 };
 
 onMounted(() => {
-  if (!isSecurity.value && USE_NEW_SOA_AKTIFITAS_CONFIG && !customerInfo.soa) {
-    customerInfo.soa = SALES_DEFAULT_SOA;
-  }
   fetchProductOfferings();
   fetchEmasDb();
   fetchElekJenisBarang();
@@ -2501,7 +2495,7 @@ watch(
           );
           customerInfo.soa = mktOpt
             ? String(mktOpt.id || mktOpt.code || mktOpt.name)
-            : resolveOptionValue(SALES_DEFAULT_SOA, dynamicSoaList.value);
+            : resolveOptionValue(details.soa, dynamicSoaList.value);
         } else {
           customerInfo.soa = resolveOptionValue(details.soa, dynamicSoaList.value);
         }

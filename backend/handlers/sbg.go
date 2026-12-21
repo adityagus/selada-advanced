@@ -261,24 +261,23 @@ func GetSbgListHandler(c *gin.Context) {
 
 	userStr := strings.TrimSpace(c.GetString("username"))
 	if isSecurityUser(c) {
-		branchCode := strings.TrimSpace(c.GetString("id_cabang"))
-		if branchCode == "" && userStr != "" {
-			var resolvedBranch string
-			_ = config.DBPostgres.Table("auth.users u").
-				Select("COALESCE(b.branch_code, '')").
-				Joins("LEFT JOIN master.employee e ON e.user_id = u.user_id").
-				Joins("LEFT JOIN master.branch b ON b.branch_id = e.branch_id").
-				Where("LOWER(u.username) = LOWER(?)", userStr).
-				Limit(1).
-				Scan(&resolvedBranch).Error
-			branchCode = strings.TrimSpace(resolvedBranch)
+		cabangHint := strings.TrimSpace(c.GetString("cabang"))
+		if cabangHint == "" {
+			cabangHint = strings.TrimSpace(c.GetString("id_cabang"))
 		}
-		if branchCode == "" {
+		branchInfo := ResolveUserBranchInfo(userStr, cabangHint)
+		if branchInfo.SopigaBranchID == 0 && branchInfo.SopigaBranchCode == "" {
 			c.JSON(http.StatusOK, []SbgSelectItem{})
 			return
 		}
-		query = query.Where("(b.branch_code = ? OR CAST(t.branch_id AS TEXT) = ?)", branchCode, branchCode).
-			Where("t.application_status IN ?", []string{"NEW", "ADO", "REO", "EXO"})
+		if branchInfo.SopigaBranchID > 0 && branchInfo.SopigaBranchCode != "" {
+			query = query.Where("(t.branch_id = ? OR UPPER(COALESCE(b.branch_code, '')) = UPPER(?))", branchInfo.SopigaBranchID, branchInfo.SopigaBranchCode)
+		} else if branchInfo.SopigaBranchID > 0 {
+			query = query.Where("t.branch_id = ?", branchInfo.SopigaBranchID)
+		} else {
+			query = query.Where("UPPER(COALESCE(b.branch_code, '')) = UPPER(?)", branchInfo.SopigaBranchCode)
+		}
+		query = query.Where("UPPER(COALESCE(t.application_status, '')) IN ?", []string{"NEW", "ADO", "REO", "EXO"})
 	} else if userStr != "" && !isITSpv(c) {
 		validIDs := resolveSalesNumericIDs(userStr)
 		if len(validIDs) == 0 {

@@ -538,9 +538,7 @@ import { useUserRole } from '~/composables/useUserRole'
 import {
   USE_NEW_SOA_AKTIFITAS_CONFIG,
   SECURITY_TUJUAN_OPTIONS,
-  SECURITY_SOA_OPTIONS,
   SECURITY_STATUS_CUSTOMER_OPTIONS,
-  getSecurityAktifitasOptions,
   isSecurityStopTujuan,
   isSecurityStatusLockedAktif,
   resolveSecurityStatusCustomer,

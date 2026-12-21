@@ -25,4 +25,6 @@ type SoaOptionsResponse struct {
 	SOA           []ApplicationSourceResponse `json:"soa"`
 	Aktifitas     []SumberCustResponse        `json:"aktifitas"`
 	JenisAplikasi []ApplicationTypeResponse   `json:"jenis_aplikasi"`
+	SOAAll        []ApplicationSourceResponse `json:"soa_all"`
+	AktifitasAll  []SumberCustResponse        `json:"aktifitas_all"`
 }

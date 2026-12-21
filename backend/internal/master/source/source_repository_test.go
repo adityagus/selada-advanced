@@ -21,7 +21,15 @@ func (s *stubRepo) FindReferenceSources(ctx context.Context) ([]ReferenceSource,
 	return s.refSources, s.refErr
 }
 
+func (s *stubRepo) FindAllReferenceSources(ctx context.Context) ([]ReferenceSource, error) {
+	return s.refSources, s.refErr
+}
+
 func (s *stubRepo) FindApplicationSources(ctx context.Context) ([]ApplicationSource, error) {
+	return s.appSources, s.appErr
+}
+
+func (s *stubRepo) FindAllApplicationSources(ctx context.Context) ([]ApplicationSource, error) {
 	return s.appSources, s.appErr
 }
 
