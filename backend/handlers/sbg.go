@@ -253,13 +253,33 @@ func GetSbgListHandler(c *gin.Context) {
 			COALESCE(o.offering_code, '') AS kd_produk
 		`).
 		Joins("LEFT JOIN customer.customers c ON c.customer_id = t.customer_id").
-		Joins("LEFT JOIN product.product_offerings o ON t.offering_id = o.offering_id")
+		Joins("LEFT JOIN product.product_offerings o ON t.offering_id = o.offering_id").
+		Joins("LEFT JOIN master.branch b ON b.branch_id = t.branch_id")
 
 	// Filter by submission date
 	query = query.Where("t.doc_no IS NOT NULL AND t.doc_no != ''")
 
 	userStr := strings.TrimSpace(c.GetString("username"))
-	if userStr != "" && !isITSpv(c) {
+	if isSecurityUser(c) {
+		branchCode := strings.TrimSpace(c.GetString("id_cabang"))
+		if branchCode == "" && userStr != "" {
+			var resolvedBranch string
+			_ = config.DBPostgres.Table("auth.users u").
+				Select("COALESCE(b.branch_code, '')").
+				Joins("LEFT JOIN master.employee e ON e.user_id = u.user_id").
+				Joins("LEFT JOIN master.branch b ON b.branch_id = e.branch_id").
+				Where("LOWER(u.username) = LOWER(?)", userStr).
+				Limit(1).
+				Scan(&resolvedBranch).Error
+			branchCode = strings.TrimSpace(resolvedBranch)
+		}
+		if branchCode == "" {
+			c.JSON(http.StatusOK, []SbgSelectItem{})
+			return
+		}
+		query = query.Where("(b.branch_code = ? OR CAST(t.branch_id AS TEXT) = ?)", branchCode, branchCode).
+			Where("t.application_status IN ?", []string{"NEW", "ADO", "REO", "EXO"})
+	} else if userStr != "" && !isITSpv(c) {
 		validIDs := resolveSalesNumericIDs(userStr)
 		if len(validIDs) == 0 {
 			c.JSON(http.StatusOK, []SbgSelectItem{})
@@ -276,8 +296,13 @@ func GetSbgListHandler(c *gin.Context) {
 
 	if searchTerm != "" {
 		likeTerm := "%" + searchTerm + "%"
-		query = query.Where("(LOWER(t.doc_no) LIKE ? OR LOWER(c.full_name) LIKE ? OR LOWER(c.phone) LIKE ?) AND t.application_status IN ?",
-			likeTerm, likeTerm, likeTerm, []string{"NEW", "ADO", "REO"})
+		if isSecurityUser(c) {
+			query = query.Where("(LOWER(t.doc_no) LIKE ? OR LOWER(c.full_name) LIKE ? OR LOWER(c.phone) LIKE ?)",
+				likeTerm, likeTerm, likeTerm)
+		} else {
+			query = query.Where("(LOWER(t.doc_no) LIKE ? OR LOWER(c.full_name) LIKE ? OR LOWER(c.phone) LIKE ?) AND t.application_status IN ?",
+				likeTerm, likeTerm, likeTerm, []string{"NEW", "ADO", "REO"})
+		}
 	}
 
 	var rows []RawSbgRow

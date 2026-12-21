@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"go-api/config"
+	"go-api/internal/incentive"
 	"go-api/models"
 
 	"github.com/gin-gonic/gin"
@@ -431,6 +432,28 @@ func isSecurityUser(c *gin.Context) bool {
 	return false
 }
 
+var numericIDRegex = regexp.MustCompile(`^\d+$`)
+
+// resolveCityCode normalizes kd_kota/kota into a numeric city_id string when possible.
+func resolveCityCode(kdKota, kota string) string {
+	code := strings.TrimSpace(kdKota)
+	if code == "" {
+		code = strings.TrimSpace(kota)
+	}
+	if code != "" && !numericIDRegex.MatchString(code) && config.DBPostgres != nil {
+		var cityID int
+		err := config.DBPostgres.Table("master.city").
+			Select("city_id").
+			Where("UPPER(city_name) LIKE ?", "%"+strings.ToUpper(code)+"%").
+			Limit(1).
+			Scan(&cityID).Error
+		if err == nil && cityID > 0 {
+			code = strconv.Itoa(cityID)
+		}
+	}
+	return code
+}
+
 func normalizeSecurityStatusCustomer(tujuan, statusCustomer string) string {
 	tLower := strings.ToLower(strings.TrimSpace(tujuan))
 	if strings.Contains(tLower, "pelunasan") || strings.Contains(tLower, "perpanjang") {
@@ -591,21 +614,7 @@ func InputRencanaHandler(c *gin.Context) {
 			return
 		}
 
-		kotaCode := strings.TrimSpace(req.KdKota)
-		if kotaCode == "" {
-			kotaCode = strings.TrimSpace(req.Kota)
-		}
-		if kotaCode != "" && !regexp.MustCompile(`^\d+$`).MatchString(kotaCode) && config.DBPostgres != nil {
-			var cityID int
-			err := config.DBPostgres.Table("master.city").
-				Select("city_id").
-				Where("UPPER(city_name) LIKE ?", "%"+strings.ToUpper(kotaCode)+"%").
-				Limit(1).
-				Scan(&cityID).Error
-			if err == nil && cityID > 0 {
-				kotaCode = strconv.Itoa(cityID)
-			}
-		}
+		kotaCode := resolveCityCode(req.KdKota, req.Kota)
 
 		soaValue := normalizeMasterScalar(req.SOA)
 		if soaValue == "" {
@@ -643,21 +652,7 @@ func InputRencanaHandler(c *gin.Context) {
 
 	cleanAlamat := strings.TrimSpace(req.Alamat)
 	if idCustomer > 0 {
-		kotaCode := strings.TrimSpace(req.KdKota)
-		if kotaCode == "" {
-			kotaCode = strings.TrimSpace(req.Kota)
-		}
-		if kotaCode != "" && !regexp.MustCompile(`^\d+$`).MatchString(kotaCode) && config.DBPostgres != nil {
-			var cityID int
-			err := config.DBPostgres.Table("master.city").
-				Select("city_id").
-				Where("UPPER(city_name) LIKE ?", "%"+strings.ToUpper(kotaCode)+"%").
-				Limit(1).
-				Scan(&cityID).Error
-			if err == nil && cityID > 0 {
-				kotaCode = strconv.Itoa(cityID)
-			}
-		}
+		kotaCode := resolveCityCode(req.KdKota, req.Kota)
 
 		updateMap := make(map[string]interface{})
 		if cleanNama := strings.TrimSpace(req.Nama); cleanNama != "" {
@@ -1796,173 +1791,40 @@ func DashboardMetricsHandler(c *gin.Context) {
 		"sbg_monthly":         sbgMonthly,
 	}
 
-	// 5. Incentive Engine & Target Progress Engine Calculations (100% matching POS Jabatan rates)
-	totalEmasPoints := emas / 15000000.0
-	totalNonEmasPoints := nonemas / 2000000.0
-	poinTotal := totalEmasPoints + totalNonEmasPoints
-	poinTotalFormatted := math.Round(poinTotal*10) / 10
-
-	totalAdminAlokasi := (biayaAdminEmas + biayaAdminNonEmas) * 0.45
-
+	// 5. Incentive Engine & Target Progress Engine Calculations (delegated to internal/incentive)
 	rawNmJabatan := strings.TrimSpace(nmJabatan)
 	if rawNmJabatan == "" {
 		rawNmJabatan = "-"
 	}
 
-	nmUpper := strings.ToUpper(rawNmJabatan)
-	isTrainee := false
-	isSenior := false
-	if strings.Contains(nmUpper, "TRAINEE") || strings.Contains(nmUpper, " TRN") || strings.HasSuffix(nmUpper, "TRN") {
-		isTrainee = true
-	} else if strings.Contains(nmUpper, "SENIOR") || strings.Contains(nmUpper, " SEN") || strings.HasSuffix(nmUpper, "SEN") || idJabatan == 29 {
-		isSenior = true
-	}
-
-	appliedRate := 0.0
-	isQualified := false
-	projectedRate := 0.25
-
-	if isTrainee { // Trainee (ID 6 / TRAINEE)
-		projectedRate = 0.20
-		if poinTotal >= 20.0 {
-			appliedRate = 0.20
-			isQualified = true
-		}
-	} else if isSenior { // Senior (ID 29 / SENIOR)
-		projectedRate = 0.35
-		if poinTotal >= 46.0 {
-			appliedRate = 0.45
-			isQualified = true
-		} else if poinTotal >= 35.0 {
-			appliedRate = 0.30
-			isQualified = true
-		}
-	} else { // Junior (ID 17 / JUNIOR / default)
-		projectedRate = 0.25
-		if poinTotal >= 41.0 {
-			appliedRate = 0.40
-			isQualified = true
-		} else if poinTotal >= 25.0 {
-			appliedRate = 0.25
-			isQualified = true
-		}
-	}
-
-	bonusGramasi := 0.0
-	if gramasiEmas >= 1000.1 {
-		bonusGramasi = 3500000.0
-	} else if gramasiEmas >= 500.1 {
-		bonusGramasi = 2000000.0
-	} else if gramasiEmas >= 300.1 {
-		bonusGramasi = 1000000.0
-	}
-
-	bonusElektronik := 0.0
-	if nonemas >= 50000000.0 {
-		bonusElektronik = 500000.0
-	}
-
-	rateForIncentive := projectedRate
-	if isQualified {
-		rateForIncentive = appliedRate
-	}
-	mainIncentiveAmount := (projectedRate * totalAdminAlokasi) + bonusGramasi + bonusElektronik
-	totalTakeHome := 0.0
-	if isQualified {
-		totalTakeHome = (appliedRate * totalAdminAlokasi) + bonusGramasi + bonusElektronik
-	}
-	estIncentive := mainIncentiveAmount
-	if isQualified {
-		estIncentive = totalTakeHome
-	}
-
-	targetGoalPoints := 25.0
-	dailyTargetProgress := 0.0
-	targetDescription := ""
-	motivationText := ""
-
-	if isTrainee { // Trainee
-		targetGoalPoints = 20.0
-		dailyTargetProgress = (poinTotal / 20.0) * 100.0
-		if poinTotal >= 20.0 {
-			targetDescription = "Target Qualified Tercapai"
-			motivationText = "Target Qualified telah dicapai."
-		} else {
-			targetDescription = "Mengejar Qualified (Target: 20 Poin)"
-			motivationText = fmt.Sprintf("Kurang %.1f Poin lagi untuk mencapai Qualified.", 20.0-poinTotal)
-		}
-	} else if isSenior { // Senior
-		if poinTotal < 35.0 {
-			targetGoalPoints = 35.0
-			dailyTargetProgress = (poinTotal / 35.0) * 100.0
-			targetDescription = "Mengejar Qualified 1 (Target: 35 Poin)"
-			motivationText = fmt.Sprintf("Kurang %.1f Poin lagi untuk Qualified 1.", 35.0-poinTotal)
-		} else {
-			targetGoalPoints = 46.0
-			dailyTargetProgress = ((poinTotal - 35.0) / 11.0) * 100.0
-			if poinTotal >= 46.0 {
-				targetDescription = "Target Qualified 2 Tercapai"
-				motivationText = "Target Qualified 2 telah dicapai."
-			} else {
-				targetDescription = "Q1 Selesai - Mengejar Qualified 2 (Target: 46 Poin)"
-				motivationText = fmt.Sprintf("Kurang %.1f Poin lagi untuk Bonus 45%%.", 46.0-poinTotal)
-			}
-		}
-	} else { // Junior
-		if poinTotal < 25.0 {
-			targetGoalPoints = 25.0
-			dailyTargetProgress = (poinTotal / 25.0) * 100.0
-			targetDescription = "Mengejar Qualified 1 (Target: 25 Poin)"
-			motivationText = fmt.Sprintf("Kurang %.1f Poin lagi untuk Qualified 1.", 25.0-poinTotal)
-		} else {
-			targetGoalPoints = 41.0
-			dailyTargetProgress = ((poinTotal - 25.0) / 16.0) * 100.0
-			if poinTotal >= 41.0 {
-				targetDescription = "Target Qualified 2 Tercapai"
-				motivationText = "Target Qualified 2 telah dicapai."
-			} else {
-				targetDescription = "Q1 Selesai - Mengejar Qualified 2 (Target: 41 Poin)"
-				motivationText = fmt.Sprintf("Kurang %.1f Poin lagi untuk Bonus 40%%.", 41.0-poinTotal)
-			}
-		}
-	}
-
-	dailyTargetProgress = math.Min(100.0, math.Max(0.0, dailyTargetProgress))
-
-	targetEmasG := 300.1
-	pctEmas := 0.0
-	bonusEmasTitle := "Bonus Rp 1.000.000 (Target 300.1g)"
-	subEmasText := fmt.Sprintf("Butuh %.1fg lagi untuk klaim bonus Rp 1 Jt", math.Max(0, 300.1-gramasiEmas))
-	isEmasBonusDone := false
-
-	if gramasiEmas >= 1000.1 {
-		targetEmasG = 1000.1
-		pctEmas = 100.0
-		bonusEmasTitle = "Bonus Rp 3.500.000 Tercapai"
-		subEmasText = "Bonus Gramasi Emas Maksimal (1000g+) telah dicapai"
-		isEmasBonusDone = true
-	} else if gramasiEmas >= 500.1 {
-		targetEmasG = 1000.1
-		pctEmas = math.Min(100.0, (gramasiEmas/1000.1)*100.0)
-		bonusEmasTitle = "Bonus Rp 2.000.000 Tercapai"
-		subEmasText = fmt.Sprintf("Lanjut kejar 1000.1g untuk Bonus Rp 3.5 Jt (Kurang %.1fg)", 1000.1-gramasiEmas)
-		isEmasBonusDone = true
-	} else if gramasiEmas >= 300.1 {
-		targetEmasG = 500.1
-		pctEmas = math.Min(100.0, (gramasiEmas/500.1)*100.0)
-		bonusEmasTitle = "Bonus Rp 1.000.000 Tercapai"
-		subEmasText = fmt.Sprintf("Lanjut kejar 500.1g untuk Bonus Rp 2 Jt (Kurang %.1fg)", 500.1-gramasiEmas)
-		isEmasBonusDone = true
-	} else {
-		targetEmasG = 300.1
-		pctEmas = math.Min(100.0, (gramasiEmas/300.1)*100.0)
-	}
-	pctEmas = math.Round(pctEmas*10) / 10
-
-	pctNonEmas := math.Min(100.0, (nonemas/50000000.0)*100.0)
-	pctNonEmas = math.Round(pctNonEmas*10) / 10
-	isNonEmasBonusDone := nonemas >= 50000000.0
-	gapNonEmas := math.Max(0, 50000000.0-nonemas)
+	calc := incentive.CalculateSummary(incentive.SummaryInput{
+		IDJabatan:         idJabatan,
+		NmJabatan:         rawNmJabatan,
+		TotalEmas:         emas,
+		TotalNonEmas:      nonemas,
+		GramasiEmas:       gramasiEmas,
+		BiayaAdminEmas:    biayaAdminEmas,
+		BiayaAdminNonEmas: biayaAdminNonEmas,
+	})
+	poinTotal := calc.PoinTotal
+	poinTotalFormatted := calc.PoinTotalFormatted
+	isQualified := calc.IsQualified
+	rateForIncentive := calc.RateForIncentive
+	mainIncentiveAmount := calc.MainIncentiveAmount
+	totalTakeHome := calc.TotalTakeHome
+	estIncentive := calc.EstIncentive
+	targetGoalPoints := calc.TargetGoalPoints
+	dailyTargetProgress := calc.DailyTargetProgress
+	targetDescription := calc.TargetDescription
+	motivationText := calc.MotivationText
+	targetEmasG := calc.TargetEmasG
+	pctEmas := calc.PctEmas
+	bonusEmasTitle := calc.BonusEmasTitle
+	subEmasText := calc.SubEmasText
+	isEmasBonusDone := calc.IsEmasBonusDone
+	pctNonEmas := calc.PctNonEmas
+	isNonEmasBonusDone := calc.IsNonEmasBonusDone
+	gapNonEmas := calc.GapNonEmas
 	nonEmasBonusTitle := "Bonus Rp 500.000 (Target 50 Jt)"
 	nonEmasSubText := fmt.Sprintf("Butuh Rp %s lagi untuk klaim bonus", formatDotNumber(int64(gapNonEmas)))
 	if isNonEmasBonusDone {

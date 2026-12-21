@@ -43,17 +43,17 @@ func (r *repository) detectSoaFKColumn(ctx context.Context, db *gorm.DB, tableNa
 }
 
 func (r *repository) FindReferenceSources(ctx context.Context) ([]ReferenceSource, error) {
-	if r.dbPG == nil {
-		return nil, fmt.Errorf("postgres database is not initialized")
+	if r.dbSelada == nil {
+		return nil, fmt.Errorf("selada database is not initialized")
 	}
 
 	selectCols := "id, code, name, COALESCE(is_active, true) AS is_active"
-	if fkCol := r.detectSoaFKColumn(ctx, r.dbPG, "reference_sources"); fkCol != "" {
+	if fkCol := r.detectSoaFKColumn(ctx, r.dbSelada, "reference_sources"); fkCol != "" {
 		selectCols += fmt.Sprintf(", %s AS application_source_id", fkCol)
 	}
 
 	var sources []ReferenceSource
-	err := r.dbPG.WithContext(ctx).
+	err := r.dbSelada.WithContext(ctx).
 		Table("master.reference_sources").
 		Select(selectCols).
 		Where("COALESCE(is_active, true) = ?", true).
@@ -64,12 +64,12 @@ func (r *repository) FindReferenceSources(ctx context.Context) ([]ReferenceSourc
 }
 
 func (r *repository) FindApplicationSources(ctx context.Context) ([]ApplicationSource, error) {
-	if r.dbPG == nil {
-		return nil, fmt.Errorf("postgres database is not initialized")
+	if r.dbSelada == nil {
+		return nil, fmt.Errorf("selada database is not initialized")
 	}
 
 	var sources []ApplicationSource
-	err := r.dbPG.WithContext(ctx).
+	err := r.dbSelada.WithContext(ctx).
 		Table("master.application_sources").
 		Select("id, code, name, COALESCE(is_active, true) AS is_active").
 		Where("COALESCE(is_active, true) = ?", true).

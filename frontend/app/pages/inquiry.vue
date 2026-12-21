@@ -128,7 +128,7 @@
                 <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Aktifitas</span>
                 <span class="font-medium text-slate-700 dark:text-slate-200 truncate block">{{ item.aktivitas || '-' }}</span>
               </div>
-              <div v-if="!isSecurity" class="min-w-0">
+              <div v-if="!isSecurity && !USE_NEW_SOA_AKTIFITAS_CONFIG" class="min-w-0">
                 <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Jenis Aplikasi</span>
                 <span class="font-medium text-slate-700 dark:text-slate-200 truncate block">{{ item.jenis_aplikasi || '-' }}</span>
               </div>
@@ -215,7 +215,7 @@
                 <th class="px-5 py-3.5">Nama Customer</th>
                 <th class="px-5 py-3.5 text-center">SOA</th>
                 <th class="px-5 py-3.5 text-center">Aktifitas</th>
-                <th v-if="!isSecurity" class="px-5 py-3.5 text-center">Jenis Aplikasi</th>
+                <th v-if="!isSecurity && !USE_NEW_SOA_AKTIFITAS_CONFIG" class="px-5 py-3.5 text-center">Jenis Aplikasi</th>
                 <th class="px-5 py-3.5 text-center">Status</th>
                 <th v-if="isSecurity" class="px-5 py-3.5">Tujuan</th>
                 <th v-if="isSecurity" class="px-5 py-3.5 text-center">Status Customer</th>
@@ -240,7 +240,7 @@
                     {{ item.aktivitas || '-' }}
                   </span>
                 </td>
-                <td v-if="!isSecurity" class="px-5 py-3.5 text-center">
+                <td v-if="!isSecurity && !USE_NEW_SOA_AKTIFITAS_CONFIG" class="px-5 py-3.5 text-center">
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300">
                     {{ item.jenis_aplikasi || '-' }}
                   </span>
@@ -529,11 +529,14 @@ import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { useApi } from '~/composables/useApi'
 import { useAlert } from '~/composables/useAlert'
 import { useConfirm } from '~/composables/useConfirm'
+import { useSoaOptions } from '~/composables/useSoaOptions'
+import { getStatusBadgeClass } from '~/utils/statusBadge'
 import { getRencanaDetails } from '~/utils/rencanaDetails'
 import { getAktifitasOptions, getJenisAplikasiOptions, parseSoaText, parseAktifitasText, parseJenisAplikasiText } from '~/utils/soa'
 import { getFotoBarang } from '~/utils/imageStorage'
 import { useUserRole } from '~/composables/useUserRole'
 import {
+  USE_NEW_SOA_AKTIFITAS_CONFIG,
   SECURITY_TUJUAN_OPTIONS,
   SECURITY_SOA_OPTIONS,
   SECURITY_STATUS_CUSTOMER_OPTIONS,
@@ -594,48 +597,20 @@ const canEditProgress = (item: any) => {
   return Number(item.id_hslaktiv) !== 3
 }
 
-const dynamicSoaList = ref<any[]>([])
-const dynamicAktifitasList = ref<any[]>([])
-const dynamicJenisList = ref<any[]>([])
-
-const fetchDynamicSoaOptions = async () => {
-  try {
-    const { data } = await useApi<any>('/master/soa-options')
-    if (data) {
-      if (Array.isArray(data.soa) && data.soa.length > 0) {
-        dynamicSoaList.value = data.soa.map((s: any) => ({
-          id: s.id,
-          code: s.code || s.kd_ref_cust,
-          name: s.name || s.nm_ref_cust,
-          application_source_id: s.application_source_id ?? null
-        }))
-        sourcesList.value = dynamicSoaList.value.map((s: any) => s.name)
-      }
-      if (Array.isArray(data.aktifitas) && data.aktifitas.length > 0) {
-        dynamicAktifitasList.value = data.aktifitas.map((a: any) => ({
-          id: a.id,
-          code: a.kd_ref_cust || a.code,
-          name: a.nm_ref_cust || a.name,
-          application_source_id: a.application_source_id ?? null
-        }))
-      }
-      if (Array.isArray(data.jenis_aplikasi) && data.jenis_aplikasi.length > 0) {
-        dynamicJenisList.value = data.jenis_aplikasi.map((j: any) => ({
-          id: j.id,
-          code: j.code,
-          name: j.name,
-          application_source_id: j.application_source_id ?? null
-        }))
-      }
-    }
-  } catch (e) {
-    console.error('Failed to load dynamic SOA options:', e)
-  }
-}
+const {
+  dynamicSoaList,
+  dynamicAktifitasList,
+  dynamicJenisList,
+  fetchDynamicSoaOptions: loadSoaOptions,
+  resolveInquirySourceFields,
+} = useSoaOptions()
 
 const sourcesList = ref<string[]>([])
+const fetchDynamicSoaOptions = async () => {
+  await loadSoaOptions()
+  sourcesList.value = dynamicSoaList.value.map((s) => s.name)
+}
 const filterSoaOptions = computed(() => {
-  if (isSecurity.value) return [...SECURITY_SOA_OPTIONS]
   return sourcesList.value
 })
 
@@ -716,25 +691,18 @@ const fetchInquiries = async () => {
     if (rawList && rawList.length >= 0) {
       let list = rawList.map((i: any) => {
         const statusName = i.nama_hslaktiv || (Number(i.id_hslaktiv) === 1 ? 'Leads' : Number(i.id_hslaktiv) === 2 ? 'Prospect' : Number(i.id_hslaktiv) === 3 ? 'Hot Prospect' : Number(i.id_hslaktiv) === 7 ? 'SBG' : 'Leads')
-        const details = getRencanaDetails(i)
-        const rawAkt = (details.aktifitas && details.aktifitas !== '-') ? details.aktifitas : (i.aktivitas && i.aktivitas !== '-' ? i.aktivitas : '')
-        const rawJenis = (details.jenis_aplikasi && details.jenis_aplikasi !== '-') ? details.jenis_aplikasi : (i.jenis && i.jenis !== '-' ? i.jenis : '')
-        const isLegacyRow = !rawAkt && !rawJenis
-        const resolvedSoa = isLegacyRow ? '-' : parseSoaText(i.id_sumbercust, dynamicSoaList.value)
-        const resolvedAkt = isLegacyRow
-          ? parseAktifitasText(i.id_sumbercust, dynamicAktifitasList.value)
-          : parseAktifitasText(rawAkt, dynamicAktifitasList.value)
+        const { details, source, aktivitas, jenis_aplikasi } = resolveInquirySourceFields(i)
         return {
           ...i,
           id_customer: i.id_customer || i.id_rencana,
           nama: i.nama || i.nm_customer || i.name || 'Customer',
           hp: i.hp || i.phone || i.no_hp || '-',
           status: statusName,
-          source: resolvedSoa,
+          source,
           foto: i.url_img || i.foto || i.gambar || '',
           ...details,
-          aktivitas: resolvedAkt,
-          jenis_aplikasi: parseJenisAplikasiText(rawJenis, dynamicJenisList.value),
+          aktivitas,
+          jenis_aplikasi,
           keterangan_aktivitas: i.ket_aktivitas || details.keterangan_aktivitas || '',
           keterangan: i.ket_aktivitas || details.keterangan_aktivitas || '-',
         }
@@ -871,17 +839,6 @@ const handleKeydown = (e: KeyboardEvent) => {
     } else if (selectedItem.value) {
       closeDetailModal()
     }
-  }
-}
-
-const getStatusBadgeClass = (status: string) => {
-  switch (status) {
-    case 'Leads': return 'bg-amber-100 text-amber-800 border border-amber-200'
-    case 'Prospect': return 'bg-blue-100 text-blue-800 border border-blue-200'
-    case 'Hot Prospect': return 'bg-rose-100 text-rose-800 border border-rose-200'
-    case 'SBG': return 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-    case 'Batal': return 'bg-slate-100 text-slate-600 border border-slate-200'
-    default: return 'bg-slate-100 text-slate-600 border border-slate-200'
   }
 }
 
