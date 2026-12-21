@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"go-api/config"
+	"go-api/internal/incentive"
 )
 
 type bookingRow struct {
@@ -38,17 +39,6 @@ type userMeta struct {
 	NmJabatan string `gorm:"column:nm_jabatan"`
 }
 
-func resolveProjectedRate(idJabatan int, nmJabatan string) float64 {
-	nmUpper := strings.ToUpper(strings.TrimSpace(nmJabatan))
-	if strings.Contains(nmUpper, "TRAINEE") || strings.Contains(nmUpper, " TRN") || strings.HasSuffix(nmUpper, "TRN") {
-		return 0.20
-	}
-	if strings.Contains(nmUpper, "SENIOR") || strings.Contains(nmUpper, " SEN") || strings.HasSuffix(nmUpper, "SEN") || idJabatan == 29 {
-		return 0.35
-	}
-	return 0.25
-}
-
 func main() {
 	fromFlag := flag.String("from", "2026-12-12", "Start booking date (YYYY-MM-DD)")
 	toFlag := flag.String("to", "2026-12-18", "End booking date (YYYY-MM-DD)")
@@ -71,7 +61,6 @@ func main() {
 		log.Fatal("DBSelada tidak terhubung")
 	}
 
-	// Inspect actual columns on insentive.log_daily_incentive
 	var colNames []string
 	if err := config.DBSelada.Raw(`
 		SELECT column_name
@@ -215,14 +204,14 @@ func main() {
 		isNonEmas := prodID == 2 || prodID == 3 ||
 			strings.Contains(strings.ToLower(jenisTrx), "elektronik") ||
 			strings.Contains(strings.ToLower(jenisTrx), "non")
-		divisor := 15000000.0
+		divisor := incentive.EmasPointDivisor
 		if isNonEmas {
-			divisor = 2000000.0
+			divisor = incentive.NonEmasPointDivisor
 		}
 		poin := math.Round((loan/divisor)*100) / 100
 		meta := getUserMeta(login)
-		rate := resolveProjectedRate(meta.IDJabatan, meta.NmJabatan)
-		potensi := math.Round((adminCost * 0.45) * rate)
+		rate := incentive.ResolveProjectedRate(meta.IDJabatan, meta.NmJabatan)
+		potensi := math.Round((adminCost * incentive.AdminAllocationRatio) * rate)
 
 		status := "INSERT"
 		if existCount > 0 {

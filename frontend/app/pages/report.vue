@@ -85,19 +85,19 @@
                 <th class="px-5 py-3.5 text-center">Selisih Hari</th>
                 <th class="px-5 py-3.5 text-center">SOA</th>
                 <th class="px-5 py-3.5 text-center">Aktifitas</th>
-                <th v-if="!isSecurity" class="px-5 py-3.5 text-center">Jenis Aplikasi</th>
+                <th v-if="!isSecurity && !USE_NEW_SOA_AKTIFITAS_CONFIG" class="px-5 py-3.5 text-center">Jenis Aplikasi</th>
                 <th class="px-5 py-3.5">Status Akhir</th>
                 <th class="px-5 py-3.5 text-center">Aksi Detail</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               <tr v-if="isLoading">
-                <td :colspan="isSecurity ? 8 : 9" class="text-center py-8">
+                <td :colspan="isSecurity || USE_NEW_SOA_AKTIFITAS_CONFIG ? 8 : 9" class="text-center py-8">
                   <AppIcon name="loader" class="w-6 h-6 text-amber-500 animate-spin mx-auto" />
                 </td>
               </tr>
               <tr v-else-if="filteredBookings.length === 0">
-                <td :colspan="isSecurity ? 8 : 9" class="text-center py-8 text-slate-400 dark:text-slate-500 font-medium">
+                <td :colspan="isSecurity || USE_NEW_SOA_AKTIFITAS_CONFIG ? 8 : 9" class="text-center py-8 text-slate-400 dark:text-slate-500 font-medium">
                   Tidak ada data booking/rencana untuk periode yang dipilih.
                 </td>
               </tr>
@@ -120,7 +120,7 @@
                     {{ row.aktivitas || '-' }}
                   </span>
                 </td>
-                <td v-if="!isSecurity" class="px-5 py-3.5 text-center">
+                <td v-if="!isSecurity && !USE_NEW_SOA_AKTIFITAS_CONFIG" class="px-5 py-3.5 text-center">
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300">
                     {{ row.jenis_aplikasi || '-' }}
                   </span>
@@ -364,8 +364,10 @@
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { useApi } from '~/composables/useApi'
 import { useAlert } from '~/composables/useAlert'
-import { getRencanaDetails } from '~/utils/rencanaDetails'
+import { useSoaOptions } from '~/composables/useSoaOptions'
 import { parseSoaText, parseAktifitasText, parseJenisAplikasiText } from '~/utils/soa'
+import { getStatusBadgeClass } from '~/utils/statusBadge'
+import { USE_NEW_SOA_AKTIFITAS_CONFIG } from '~/utils/security'
 import { getFotoBarang } from '~/utils/imageStorage'
 
 const { isSecurity } = useUserRole()
@@ -376,9 +378,13 @@ const selectedItem = ref<any>(null)
 const detailFotoUrl = ref<string | null>(null)
 const showLightbox = ref(false)
 
-const dynamicSoaList = ref<any[]>([])
-const dynamicAktifitasList = ref<any[]>([])
-const dynamicJenisList = ref<any[]>([])
+const {
+  dynamicSoaList,
+  dynamicAktifitasList,
+  dynamicJenisList,
+  fetchDynamicSoaOptions,
+  resolveInquirySourceFields,
+} = useSoaOptions()
 
 const months = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -401,40 +407,6 @@ const summaryMetrics = reactive({
   conversionRate: 0,
   totalEstimatedUp: 0
 })
-
-const fetchDynamicSoaOptions = async () => {
-  try {
-    const { data } = await useApi<any>('/master/soa-options')
-    if (data) {
-      if (Array.isArray(data.soa) && data.soa.length > 0) {
-        dynamicSoaList.value = data.soa.map((s: any) => ({
-          id: s.id,
-          code: s.code || s.kd_ref_cust,
-          name: s.name || s.nm_ref_cust,
-          application_source_id: s.application_source_id ?? null
-        }))
-      }
-      if (Array.isArray(data.aktifitas) && data.aktifitas.length > 0) {
-        dynamicAktifitasList.value = data.aktifitas.map((a: any) => ({
-          id: a.id,
-          code: a.kd_ref_cust || a.code,
-          name: a.nm_ref_cust || a.name,
-          application_source_id: a.application_source_id ?? null
-        }))
-      }
-      if (Array.isArray(data.jenis_aplikasi) && data.jenis_aplikasi.length > 0) {
-        dynamicJenisList.value = data.jenis_aplikasi.map((j: any) => ({
-          id: j.id,
-          code: j.code,
-          name: j.name,
-          application_source_id: j.application_source_id ?? null
-        }))
-      }
-    }
-  } catch (e) {
-    console.error('Failed to load dynamic SOA options:', e)
-  }
-}
 
 const handleKeydown = (e: KeyboardEvent) => {
   if (e.key === 'Escape') {
@@ -473,25 +445,18 @@ const applyFilter = async () => {
 
   if (rawList) {
     const list = rawList.map((row: any) => {
-      const details = getRencanaDetails(row)
-      const rawAkt = (details.aktifitas && details.aktifitas !== '-') ? details.aktifitas : (row.aktivitas && row.aktivitas !== '-' ? row.aktivitas : '')
-      const rawJenis = (details.jenis_aplikasi && details.jenis_aplikasi !== '-') ? details.jenis_aplikasi : (row.jenis && row.jenis !== '-' ? row.jenis : '')
-      const isLegacyRow = !rawAkt && !rawJenis
-      const resolvedSoa = isLegacyRow ? '-' : parseSoaText(row.id_sumbercust, dynamicSoaList.value)
-      const resolvedAkt = isLegacyRow
-        ? parseAktifitasText(row.id_sumbercust, dynamicAktifitasList.value)
-        : parseAktifitasText(rawAkt, dynamicAktifitasList.value)
+      const { details, source, aktivitas, jenis_aplikasi } = resolveInquirySourceFields(row)
       return {
         ...row,
         id_customer: row.id_customer || row.id_rencana,
         nama: row.nama || row.nm_customer || row.name || 'Customer',
         hp: row.hp || row.phone || row.no_hp || '-',
         status: row.nama_hslaktiv || row.status || 'Leads',
-        source: resolvedSoa,
+        source,
         foto: row.url_img || row.foto || row.gambar || '',
         ...details,
-        aktivitas: resolvedAkt,
-        jenis_aplikasi: parseJenisAplikasiText(rawJenis, dynamicJenisList.value),
+        aktivitas,
+        jenis_aplikasi,
         keterangan_aktivitas: row.ket_aktivitas || details.keterangan_aktivitas || '',
         keterangan: row.ket_aktivitas || details.keterangan_aktivitas || row.ket_rencana || row.keterangan || '-'
       }
@@ -592,7 +557,7 @@ const exportExcel = () => {
             <th>Selisih Hari</th>
             <th>SOA</th>
             <th>Aktifitas</th>
-            ${!isSecurity.value ? '<th>Jenis Aplikasi</th>' : ''}
+            ${!isSecurity.value && !USE_NEW_SOA_AKTIFITAS_CONFIG ? '<th>Jenis Aplikasi</th>' : ''}
             <th>No. SBG</th>
             <th>Status Akhir</th>
             <th>Keterangan</th>
@@ -610,7 +575,7 @@ const exportExcel = () => {
         <td class="text-center">${Number(row.selisih_hari || 0)} hari</td>
         <td class="text-center">${row.source || '-'}</td>
         <td class="text-center">${row.aktivitas || '-'}</td>
-        ${!isSecurity.value ? `<td class="text-center">${row.jenis_aplikasi || '-'}</td>` : ''}
+        ${!isSecurity.value && !USE_NEW_SOA_AKTIFITAS_CONFIG ? `<td class="text-center">${row.jenis_aplikasi || '-'}</td>` : ''}
         <td class="text-center">${row.no_do || '-'}</td>
         <td class="text-center"><b>${row.status || '-'}</b></td>
         <td>${row.keterangan || '-'}</td>
@@ -647,17 +612,6 @@ const getSourcePct = (src: string) => {
 
 const getStatusCount = (st: string) => {
   return filteredBookings.value.filter(b => (b.status || '').toLowerCase().includes(st.toLowerCase())).length
-}
-
-const getStatusBadgeClass = (status: string) => {
-  switch (status) {
-    case 'Leads': return 'bg-amber-100 text-amber-800 border border-amber-200'
-    case 'Prospect': return 'bg-blue-100 text-blue-800 border border-blue-200'
-    case 'Hot Prospect': return 'bg-rose-100 text-rose-800 border border-rose-200'
-    case 'SBG': return 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-    case 'Batal': return 'bg-slate-100 text-slate-600 border border-slate-200'
-    default: return 'bg-slate-100 text-slate-600'
-  }
 }
 
 const formatDate = (dateStr: string) => {

@@ -118,7 +118,7 @@
                 <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Aktifitas</span>
                 <span class="font-medium text-slate-700 dark:text-slate-200 truncate block">{{ c.aktivitas_name || '-' }}</span>
               </div>
-              <div v-if="!isSecurity" class="min-w-0">
+              <div v-if="!isSecurity && !USE_NEW_SOA_AKTIFITAS_CONFIG" class="min-w-0">
                 <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Jenis Aplikasi</span>
                 <span class="font-medium text-slate-700 dark:text-slate-200 truncate block">{{ c.jenis_name || '-' }}</span>
               </div>
@@ -192,7 +192,7 @@
                 <th v-if="!isSecurity" @click="toggleSort('aktivitas_name')" class="px-3.5 py-3.5 cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
                   <span class="inline-flex items-center gap-1">Aktifitas <span class="text-[10px] opacity-70">{{ sortIndicator('aktivitas_name') }}</span></span>
                 </th>
-                <th v-if="!isSecurity" @click="toggleSort('jenis_name')" class="px-3.5 py-3.5 cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+                <th v-if="!isSecurity && !USE_NEW_SOA_AKTIFITAS_CONFIG" @click="toggleSort('jenis_name')" class="px-3.5 py-3.5 cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
                   <span class="inline-flex items-center gap-1">Jenis Aplikasi <span class="text-[10px] opacity-70">{{ sortIndicator('jenis_name') }}</span></span>
                 </th>
                 <th v-if="!isSecurity" @click="toggleSort('total_inquiries')" class="px-3.5 py-3.5 text-center cursor-pointer select-none hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
@@ -488,6 +488,7 @@ import { useApi } from '~/composables/useApi'
 import { useUserRole } from '~/composables/useUserRole'
 import { parseSoaText, parseAktifitasText, parseJenisAplikasiText, type MasterItem } from '~/utils/soa'
 
+import { USE_NEW_SOA_AKTIFITAS_CONFIG } from '~/utils/security'
 const { isSecurity } = useUserRole()
 
 const namaColLabel = computed(() => {

@@ -190,24 +190,18 @@
                 <select
                   v-model="form.soa"
                   @change="onSoaChange"
-                  class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+                  :disabled="!isSecurity && USE_NEW_SOA_AKTIFITAS_CONFIG"
+                  class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed"
                   required
                 >
                   <option value="">- Pilih SOA -</option>
-                  <template v-if="isSecurity">
-                    <option v-for="soaOpt in SECURITY_SOA_OPTIONS" :key="soaOpt" :value="soaOpt">
-                      {{ soaOpt }}
-                    </option>
-                  </template>
-                  <template v-else>
-                    <option
-                      v-for="soaOpt in resolvedSoaList"
-                      :key="soaOpt.id || soaOpt.code || soaOpt.name"
-                      :value="String(soaOpt.id || soaOpt.code || soaOpt.name)"
-                    >
-                      {{ soaOpt.name || soaOpt.nm_ref_cust || soaOpt.code }}
-                    </option>
-                  </template>
+                  <option
+                    v-for="soaOpt in resolvedSoaList"
+                    :key="soaOpt.id || soaOpt.code || soaOpt.name"
+                    :value="String(soaOpt.id || soaOpt.code || soaOpt.name)"
+                  >
+                    {{ soaOpt.name || soaOpt.nm_ref_cust || soaOpt.code }}
+                  </option>
                 </select>
               </div>
 
@@ -222,24 +216,17 @@
                   required
                 >
                   <option value="">- Pilih Aktifitas -</option>
-                  <template v-if="isSecurity">
-                    <option v-for="aktOpt in securityAktifitasOptions" :key="aktOpt" :value="aktOpt">
-                      {{ aktOpt }}
-                    </option>
-                  </template>
-                  <template v-else>
-                    <option
-                      v-for="aktOpt in availableAktifitasOptions"
-                      :key="aktOpt.id || aktOpt.code || aktOpt.name"
-                      :value="String(aktOpt.id || aktOpt.code || aktOpt.name)"
-                    >
-                      {{ aktOpt.name || aktOpt.nm_ref_cust || aktOpt.code }}
-                    </option>
-                  </template>
+                  <option
+                    v-for="aktOpt in availableAktifitasOptions"
+                    :key="aktOpt.id || aktOpt.code || aktOpt.name"
+                    :value="String(aktOpt.id || aktOpt.code || aktOpt.name)"
+                  >
+                    {{ aktOpt.name || aktOpt.nm_ref_cust || aktOpt.code }}
+                  </option>
                 </select>
               </div>
 
-              <div v-if="!isSecurity">
+              <div v-if="!isSecurity && !USE_NEW_SOA_AKTIFITAS_CONFIG">
                 <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
                   Jenis Aplikasi <span class="text-rose-500">*</span>
                 </label>
@@ -310,6 +297,9 @@ import { useConfirm } from '~/composables/useConfirm'
 import { getAktifitasOptions, getJenisAplikasiOptions } from '~/utils/soa'
 import { useUserRole } from '~/composables/useUserRole'
 import {
+  USE_NEW_SOA_AKTIFITAS_CONFIG,
+  SALES_DEFAULT_SOA,
+  SALES_AKTIFITAS_OPTIONS,
   SECURITY_TUJUAN_OPTIONS,
   SECURITY_SOA_OPTIONS,
   SECURITY_STATUS_CUSTOMER_OPTIONS,
@@ -459,7 +449,7 @@ const onSoaChange = () => {
 }
 
 const fetchOptionsIfNeeded = async () => {
-  if (!isSecurity.value && resolvedSoaList.value.length === 0) {
+  if (resolvedSoaList.value.length === 0) {
     try {
       const { data } = await useApi<any>('/master/soa-options')
       if (data) {
@@ -526,9 +516,15 @@ const fetchOptionsIfNeeded = async () => {
 
 watch(
   () => props.show,
-  (isOpen) => {
+  async (isOpen) => {
     if (isOpen) {
-      fetchOptionsIfNeeded()
+      await fetchOptionsIfNeeded()
+      if (!isSecurity.value && USE_NEW_SOA_AKTIFITAS_CONFIG && !form.soa) {
+        const mktOpt = resolvedSoaList.value.find(
+          (s: any) => String(s.name || s.nm_ref_cust || '').trim().toLowerCase() === 'marketing'
+        )
+        form.soa = mktOpt ? String(mktOpt.id || mktOpt.code || mktOpt.name) : SALES_DEFAULT_SOA
+      }
     }
   }
 )
@@ -561,8 +557,10 @@ const handleSubmitRencana = async (lockToSales = false) => {
       isSubmitting.value = false
       return
     }
-  } else if (!form.soa || !form.aktifitas || !form.jenisAplikasi) {
-    modalError.value = 'Silakan lengkapi pilihan SOA, Aktifitas, dan Jenis Aplikasi terlebih dahulu.'
+  } else if (!form.soa || !form.aktifitas || (!USE_NEW_SOA_AKTIFITAS_CONFIG && !form.jenisAplikasi)) {
+    modalError.value = USE_NEW_SOA_AKTIFITAS_CONFIG
+      ? 'Silakan lengkapi pilihan SOA dan Aktifitas terlebih dahulu.'
+      : 'Silakan lengkapi pilihan SOA, Aktifitas, dan Jenis Aplikasi terlebih dahulu.'
     isSubmitting.value = false
     return
   }
@@ -600,7 +598,7 @@ const handleSubmitRencana = async (lockToSales = false) => {
     aktiv: form.aktiv,
     soa: form.soa,
     aktifitas: form.aktifitas,
-    jenis_aplikasi: form.jenisAplikasi,
+    jenis_aplikasi: USE_NEW_SOA_AKTIFITAS_CONFIG ? '' : form.jenisAplikasi,
   }
 
   if (isSecurity.value) {

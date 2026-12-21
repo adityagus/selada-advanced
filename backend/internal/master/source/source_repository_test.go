@@ -29,11 +29,11 @@ func (s *stubRepo) FindApplicationTypes(ctx context.Context) ([]ApplicationType,
 	return s.appTypes, s.typeErr
 }
 
-func TestFindReferenceSourcesRequiresPostgresDB(t *testing.T) {
-	repo := NewRepository(nil, &gorm.DB{})
+func TestFindReferenceSourcesRequiresSeladaDB(t *testing.T) {
+	repo := NewRepository(&gorm.DB{}, nil)
 	_, err := repo.FindReferenceSources(context.Background())
 	if err == nil {
-		t.Fatal("expected error when dbPG is nil, got nil")
+		t.Fatal("expected error when dbSelada is nil, got nil")
 	}
 }
 
