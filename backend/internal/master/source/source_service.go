@@ -20,13 +20,8 @@ func NewService(repo Repository) Service {
 	return &service{repo: repo}
 }
 
-func (s *service) GetReferenceSources(ctx context.Context) ([]SumberCustResponse, error) {
-	items, err := s.repo.FindReferenceSources(ctx)
-	if err != nil {
-		return []SumberCustResponse{}, err
-	}
-
-	var res []SumberCustResponse
+func mapRefSources(items []ReferenceSource) []SumberCustResponse {
+	res := make([]SumberCustResponse, 0, len(items))
 	for _, it := range items {
 		res = append(res, SumberCustResponse{
 			ID:                  it.ID,
@@ -35,16 +30,11 @@ func (s *service) GetReferenceSources(ctx context.Context) ([]SumberCustResponse
 			ApplicationSourceID: it.ApplicationSourceID,
 		})
 	}
-	return res, nil
+	return res
 }
 
-func (s *service) GetApplicationSources(ctx context.Context) ([]ApplicationSourceResponse, error) {
-	items, err := s.repo.FindApplicationSources(ctx)
-	if err != nil {
-		return []ApplicationSourceResponse{}, err
-	}
-
-	var res []ApplicationSourceResponse
+func mapAppSources(items []ApplicationSource) []ApplicationSourceResponse {
+	res := make([]ApplicationSourceResponse, 0, len(items))
 	for _, it := range items {
 		res = append(res, ApplicationSourceResponse{
 			ID:   it.ID,
@@ -52,7 +42,23 @@ func (s *service) GetApplicationSources(ctx context.Context) ([]ApplicationSourc
 			Name: it.Name,
 		})
 	}
-	return res, nil
+	return res
+}
+
+func (s *service) GetReferenceSources(ctx context.Context) ([]SumberCustResponse, error) {
+	items, err := s.repo.FindReferenceSources(ctx)
+	if err != nil {
+		return []SumberCustResponse{}, err
+	}
+	return mapRefSources(items), nil
+}
+
+func (s *service) GetApplicationSources(ctx context.Context) ([]ApplicationSourceResponse, error) {
+	items, err := s.repo.FindApplicationSources(ctx)
+	if err != nil {
+		return []ApplicationSourceResponse{}, err
+	}
+	return mapAppSources(items), nil
 }
 
 func (s *service) GetApplicationTypes(ctx context.Context) ([]ApplicationTypeResponse, error) {
@@ -76,15 +82,31 @@ func (s *service) GetApplicationTypes(ctx context.Context) ([]ApplicationTypeRes
 func (s *service) GetSoaOptions(ctx context.Context) (SoaOptionsResponse, error) {
 	appSources, errApp := s.GetApplicationSources(ctx)
 	if errApp != nil {
-		log.Printf("GetSoaOptions: gagal memuat application_sources dari db_gadaimulia: %v", errApp)
+		log.Printf("GetSoaOptions: gagal memuat application_sources dari selada_dev: %v", errApp)
 	}
 	refSources, errRef := s.GetReferenceSources(ctx)
 	if errRef != nil {
-		log.Printf("GetSoaOptions: gagal memuat reference_sources dari db_gadaimulia: %v", errRef)
+		log.Printf("GetSoaOptions: gagal memuat reference_sources dari selada_dev: %v", errRef)
 	}
 	appTypes, errType := s.GetApplicationTypes(ctx)
 	if errType != nil {
 		log.Printf("GetSoaOptions: gagal memuat application_types dari db_gadaimulia: %v", errType)
+	}
+
+	allAppItems, errAppAll := s.repo.FindAllApplicationSources(ctx)
+	var appSourcesAll []ApplicationSourceResponse
+	if errAppAll == nil {
+		appSourcesAll = mapAppSources(allAppItems)
+	} else {
+		appSourcesAll = appSources
+	}
+
+	allRefItems, errRefAll := s.repo.FindAllReferenceSources(ctx)
+	var refSourcesAll []SumberCustResponse
+	if errRefAll == nil {
+		refSourcesAll = mapRefSources(allRefItems)
+	} else {
+		refSourcesAll = refSources
 	}
 
 	if appSources == nil {
@@ -96,10 +118,18 @@ func (s *service) GetSoaOptions(ctx context.Context) (SoaOptionsResponse, error)
 	if appTypes == nil {
 		appTypes = []ApplicationTypeResponse{}
 	}
+	if appSourcesAll == nil {
+		appSourcesAll = []ApplicationSourceResponse{}
+	}
+	if refSourcesAll == nil {
+		refSourcesAll = []SumberCustResponse{}
+	}
 
 	return SoaOptionsResponse{
 		SOA:           appSources,
 		Aktifitas:     refSources,
 		JenisAplikasi: appTypes,
+		SOAAll:        appSourcesAll,
+		AktifitasAll:  refSourcesAll,
 	}, nil
 }

@@ -630,16 +630,18 @@ const fetchCustomers = async () => {
         const resSoa = await useApi<any>('/master/soa-options')
         const data = resSoa?.data
         if (data) {
-          if (Array.isArray(data.soa)) {
-            dynamicSoaList.value = data.soa.map((item: any) => ({
+          const soaSource = Array.isArray(data.soa_all) && data.soa_all.length > 0 ? data.soa_all : data.soa
+          if (Array.isArray(soaSource)) {
+            dynamicSoaList.value = soaSource.map((item: any) => ({
               id: Number(item.id || 0),
               code: String(item.code || item.kd_ref_cust || ''),
               name: String(item.name || item.nm_ref_cust || ''),
               application_source_id: item.application_source_id ?? null
             }))
           }
-          if (Array.isArray(data.aktifitas)) {
-            dynamicAktifitasList.value = data.aktifitas.map((item: any) => ({
+          const aktSource = Array.isArray(data.aktifitas_all) && data.aktifitas_all.length > 0 ? data.aktifitas_all : data.aktifitas
+          if (Array.isArray(aktSource)) {
+            dynamicAktifitasList.value = aktSource.map((item: any) => ({
               id: Number(item.id || 0),
               code: String(item.kd_ref_cust || item.code || ''),
               name: String(item.nm_ref_cust || item.name || ''),

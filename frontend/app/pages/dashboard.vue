@@ -100,6 +100,8 @@ import { useDashboardMetricsQuery } from '~/composables/useDashboardQueries'
 import type { LeaderboardInfo } from '~/features/dashboard/types/dashboard.types'
 import { useCookie } from '#app'
 import { useUserRole } from '~/composables/useUserRole'
+import { parse } from 'vue/compiler-sfc'
+import { getComponentSlotTeleport } from 'nuxt/internal/renderer/islands'
 
 const { isSecurity } = useUserRole()
 const token = useCookie('auth_token')
@@ -107,6 +109,19 @@ const userName = useCookie('user_name')
 const branchName = useCookie('user_branch_name')
 const jabatanName = useCookie('user_jabatan_name')
 const fkUser = useCookie('fk_user')
+const getAllCookies = () => {
+  // 1. On the server (SSR), read from the incoming request headers
+  if (import.meta.server) {
+    const headers = useRequestHeaders(['cookie'])
+    return parse(headers.cookie || '')
+  }
+  
+  // 2. On the client, read from document.cookie
+  return parse(document.cookie || '')
+}
+const allCookies = getAllCookies()
+console.log('data cookie', useCookie(''))
+console.log('allcookies', allCookies);
 
 
 const showLeaderboardModal = ref(false)

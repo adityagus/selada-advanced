@@ -17,6 +17,22 @@ export function useSoaOptions() {
   const dynamicSoaList = ref<SoaOptionItem[]>([])
   const dynamicAktifitasList = ref<SoaOptionItem[]>([])
   const dynamicJenisList = ref<SoaOptionItem[]>([])
+  const allSoaList = ref<SoaOptionItem[]>([])
+  const allAktifitasList = ref<SoaOptionItem[]>([])
+
+  const mapSoaItem = (s: any): SoaOptionItem => ({
+    id: s.id,
+    code: s.code || s.kd_ref_cust || '',
+    name: s.name || s.nm_ref_cust || '',
+    application_source_id: s.application_source_id ?? null,
+  })
+
+  const mapAktItem = (a: any): SoaOptionItem => ({
+    id: a.id,
+    code: a.kd_ref_cust || a.code || '',
+    name: a.nm_ref_cust || a.name || '',
+    application_source_id: a.application_source_id ?? null,
+  })
 
   const fetchDynamicSoaOptions = async () => {
     try {
@@ -24,21 +40,23 @@ export function useSoaOptions() {
       if (!data) return
 
       if (Array.isArray(data.soa) && data.soa.length > 0) {
-        dynamicSoaList.value = data.soa.map((s: any) => ({
-          id: s.id,
-          code: s.code || s.kd_ref_cust || '',
-          name: s.name || s.nm_ref_cust || '',
-          application_source_id: s.application_source_id ?? null,
-        }))
+        dynamicSoaList.value = data.soa.map(mapSoaItem)
       }
+      if (Array.isArray(data.soa_all) && data.soa_all.length > 0) {
+        allSoaList.value = data.soa_all.map(mapSoaItem)
+      } else {
+        allSoaList.value = dynamicSoaList.value
+      }
+
       if (Array.isArray(data.aktifitas) && data.aktifitas.length > 0) {
-        dynamicAktifitasList.value = data.aktifitas.map((a: any) => ({
-          id: a.id,
-          code: a.kd_ref_cust || a.code || '',
-          name: a.nm_ref_cust || a.name || '',
-          application_source_id: a.application_source_id ?? null,
-        }))
+        dynamicAktifitasList.value = data.aktifitas.map(mapAktItem)
       }
+      if (Array.isArray(data.aktifitas_all) && data.aktifitas_all.length > 0) {
+        allAktifitasList.value = data.aktifitas_all.map(mapAktItem)
+      } else {
+        allAktifitasList.value = dynamicAktifitasList.value
+      }
+
       if (Array.isArray(data.jenis_aplikasi) && data.jenis_aplikasi.length > 0) {
         dynamicJenisList.value = data.jenis_aplikasi.map((j: any) => ({
           id: j.id,
@@ -67,10 +85,18 @@ export function useSoaOptions() {
           ? row.jenis
           : ''
     const isLegacyRow = !rawAkt && !rawJenis
-    const resolvedSoa = isLegacyRow ? '-' : parseSoaText(row.id_sumbercust, dynamicSoaList.value)
-    const resolvedAkt = isLegacyRow
-      ? parseAktifitasText(row.id_sumbercust, dynamicAktifitasList.value)
-      : parseAktifitasText(rawAkt, dynamicAktifitasList.value)
+    const soaLookupList = allSoaList.value.length > 0 ? allSoaList.value : dynamicSoaList.value
+    const aktLookupList = allAktifitasList.value.length > 0 ? allAktifitasList.value : dynamicAktifitasList.value
+    let resolvedSoa = isLegacyRow ? '-' : parseSoaText(row.id_sumbercust, soaLookupList)
+    if (!isLegacyRow && resolvedSoa === String(row.id_sumbercust || '').trim() && /^\d+$/.test(resolvedSoa)) {
+      resolvedSoa = parseAktifitasText(row.id_sumbercust, aktLookupList)
+    }
+    let resolvedAkt = isLegacyRow
+      ? parseAktifitasText(row.id_sumbercust, aktLookupList)
+      : parseAktifitasText(rawAkt, aktLookupList)
+    if (!isLegacyRow && resolvedAkt === String(rawAkt || '').trim() && /^\d+$/.test(resolvedAkt)) {
+      resolvedAkt = parseSoaText(rawAkt, soaLookupList)
+    }
 
     return {
       details,
@@ -84,6 +110,8 @@ export function useSoaOptions() {
     dynamicSoaList,
     dynamicAktifitasList,
     dynamicJenisList,
+    allSoaList,
+    allAktifitasList,
     fetchDynamicSoaOptions,
     resolveInquirySourceFields,
   }
