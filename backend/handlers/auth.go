@@ -212,12 +212,12 @@ func LoginHandler(c *gin.Context) {
 		"sopiga_branch_id":   branchInfo.SopigaBranchID,
 		"sopiga_branch_code": branchInfo.SopigaBranchCode,
 		"fk_user":            fkUser,
-		"employee_id":   employeeID,
-		"employee_code": employeeCode,
-		"id_jabatan":    user.IDJabatan,
-		"kd_jabatan":    user.KdJabatan,
-		"nm_jabatan":    user.NmJabatan,
-		"is_review":     isReview,
+		"employee_id":        employeeID,
+		"employee_code":      employeeCode,
+		"id_jabatan":         user.IDJabatan,
+		"kd_jabatan":         user.KdJabatan,
+		"nm_jabatan":         user.NmJabatan,
+		"is_review":          isReview,
 	})
 }
 

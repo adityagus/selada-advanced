@@ -15,6 +15,9 @@ export function getStatusBadgeClass(status: string): string {
   if (st.includes('sbg') || st.includes('deal') || st.includes('do')) {
     return 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
   }
+  if (st.includes('pelunasan')) {
+    return 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30'
+  }
   if (st.includes('batal')) {
     return 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
   }

@@ -40,11 +40,12 @@
             type="number"
             v-model.number="emasKarat"
             @input="calcEmasRowPrice"
+            :disabled="!emasDetailId"
             :readonly="isEmasLM"
             min="1"
             max="24"
             placeholder="0"
-            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all disabled:bg-slate-100 dark:disabled:bg-slate-800/70 disabled:text-slate-400 disabled:cursor-not-allowed"
             :class="isEmasLM ? 'bg-slate-100 dark:bg-slate-800/70 cursor-not-allowed' : ''"
           />
         </div>
@@ -55,10 +56,11 @@
             type="number"
             v-model.number="emasTotal"
             @input="calcEmasRowPrice"
+            :disabled="!emasDetailId || !emasKarat || emasKarat < emasMinKarat"
             :readonly="isEmasLM"
             min="1"
             placeholder="0"
-            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all disabled:bg-slate-100 dark:disabled:bg-slate-800/70 disabled:text-slate-400 disabled:cursor-not-allowed"
             :class="isEmasLM ? 'bg-slate-100 dark:bg-slate-800/70 cursor-not-allowed' : ''"
           />
         </div>
@@ -69,8 +71,9 @@
             type="number"
             step="0.01"
             v-model.number="emasGrossWeight"
+            :disabled="!emasDetailId || !emasKarat || emasKarat < emasMinKarat || !emasTotal || emasTotal <= 0"
             placeholder="0"
-            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all disabled:bg-slate-100 dark:disabled:bg-slate-800/70 disabled:text-slate-400 disabled:cursor-not-allowed"
           />
         </div>
 
@@ -81,8 +84,9 @@
             step="0.01"
             v-model.number="emasNetWeight"
             @input="calcEmasRowPrice"
+            :disabled="!emasDetailId || !emasGrossWeight || emasGrossWeight <= 0"
             placeholder="0"
-            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all disabled:bg-slate-100 dark:disabled:bg-slate-800/70 disabled:text-slate-400 disabled:cursor-not-allowed"
           />
         </div>
 
@@ -91,8 +95,9 @@
           <input
             type="text"
             v-model="emasNotes"
+            :disabled="!emasDetailId || !emasNetWeight || emasNetWeight <= 0"
             placeholder="Masukkan keterangan"
-            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all disabled:bg-slate-100 dark:disabled:bg-slate-800/70 disabled:text-slate-400 disabled:cursor-not-allowed"
           />
         </div>
 
@@ -100,7 +105,8 @@
           <button
             type="button"
             @click="saveEmasRow"
-            class="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-semibold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+            :disabled="!emasDetailId || currentEmasRowPrice <= 0"
+            class="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-semibold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-amber-500"
           >
             <AppIcon name="plus" class="w-4 h-4" />
             Tambah
@@ -218,6 +224,10 @@ const onEmasDetailChange = () => {
   if (!item) {
     emasCollateralName.value = ''
     isEmasLM.value = false
+    emasGrossWeight.value = 0
+    emasNetWeight.value = 0
+    emasNotes.value = ''
+    currentEmasRowPrice.value = 0
     return
   }
 

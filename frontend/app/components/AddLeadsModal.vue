@@ -205,7 +205,7 @@
                 </select>
               </div>
 
-              <div>
+              <div v-if="!isPelunasanSecurity">
                 <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
                   Aktifitas <span class="text-rose-500">*</span>
                 </label>
@@ -434,8 +434,13 @@ const availableJenisAplikasiOptions = computed(() =>
   getJenisAplikasiOptions(form.soa, resolvedJenisList.value, resolvedSoaList.value)
 )
 
+const isPelunasanSecurity = computed(() => isSecurity.value && isSecurityStopTujuan(form.tujuan))
+
 const onSecurityTujuanChange = () => {
   form.statusCustomer = resolveSecurityStatusCustomer(form.tujuan, form.statusCustomer)
+  if (isSecurityStopTujuan(form.tujuan)) {
+    form.aktifitas = ''
+  }
 }
 
 const onSoaChange = () => {
@@ -542,8 +547,11 @@ const handleSubmitRencana = async (lockToSales = false) => {
   modalError.value = ''
 
   if (isSecurity.value) {
-    if (!form.tujuan || !form.statusCustomer || !form.soa || !form.aktifitas) {
-      modalError.value = 'Silakan lengkapi Tujuan, Status Customer, SOA, dan Aktifitas terlebih dahulu.'
+    const missingAktifitas = !isPelunasanSecurity.value && !form.aktifitas
+    if (!form.tujuan || !form.statusCustomer || !form.soa || missingAktifitas) {
+      modalError.value = isPelunasanSecurity.value
+        ? 'Silakan lengkapi Tujuan, Status Customer, dan SOA terlebih dahulu.'
+        : 'Silakan lengkapi Tujuan, Status Customer, SOA, dan Aktifitas terlebih dahulu.'
       isSubmitting.value = false
       return
     }
@@ -625,7 +633,11 @@ const handleSubmitRencana = async (lockToSales = false) => {
     return
   }
 
-  if (lockToSales === true) {
+  const isPelunasanSubmit = isSecurity.value && isSecurityStopTujuan(form.tujuan)
+
+  if (isPelunasanSubmit) {
+    showAlert('Data Pelunasan berhasil disimpan dan langsung masuk ke Performance Sales.', 'success')
+  } else if (lockToSales === true) {
     showAlert('Data Leads berhasil dikunci. Silakan klik ikon checklist SBG pada daftar Inquiry.', 'success')
   } else {
     showAlert('Rencana Leads baru berhasil disimpan.', 'success')
@@ -633,6 +645,9 @@ const handleSubmitRencana = async (lockToSales = false) => {
 
   emit('saved')
   closeFormModal()
+  if (isPelunasanSubmit) {
+    return
+  }
   if (data?.id_rencana) {
     await navigateTo(`/input-rencana?id=${data.id_rencana}`)
   } else {

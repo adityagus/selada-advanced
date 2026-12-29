@@ -112,8 +112,8 @@
           <button
             type="button"
             @click="handleSubmit"
-            class="w-full sm:w-auto px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
-            :disabled="isSubmitting"
+            class="w-full sm:w-auto px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-amber-500"
+            :disabled="isSubmitting || (activeTab === 'elektronik' ? elekResultData.requestedLoan <= 0 : totalEmasTaksiran <= 0)"
           >
             <AppIcon name="loader" v-if="isSubmitting" class="w-4 h-4 animate-spin" />
             <span v-else>Simpan Transaksi Taksiran</span>

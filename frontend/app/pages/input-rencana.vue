@@ -350,7 +350,7 @@
             <select
               id="field-tujuan"
               v-model="customerInfo.tujuan"
-              @change="onSecurityTujuanChange(); fieldErrors.tujuan = ''; fieldErrors.statusCustomer = ''"
+              @change="onSecurityTujuanChange(); fieldErrors.tujuan = ''; fieldErrors.statusCustomer = ''; fieldErrors.soa = ''; fieldErrors.aktifitas = ''"
               class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
               :class="{ '!border-rose-500 ring-2 ring-rose-200 dark:ring-rose-500/20': Boolean(fieldErrors.tujuan) }"
               required
@@ -435,7 +435,7 @@
             </p>
           </div>
 
-          <div>
+          <div v-if="!isPelunasanSecurity">
             <label
               class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
             >
@@ -1758,7 +1758,7 @@ const validateLeadsFields = () => {
     if (!customerInfo.soa) {
       setErr("soa", "SOA wajib dipilih.");
     }
-    if (!customerInfo.aktifitas) {
+    if (!isPelunasanSecurity.value && !customerInfo.aktifitas) {
       setErr("aktifitas", "Aktifitas wajib dipilih.");
     }
   } else {
@@ -1768,7 +1768,7 @@ const validateLeadsFields = () => {
     if (!customerInfo.soa) {
       setErr("soa", "SOA wajib dipilih.");
     }
-    if (!customerInfo.aktifitas) {
+    if (!isPelunasanSecurity.value && !customerInfo.aktifitas) {
       setErr("aktifitas", "Aktifitas wajib dipilih.");
     }
     if (!USE_NEW_SOA_AKTIFITAS_CONFIG && !customerInfo.jenisAplikasi) {
@@ -1950,11 +1950,19 @@ const customerInfo = reactive({
   isLocked: false,
 });
 
+const isPelunasanSecurity = computed(
+  () => isSecurity.value && isSecurityStopTujuan(customerInfo.tujuan),
+);
+
 const onSecurityTujuanChange = () => {
   customerInfo.statusCustomer = resolveSecurityStatusCustomer(
     customerInfo.tujuan,
     customerInfo.statusCustomer,
   );
+  if (isSecurityStopTujuan(customerInfo.tujuan)) {
+    customerInfo.aktifitas = "";
+    fieldErrors.aktifitas = "";
+  }
 };
 
 const dynamicSoaList = ref<any[]>([]);
@@ -2730,7 +2738,7 @@ const submitWithStatus = (
     kd_kota: customerInfo.kd_kota || customerInfo.kota,
     aktiv: 1,
     soa: customerInfo.soa,
-    aktifitas: customerInfo.aktifitas,
+    aktifitas: isPelunasanSecurity.value ? "" : customerInfo.aktifitas,
     jenis_aplikasi: USE_NEW_SOA_AKTIFITAS_CONFIG ? "" : customerInfo.jenisAplikasi,
     no_sbg: saveStatus === "SBG" ? sbgData.noSbg : undefined,
     url_img: barangFotoBase64.value || undefined,
@@ -2756,6 +2764,13 @@ const submitWithStatus = (
       if (lockToSales || res?.is_locked) {
         customerInfo.isLocked = true;
       }
+      const isPelunasanSubmit = isSecurity.value && isSecurityStopTujuan(customerInfo.tujuan);
+      if (isPelunasanSubmit) {
+        showAlert("Data Pelunasan berhasil disimpan dan langsung masuk ke Performance Sales.", "success");
+        router.push("/report");
+        return;
+      }
+
       showAlert(`Progress ${saveStatus} berhasil disimpan.`, "success");
 
       let nextTab = activeTab.value;

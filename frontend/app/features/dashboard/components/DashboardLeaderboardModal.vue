@@ -88,14 +88,29 @@
                     </div>
                   </div>
                   <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-white/80 dark:bg-slate-900/70 text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shrink-0 tabular-nums">
-                    {{ top.points }} pts
+                    {{ top.displayPoints }} pts
                   </span>
                 </div>
-                <div class="pt-1 flex items-baseline justify-between text-xs">
-                  <span class="text-slate-500 dark:text-slate-400 text-[11px]">Total Omzet:</span>
-                  <span class="font-bold text-slate-900 dark:text-white tabular-nums">
-                    Rp {{ formatNum(top.total_omzet) }}
-                  </span>
+                <div class="pt-1 space-y-1 text-xs">
+                  <div class="flex items-baseline justify-between">
+                    <span class="text-slate-500 dark:text-slate-400 text-[11px]">{{ activePodiumAmountLabel }}:</span>
+                    <span
+                      class="tabular-nums"
+                      :class="
+                        isCategoryTab
+                          ? 'font-medium text-slate-700 dark:text-slate-300'
+                          : 'font-bold text-slate-900 dark:text-white'
+                      "
+                    >
+                      Rp {{ formatNum(top.displayAmount) }}
+                    </span>
+                  </div>
+                  <div v-if="isCategoryTab" class="flex items-baseline justify-between text-[11px]">
+                    <span class="text-slate-500 dark:text-slate-400">Total Poin:</span>
+                    <span class="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">
+                      {{ top.totalPoints }} pts
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -180,16 +195,16 @@
                       <span
                         class="w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 tabular-nums"
                         :class="
-                          p.rank === 1
+                          p.tabRank === 1
                             ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300'
-                            : p.rank === 2
+                            : p.tabRank === 2
                               ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
-                              : p.rank === 3
+                              : p.tabRank === 3
                                 ? 'bg-orange-100 dark:bg-orange-500/20 text-orange-800 dark:text-orange-300'
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                         "
                       >
-                        #{{ p.rank }}
+                        #{{ p.tabRank }}
                       </span>
                       <UserAvatar :src="p.avatar_url" :name="p.name" size="xs" />
                       <div class="min-w-0">
@@ -208,11 +223,31 @@
                     </div>
 
                     <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/30 tabular-nums shrink-0">
-                      {{ p.points }} pts
+                      {{ p.displayPoints }} pts
                     </span>
                   </div>
 
-                  <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800 text-[11px] tabular-nums">
+                  <div
+                    v-if="isCategoryTab"
+                    class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800 text-[11px] tabular-nums"
+                  >
+                    <div>
+                      <span class="block text-slate-500 dark:text-slate-400">{{ activeCategoryLabel }}</span>
+                      <span class="font-medium text-slate-700 dark:text-slate-300">Rp {{ formatNum(p.displayAmount) }}</span>
+                    </div>
+                    <div>
+                      <span class="block text-slate-500 dark:text-slate-400">{{ activePointsColumnLabel }}</span>
+                      <span class="font-semibold text-amber-800 dark:text-amber-300">{{ p.displayPoints }} pts</span>
+                    </div>
+                    <div class="text-right">
+                      <span class="block text-slate-500 dark:text-slate-400">Total Poin</span>
+                      <span class="font-semibold text-slate-800 dark:text-slate-200">{{ p.totalPoints }} pts</span>
+                    </div>
+                  </div>
+                  <div
+                    v-else
+                    class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800 text-[11px] tabular-nums"
+                  >
                     <div>
                       <span class="block text-slate-500 dark:text-slate-400">Emas</span>
                       <span class="font-semibold text-slate-800 dark:text-slate-200">Rp {{ formatNum(p.total_emas ?? 0) }}</span>
@@ -236,10 +271,13 @@
                     <tr class="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold text-[11px]">
                       <th class="w-14 px-3.5 py-3 text-center">Rank</th>
                       <th class="px-4 py-3">Nama Sales</th>
-                      <th class="px-3.5 py-3 text-right">Emas</th>
-                      <th class="px-3.5 py-3 text-right">Non Emas</th>
-                      <th class="px-4 py-3 text-right">Total Omzet</th>
-                      <th class="w-24 px-3.5 py-3 text-right">Poin</th>
+                      <th v-if="leaderboardActiveFilter !== 'nonemas'" class="px-3.5 py-3 text-right">Emas</th>
+                      <th v-if="leaderboardActiveFilter !== 'emas'" class="px-3.5 py-3 text-right">
+                        {{ leaderboardActiveFilter === 'nonemas' ? 'Elektronik' : 'Non Emas' }}
+                      </th>
+                      <th v-if="!isCategoryTab" class="px-4 py-3 text-right">Total Omzet</th>
+                      <th class="w-28 px-3.5 py-3 text-right">{{ activePointsColumnLabel }}</th>
+                      <th v-if="isCategoryTab" class="w-28 px-3.5 py-3 text-right">Total Poin</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -251,19 +289,19 @@
                     >
                       <td class="px-3.5 py-3 text-center font-bold tabular-nums">
                         <span
-                          v-if="p.rank <= 3"
+                          v-if="p.tabRank <= 3"
                           class="inline-flex items-center justify-center w-6 h-6 rounded-lg font-extrabold text-[11px]"
                           :class="
-                            p.rank === 1
+                            p.tabRank === 1
                               ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300'
-                              : p.rank === 2
+                              : p.tabRank === 2
                                 ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
                                 : 'bg-orange-100 dark:bg-orange-500/20 text-orange-800 dark:text-orange-300'
                           "
                         >
-                          {{ p.rank }}
+                          {{ p.tabRank }}
                         </span>
-                        <span v-else class="text-slate-500 dark:text-slate-400 text-xs">#{{ p.rank }}</span>
+                        <span v-else class="text-slate-500 dark:text-slate-400 text-xs">#{{ p.tabRank }}</span>
                       </td>
 
                       <td class="px-4 py-3">
@@ -281,21 +319,36 @@
                         </div>
                       </td>
 
-                      <td class="px-3.5 py-3 text-right whitespace-nowrap tabular-nums text-slate-700 dark:text-slate-300">
+                      <td
+                        v-if="leaderboardActiveFilter !== 'nonemas'"
+                        class="px-3.5 py-3 text-right whitespace-nowrap tabular-nums text-slate-700 dark:text-slate-300"
+                      >
                         Rp {{ formatNum(p.total_emas ?? 0) }}
                       </td>
 
-                      <td class="px-3.5 py-3 text-right whitespace-nowrap tabular-nums text-slate-700 dark:text-slate-300">
+                      <td
+                        v-if="leaderboardActiveFilter !== 'emas'"
+                        class="px-3.5 py-3 text-right whitespace-nowrap tabular-nums text-slate-700 dark:text-slate-300"
+                      >
                         Rp {{ formatNum(p.total_non_emas ?? 0) }}
                       </td>
 
-                      <td class="px-4 py-3 text-right whitespace-nowrap tabular-nums font-bold text-slate-900 dark:text-white">
+                      <td
+                        v-if="!isCategoryTab"
+                        class="px-4 py-3 text-right whitespace-nowrap tabular-nums font-bold text-slate-900 dark:text-white"
+                      >
                         Rp {{ formatNum(p.total_omzet ?? 0) }}
                       </td>
 
                       <td class="px-3.5 py-3 text-right whitespace-nowrap tabular-nums">
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-500/30">
-                          {{ p.points }} pts
+                          {{ p.displayPoints }} pts
+                        </span>
+                      </td>
+
+                      <td v-if="isCategoryTab" class="px-3.5 py-3 text-right whitespace-nowrap tabular-nums">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700">
+                          {{ p.totalPoints }} pts
                         </span>
                       </td>
                     </tr>
@@ -311,10 +364,12 @@
               <span>
                 Menampilkan <strong class="font-semibold text-slate-800 dark:text-slate-200">{{ filteredPerformers.length }}</strong> dari <strong class="font-semibold text-slate-800 dark:text-slate-200">{{ leaderboard.top_performers?.length || 0 }}</strong> Sales
               </span>
-              <span aria-hidden="true">•</span>
-              <span class="tabular-nums">
-                Total Omzet: <strong class="font-bold text-slate-900 dark:text-white">Rp {{ formatNum(totalLeaderboardOmzet) }}</strong>
-              </span>
+              <template v-if="!isCategoryTab">
+                <span aria-hidden="true">•</span>
+                <span class="tabular-nums">
+                  Total Omzet: <strong class="font-bold text-slate-900 dark:text-white">Rp {{ formatNum(totalLeaderboardOmzet) }}</strong>
+                </span>
+              </template>
             </div>
             <button
               type="button"
@@ -383,9 +438,26 @@ const getInitials = (name: string) => {
   return name.slice(0, 2).toUpperCase()
 }
 
-const topThreePerformers = computed(() => {
-  const list = props.leaderboard.top_performers || []
-  return list.slice(0, 3)
+const isCategoryTab = computed(() =>
+  leaderboardActiveFilter.value === 'emas' || leaderboardActiveFilter.value === 'nonemas'
+)
+
+const activeCategoryLabel = computed(() => {
+  if (leaderboardActiveFilter.value === 'emas') return 'Emas'
+  if (leaderboardActiveFilter.value === 'nonemas') return 'Elektronik'
+  return 'Total Omzet'
+})
+
+const activePodiumAmountLabel = computed(() => {
+  if (leaderboardActiveFilter.value === 'emas') return 'Emas'
+  if (leaderboardActiveFilter.value === 'nonemas') return 'Elektronik'
+  return 'Total Omzet'
+})
+
+const activePointsColumnLabel = computed(() => {
+  if (leaderboardActiveFilter.value === 'emas') return 'Poin Emas'
+  if (leaderboardActiveFilter.value === 'nonemas') return 'Poin Elektronik'
+  return 'Poin'
 })
 
 const totalLeaderboardOmzet = computed(() => {
@@ -393,23 +465,70 @@ const totalLeaderboardOmzet = computed(() => {
   return list.reduce((acc, curr) => acc + (Number(curr.total_omzet) || 0), 0)
 })
 
-const filteredPerformers = computed(() => {
-  let list = [...(props.leaderboard.top_performers || [])]
+const roundOneDecimal = (val: number) => Math.round(val * 10) / 10
 
-  const query = leaderboardSearch.value.trim().toLowerCase()
-  if (query) {
-    list = list.filter((p) => (p.name || '').toLowerCase().includes(query))
-  }
+const tabSortedPerformers = computed(() => {
+  const list = (props.leaderboard.top_performers || []).map((p) => {
+    const emasPoints = roundOneDecimal((Number(p.total_emas) || 0) / 15000000)
+    const nonEmasPoints = roundOneDecimal((Number(p.total_non_emas) || 0) / 2000000)
+    const totalPoints = Number(p.points) || roundOneDecimal(emasPoints + nonEmasPoints)
+    const displayPoints =
+      leaderboardActiveFilter.value === 'emas'
+        ? emasPoints
+        : leaderboardActiveFilter.value === 'nonemas'
+          ? nonEmasPoints
+          : totalPoints
+    const displayAmount =
+      leaderboardActiveFilter.value === 'emas'
+        ? (Number(p.total_emas) || 0)
+        : leaderboardActiveFilter.value === 'nonemas'
+          ? (Number(p.total_non_emas) || 0)
+          : (Number(p.total_omzet) || 0)
+    return {
+      ...p,
+      emasPoints,
+      nonEmasPoints,
+      totalPoints,
+      displayPoints,
+      displayAmount,
+    }
+  })
 
-  if (leaderboardActiveFilter.value === 'top10') {
-    list = list.slice(0, 10)
-  } else if (leaderboardActiveFilter.value === 'emas') {
-    list.sort((a, b) => (Number(b.total_emas) || 0) - (Number(a.total_emas) || 0))
+  if (leaderboardActiveFilter.value === 'emas') {
+    list.sort((a, b) =>
+      (Number(b.total_emas) || 0) - (Number(a.total_emas) || 0) ||
+      (Number(b.total_omzet) || 0) - (Number(a.total_omzet) || 0) ||
+      (Number(b.points) || 0) - (Number(a.points) || 0)
+    )
   } else if (leaderboardActiveFilter.value === 'nonemas') {
-    list.sort((a, b) => (Number(b.total_non_emas) || 0) - (Number(a.total_non_emas) || 0))
+    list.sort((a, b) =>
+      (Number(b.total_non_emas) || 0) - (Number(a.total_non_emas) || 0) ||
+      (Number(b.total_omzet) || 0) - (Number(a.total_omzet) || 0) ||
+      (Number(b.points) || 0) - (Number(a.points) || 0)
+    )
+  } else {
+    list.sort((a, b) =>
+      (Number(b.total_omzet) || 0) - (Number(a.total_omzet) || 0) ||
+      (Number(b.points) || 0) - (Number(a.points) || 0) ||
+      (Number(a.rank) || 9999) - (Number(b.rank) || 9999)
+    )
   }
 
-  return list
+  const sliced = leaderboardActiveFilter.value === 'top10' ? list.slice(0, 10) : list
+  return sliced.map((p, idx) => ({
+    ...p,
+    tabRank: idx + 1,
+  }))
+})
+
+const topThreePerformers = computed(() => {
+  return tabSortedPerformers.value.slice(0, 3)
+})
+
+const filteredPerformers = computed(() => {
+  const query = leaderboardSearch.value.trim().toLowerCase()
+  if (!query) return tabSortedPerformers.value
+  return tabSortedPerformers.value.filter((p) => (p.name || '').toLowerCase().includes(query))
 })
 
 const handleGlobalKeydown = (e: KeyboardEvent) => {

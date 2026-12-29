@@ -101,7 +101,9 @@ func InquiryCountsHandler(c *gin.Context) {
 		Select("rd_sub.id_hslaktiv, COUNT(*) as total").
 		Joins("JOIN (SELECT id_rencana, MAX(id_rencana_det) as max_id FROM inquiry.tb_rencana_det WHERE COALESCE(status, 1) <> 0 GROUP BY id_rencana) latest ON rd_sub.id_rencana_det = latest.max_id").
 		Joins("JOIN inquiry.tb_rencana a ON rd_sub.id_rencana = a.id_rencana").
-		Where("COALESCE(rd_sub.status, 1) <> 0")
+		Joins("LEFT JOIN master.tb_customer b ON b.id_customer = a.id_customer").
+		Where("COALESCE(rd_sub.status, 1) <> 0").
+		Where("LOWER(COALESCE(NULLIF(a.tujuan, ''), b.tujuan, '')) NOT LIKE ?", "%pelunasan%")
 
 	if !isITSpv(c) {
 		u := userId.(string)
@@ -155,22 +157,22 @@ func InquiryCountsHandler(c *gin.Context) {
 
 // InquiryItem represents inquiry record in Datatables response
 type InquiryItem struct {
-	IDRencana    int    `json:"id_rencana" gorm:"column:id_rencana"`
-	IDCustomer   int    `json:"id_customer" gorm:"column:id_customer"`
-	Nama         string `json:"nama" gorm:"column:nama"`
-	Hp           string `json:"hp" gorm:"column:hp"`
-	Alamat       string `json:"alamat" gorm:"column:alamat"`
-	Rt           string `json:"rt" gorm:"column:rt"`
-	Rw           string `json:"rw" gorm:"column:rw"`
-	Kelurahan    string `json:"kelurahan" gorm:"column:kelurahan"`
-	Kecamatan    string `json:"kecamatan" gorm:"column:kecamatan"`
-	Kota         string `json:"kota" gorm:"column:kota"`
-	TglRencana   string `json:"tgl_rencana" gorm:"column:tgl_rencana"`
-	NamaHslaktiv string `json:"nama_hslaktiv" gorm:"column:nama_hslaktiv"`
-	IDHslaktiv   int    `json:"id_hslaktiv" gorm:"column:id_hslaktiv"`
-	KetRencana   string `json:"ket_rencana" gorm:"column:ket_rencana"`
-	IDRencanaDet int    `json:"id_rencana_det" gorm:"column:id_rencana_det"`
-	KetAktivitas string `json:"ket_aktivitas" gorm:"column:ket_aktivitas"`
+	IDRencana      int    `json:"id_rencana" gorm:"column:id_rencana"`
+	IDCustomer     int    `json:"id_customer" gorm:"column:id_customer"`
+	Nama           string `json:"nama" gorm:"column:nama"`
+	Hp             string `json:"hp" gorm:"column:hp"`
+	Alamat         string `json:"alamat" gorm:"column:alamat"`
+	Rt             string `json:"rt" gorm:"column:rt"`
+	Rw             string `json:"rw" gorm:"column:rw"`
+	Kelurahan      string `json:"kelurahan" gorm:"column:kelurahan"`
+	Kecamatan      string `json:"kecamatan" gorm:"column:kecamatan"`
+	Kota           string `json:"kota" gorm:"column:kota"`
+	TglRencana     string `json:"tgl_rencana" gorm:"column:tgl_rencana"`
+	NamaHslaktiv   string `json:"nama_hslaktiv" gorm:"column:nama_hslaktiv"`
+	IDHslaktiv     int    `json:"id_hslaktiv" gorm:"column:id_hslaktiv"`
+	KetRencana     string `json:"ket_rencana" gorm:"column:ket_rencana"`
+	IDRencanaDet   int    `json:"id_rencana_det" gorm:"column:id_rencana_det"`
+	KetAktivitas   string `json:"ket_aktivitas" gorm:"column:ket_aktivitas"`
 	Aktivitas      string `json:"aktivitas" gorm:"column:aktivitas"`
 	Jenis          string `json:"jenis" gorm:"column:jenis"`
 	Tujuan         string `json:"tujuan" gorm:"column:tujuan"`
@@ -178,10 +180,10 @@ type InquiryItem struct {
 	AssignedSales  string `json:"assigned_sales" gorm:"column:assigned_sales"`
 	IsLocked       bool   `json:"is_locked" gorm:"column:is_locked"`
 	IDSumbercust   string `json:"id_sumbercust" gorm:"column:id_sumbercust"`
-	UrlImg       string `json:"url_img" gorm:"column:url_img"`
-	NameImg      string `json:"name_img" gorm:"column:name_img"`
-	SelisihHari  int    `json:"selisih_hari" gorm:"column:selisih_hari"`
-	NoDO         string `json:"no_do" gorm:"column:no_do"`
+	UrlImg         string `json:"url_img" gorm:"column:url_img"`
+	NameImg        string `json:"name_img" gorm:"column:name_img"`
+	SelisihHari    int    `json:"selisih_hari" gorm:"column:selisih_hari"`
+	NoDO           string `json:"no_do" gorm:"column:no_do"`
 }
 
 // InquiryListRequest represents Datatables query parameters
@@ -309,6 +311,10 @@ func InquiryListHandler(c *gin.Context) {
 
 		if strings.EqualFold(c.Query("exclude_sbg"), "true") {
 			baseQuery = baseQuery.Where("rd.id_hslaktiv != ?", 7)
+		}
+
+		if strings.EqualFold(c.Query("exclude_pelunasan"), "true") {
+			baseQuery = baseQuery.Where("LOWER(COALESCE(NULLIF(a.tujuan, ''), b.tujuan, '')) NOT LIKE ?", "%pelunasan%")
 		}
 
 		if sourceKeysParam := strings.TrimSpace(c.Query("source_keys")); sourceKeysParam != "" {
@@ -642,6 +648,9 @@ func InputRencanaHandler(c *gin.Context) {
 		aktifitasValue := resolveMasterID(config.DBSelada, "master.reference_sources", req.Aktifitas)
 		jenisValue := resolveMasterID(config.DBSelada, "master.application_types", req.JenisAplikasi)
 		tujuanValue := strings.TrimSpace(req.Tujuan)
+		if strings.Contains(strings.ToLower(tujuanValue), "pelunasan") {
+			aktifitasValue = ""
+		}
 		statusCustValue := normalizeSecurityStatusCustomer(tujuanValue, req.StatusCustomer)
 
 		newCust := models.Customer{
@@ -697,13 +706,16 @@ func InputRencanaHandler(c *gin.Context) {
 		}
 		aktifitasValue := resolveMasterID(config.DBSelada, "master.reference_sources", req.Aktifitas)
 		jenisValue := resolveMasterID(config.DBSelada, "master.application_types", req.JenisAplikasi)
-		if aktifitasValue != "" {
+		tujuanValue := strings.TrimSpace(req.Tujuan)
+		if strings.Contains(strings.ToLower(tujuanValue), "pelunasan") {
+			aktifitasValue = ""
+			updateMap["aktivitas"] = ""
+		} else if aktifitasValue != "" {
 			updateMap["aktivitas"] = aktifitasValue
 		}
 		if jenisValue != "" {
 			updateMap["jenis"] = jenisValue
 		}
-		tujuanValue := strings.TrimSpace(req.Tujuan)
 		statusCustValue := normalizeSecurityStatusCustomer(tujuanValue, req.StatusCustomer)
 		if tujuanValue != "" {
 			updateMap["tujuan"] = tujuanValue
@@ -740,6 +752,9 @@ func InputRencanaHandler(c *gin.Context) {
 	aktifitasValue := resolveMasterID(config.DBSelada, "master.reference_sources", req.Aktifitas)
 	jenisValue := resolveMasterID(config.DBSelada, "master.application_types", req.JenisAplikasi)
 	tujuanValue := strings.TrimSpace(req.Tujuan)
+	if strings.Contains(strings.ToLower(tujuanValue), "pelunasan") {
+		aktifitasValue = ""
+	}
 	statusCustValue := normalizeSecurityStatusCustomer(tujuanValue, req.StatusCustomer)
 	assignedSalesValue := strings.TrimSpace(req.AssignedSales)
 
@@ -767,7 +782,9 @@ func InputRencanaHandler(c *gin.Context) {
 		if soaValue != "" {
 			rencanaUpdates["id_sumbercust"] = soaValue
 		}
-		if aktifitasValue != "" {
+		if strings.Contains(strings.ToLower(tujuanValue), "pelunasan") {
+			rencanaUpdates["id_aktivitas"] = ""
+		} else if aktifitasValue != "" {
 			rencanaUpdates["id_aktivitas"] = aktifitasValue
 		}
 		if jenisValue != "" {
@@ -1762,7 +1779,7 @@ func DashboardMetricsHandler(c *gin.Context) {
 
 		_ = config.DBPostgres.Table("gadai.transactions t").
 			Select(`
-				COUNT(CASE WHEN t.loan_status = 'ACTIVE' AND t.application_status IN ('NEW') THEN t.doc_no END) AS newcif,
+				COUNT(CASE WHEN t.loan_status IN ('ACTIVE', 'REDEEM', 'EXTEND') AND t.application_status IN ('NEW') THEN t.doc_no END) AS newcif,
 				SUM(CASE WHEN (o.product_id = 1 OR o.product_id IS NULL OR o.product_id NOT IN (2, 3)) AND t.application_status IN ('NEW', 'ADO', 'REO') AND t.loan_status IN ('ACTIVE', 'REDEEM', 'LUNAS', 'EXTEND') THEN COALESCE(t.requested_loan, 0) ELSE 0 END) AS emas,
 				SUM(CASE WHEN (o.product_id = 1 OR o.product_id IS NULL OR o.product_id NOT IN (2, 3)) AND t.application_status IN ('NEW', 'ADO', 'REO') AND t.loan_status IN ('ACTIVE', 'REDEEM', 'LUNAS', 'EXTEND') THEN COALESCE(t.admin_cost_amount, 0) ELSE 0 END) AS biaya_admin_emas,
 				SUM(CASE WHEN o.product_id IN (2, 3) AND t.application_status IN ('NEW', 'ADO', 'REO') AND t.loan_status IN ('ACTIVE', 'REDEEM', 'LUNAS', 'EXTEND') THEN COALESCE(t.requested_loan, 0) ELSE 0 END) AS nonemas,
@@ -1792,7 +1809,7 @@ func DashboardMetricsHandler(c *gin.Context) {
 		var lmCifRes struct{ TotalBaris int }
 		_ = config.DBPostgres.Table("gadai.transactions t").
 			Select("COUNT(t.doc_no) AS total_baris").
-			Where("t.loan_status = 'ACTIVE' AND t.application_status IN ('NEW') AND t.sales_employee_id IN ? AND COALESCE(t.submission_date, t.created_at) BETWEEN ? AND ?", validNumericIDs, lastTgl1Str, lastTgl2Str).
+			Where("t.loan_status IN ('ACTIVE', 'REDEEM', 'EXTEND') AND t.application_status IN ('NEW') AND t.sales_employee_id IN ? AND COALESCE(t.submission_date, t.created_at) BETWEEN ? AND ?", validNumericIDs, lastTgl1Str, lastTgl2Str).
 			Scan(&lmCifRes).Error
 		lastMonthCif = lmCifRes.TotalBaris
 	}

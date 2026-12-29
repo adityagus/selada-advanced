@@ -76,12 +76,15 @@
           </div>
           <div class="sales-percent flex flex-col justify-around">
             <div class="w-16 text-right font-semibold text-xs text-red-500 flex items-center justify-end gap-0.5 whitespace-nowrap">
+              <AppIcon name="arrow-up" class="w-4 h-4 transition-transform duration-300 rotate-180"  />
               {{ calcDrop(stats.prospect, stats.leads) }}
             </div>
             <div class="w-16 text-right font-semibold text-xs text-amber-500 flex items-center justify-end gap-0.5 whitespace-nowrap">
+              <AppIcon name="arrow-up" class="w-4 h-4 transition-transform duration-300 rotate-180" />         
               {{ calcDrop(stats.hotprospect, stats.prospect) }}
             </div>
             <div class="w-16 text-right font-semibold text-xs text-green-500 flex items-center justify-end gap-0.5 whitespace-nowrap">
+              <AppIcon name="arrow-up" class="w-4 h-4 transition-transform duration-300 rotate-180" />
               {{ calcDrop(stats.sbg, stats.hotprospect) }}
             </div>
           </div>
@@ -146,12 +149,15 @@
           </div>
           <div class="sales-percent flex flex-col justify-around">
             <div class="w-16 text-right font-semibold text-xs text-red-500 flex items-center justify-end gap-0.5 whitespace-nowrap">
+              <AppIcon name="arrow-up" class="w-4 h-4 transition-transform duration-300 rotate-180" />
               {{ calcDrop(monthlyFunnel.prospect, monthlyFunnel.leads) }}
             </div>
             <div class="w-16 text-right font-semibold text-xs text-amber-500 flex items-center justify-end gap-0.5 whitespace-nowrap">
+              <AppIcon name="arrow-up" class="w-4 h-4 transition-transform duration-300 rotate-180" />
               {{ calcDrop(monthlyFunnel.hotprospect, monthlyFunnel.prospect) }}
             </div>
             <div class="w-16 text-right font-semibold text-xs text-green-500 flex items-center justify-end gap-0.5 whitespace-nowrap">
+              <AppIcon name="arrow-up" class="w-4 h-4 transition-transform duration-300 rotate-180" />
               {{ calcDrop(monthlyFunnel.sbg, monthlyFunnel.hotprospect) }}
             </div>
           </div>

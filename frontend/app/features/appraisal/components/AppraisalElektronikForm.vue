@@ -30,14 +30,16 @@
               type="text"
               v-model="elekDetailName"
               readonly
-              placeholder="Pilih nama barang"
-              class="flex-1 px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 cursor-pointer focus:outline-none"
+              :disabled="!elekJenisBarang"
+              :placeholder="elekJenisBarang ? 'Pilih nama barang' : 'Pilih jenis barang dulu'"
+              class="flex-1 px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 cursor-pointer focus:outline-none disabled:bg-slate-100 dark:disabled:bg-slate-800/70 disabled:text-slate-400 disabled:cursor-not-allowed"
               @click="openElekSearchModal"
             />
             <button
               type="button"
+              :disabled="!elekJenisBarang"
               @click="openElekSearchModal"
-              class="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium transition-all cursor-pointer"
+              class="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-slate-100 dark:disabled:hover:bg-slate-800"
             >
               <AppIcon name="search" class="w-4 h-4 text-slate-600 dark:text-slate-300" />
             </button>
@@ -49,9 +51,10 @@
           <select
             v-model="elekWilayah"
             @change="loadElekNilaiTaksir"
-            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all"
+            :disabled="!elekDetailId"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20 transition-all disabled:bg-slate-100 dark:disabled:bg-slate-800/70 disabled:text-slate-400 disabled:cursor-not-allowed"
           >
-            <option value="">- Pilih Wilayah -</option>
+            <option value="">{{ elekDetailId ? '- Pilih Wilayah -' : '- Pilih Nama Barang Dulu -' }}</option>
             <option
               v-for="w in elekWilayahList"
               :key="w.region_id"
@@ -331,6 +334,7 @@ const onElekJenisChange = () => {
 }
 
 const openElekSearchModal = () => {
+  if (!elekJenisBarang.value) return
   showElekSearchModal.value = true
   if (elekSearchResult.value.length === 0) {
     searchElekItems()
@@ -615,6 +619,8 @@ const emitOutput = () => {
 }
 
 const reset = () => {
+  elekJenisBarang.value = ''
+  elekSearchQuery.value = ''
   onElekJenisChange()
 }
 

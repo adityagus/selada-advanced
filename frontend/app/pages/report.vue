@@ -184,6 +184,7 @@
               <div class="flex justify-between text-slate-700 dark:text-slate-300"><span>Prospek Berminat:</span> <strong class="font-semibold text-blue-600 dark:text-sky-400">{{ getStatusCount('Prospect') }}</strong></div>
               <div class="flex justify-between text-slate-700 dark:text-slate-300"><span>Hot Prospect:</span> <strong class="font-semibold text-rose-600 dark:text-rose-400">{{ getStatusCount('Hot Prospect') }}</strong></div>
               <div class="flex justify-between text-slate-700 dark:text-slate-300"><span>SBG Deal (Pencairan):</span> <strong class="font-semibold text-emerald-600 dark:text-emerald-400">{{ getStatusCount('SBG') }}</strong></div>
+              <div class="flex justify-between text-slate-700 dark:text-slate-300"><span>Pelunasan:</span> <strong class="font-semibold text-indigo-600 dark:text-indigo-400">{{ getStatusCount('Pelunasan') }}</strong></div>
             </div>
           </div>
         </div>
@@ -367,7 +368,7 @@ import { useAlert } from '~/composables/useAlert'
 import { useSoaOptions } from '~/composables/useSoaOptions'
 import { parseSoaText, parseAktifitasText, parseJenisAplikasiText } from '~/utils/soa'
 import { getStatusBadgeClass } from '~/utils/statusBadge'
-import { USE_NEW_SOA_AKTIFITAS_CONFIG } from '~/utils/security'
+import { USE_NEW_SOA_AKTIFITAS_CONFIG, isSecurityStopTujuan } from '~/utils/security'
 import { getFotoBarang } from '~/utils/imageStorage'
 
 const { isSecurity } = useUserRole()
@@ -446,12 +447,14 @@ const applyFilter = async () => {
   if (rawList) {
     const list = rawList.map((row: any) => {
       const { details, source, aktivitas, jenis_aplikasi } = resolveInquirySourceFields(row)
+      const isPelunasan = isSecurityStopTujuan(row.tujuan)
       return {
         ...row,
         id_customer: row.id_customer || row.id_rencana,
         nama: row.nama || row.nm_customer || row.name || 'Customer',
         hp: row.hp || row.phone || row.no_hp || '-',
-        status: row.nama_hslaktiv || row.status || 'Leads',
+        status: isPelunasan ? 'Pelunasan' : (row.nama_hslaktiv || row.status || 'Leads'),
+        is_pelunasan: isPelunasan,
         source,
         foto: row.url_img || row.foto || row.gambar || '',
         ...details,
@@ -466,7 +469,10 @@ const applyFilter = async () => {
       if (!row.tgl_rencana) return false
       const d = new Date(row.tgl_rencana)
       const matchDate = (d.getMonth() + 1 === inputMonth.value && d.getFullYear() === inputYear.value)
-      const matchStatus = inputStatus.value === 'all' || (row.status || '').toLowerCase() === inputStatus.value.toLowerCase()
+      const matchStatus =
+        inputStatus.value === 'all' ||
+        (row.status || '').toLowerCase() === inputStatus.value.toLowerCase() ||
+        row.is_pelunasan
       return matchDate && matchStatus
     })
 

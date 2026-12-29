@@ -669,6 +669,7 @@ const fetchInquiries = async () => {
         status_filter: statusParam,
         search: searchQuery.value || '',
         exclude_sbg: selectedStatus.value !== 'SBG' ? 'true' : 'false',
+        exclude_pelunasan: 'true',
         ...(sourceKeys ? { source_keys: sourceKeys } : {}),
         start: (currentPage.value - 1) * pageSize.value,
         length: pageSize.value
@@ -706,14 +707,20 @@ const fetchInquiries = async () => {
         }
       })
 
+      const filteredOutPelunasan = list.filter((i: any) => isSecurityStopTujuan(i.tujuan)).length
+      if (filteredOutPelunasan > 0) {
+        list = list.filter((i: any) => !isSecurityStopTujuan(i.tujuan))
+        totalInquiries.value = Math.max(0, totalInquiries.value - filteredOutPelunasan)
+      }
+
       inquiries.value = list
 
       // Recalculate summary metrics if summaryCounts are 0
       if (summaryCounts.leads === 0 && summaryCounts.prospect === 0 && summaryCounts.hotProspect === 0) {
-        summaryCounts.leads = rawList.filter((i: any) => Number(i.id_hslaktiv) === 1 || (i.nama_hslaktiv || '').toLowerCase().includes('lead')).length
-        summaryCounts.prospect = rawList.filter((i: any) => Number(i.id_hslaktiv) === 2 || (i.nama_hslaktiv || '').toLowerCase() === 'prospect').length
-        summaryCounts.hotProspect = rawList.filter((i: any) => Number(i.id_hslaktiv) === 3 || (i.nama_hslaktiv || '').toLowerCase().includes('hot')).length
-        summaryCounts.sbg = rawList.filter((i: any) => Number(i.id_hslaktiv) === 7 || (i.nama_hslaktiv || '').toLowerCase().includes('sbg')).length
+        summaryCounts.leads = list.filter((i: any) => Number(i.id_hslaktiv) === 1 || (i.nama_hslaktiv || '').toLowerCase().includes('lead')).length
+        summaryCounts.prospect = list.filter((i: any) => Number(i.id_hslaktiv) === 2 || (i.nama_hslaktiv || '').toLowerCase() === 'prospect').length
+        summaryCounts.hotProspect = list.filter((i: any) => Number(i.id_hslaktiv) === 3 || (i.nama_hslaktiv || '').toLowerCase().includes('hot')).length
+        summaryCounts.sbg = list.filter((i: any) => Number(i.id_hslaktiv) === 7 || (i.nama_hslaktiv || '').toLowerCase().includes('sbg')).length
       }
     } else {
       inquiries.value = []
