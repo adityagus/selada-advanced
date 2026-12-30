@@ -36,6 +36,6 @@ func (r *repository) SearchVillage(ctx context.Context, query string) ([]Village
 		dbQuery = dbQuery.Where("v.village_name ILIKE ? OR d.district_name ILIKE ? OR c.city_name ILIKE ?", searchTerm, searchTerm, searchTerm)
 	}
 
-	err := dbQuery.Order("v.village_name ASC").Limit(20).Scan(&results).Error
+	err := dbQuery.Order("v.village_name ASC, c.city_name ASC, d.district_name ASC").Limit(100).Scan(&results).Error
 	return results, err
 }
