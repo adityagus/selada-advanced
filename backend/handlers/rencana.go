@@ -1748,7 +1748,7 @@ func DashboardMetricsHandler(c *gin.Context) {
 
 		_ = config.DBPostgres.Table("gadai.transactions t").
 			Select(`
-				COUNT(CASE WHEN t.loan_status = 'ACTIVE' AND t.application_status IN ('NEW') THEN t.doc_no END) AS newcif,
+				COUNT(CASE WHEN t.loan_status IN ('ACTIVE', 'REDEEM', 'EXTEND') AND t.application_status IN ('NEW') THEN t.doc_no END) AS newcif,
 				SUM(CASE WHEN (o.product_id = 1 OR o.product_id IS NULL OR o.product_id NOT IN (2, 3)) AND t.application_status IN ('NEW', 'ADO', 'REO') AND t.loan_status IN ('ACTIVE', 'REDEEM', 'LUNAS', 'EXTEND') THEN COALESCE(t.requested_loan, 0) ELSE 0 END) AS emas,
 				SUM(CASE WHEN (o.product_id = 1 OR o.product_id IS NULL OR o.product_id NOT IN (2, 3)) AND t.application_status IN ('NEW', 'ADO', 'REO') AND t.loan_status IN ('ACTIVE', 'REDEEM', 'LUNAS', 'EXTEND') THEN COALESCE(t.admin_cost_amount, 0) ELSE 0 END) AS biaya_admin_emas,
 				SUM(CASE WHEN o.product_id IN (2, 3) AND t.application_status IN ('NEW', 'ADO', 'REO') AND t.loan_status IN ('ACTIVE', 'REDEEM', 'LUNAS', 'EXTEND') THEN COALESCE(t.requested_loan, 0) ELSE 0 END) AS nonemas,
