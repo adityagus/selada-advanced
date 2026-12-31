@@ -154,22 +154,22 @@ func InquiryCountsHandler(c *gin.Context) {
 
 // InquiryItem represents inquiry record in Datatables response
 type InquiryItem struct {
-	IDRencana    int    `json:"id_rencana" gorm:"column:id_rencana"`
-	IDCustomer   int    `json:"id_customer" gorm:"column:id_customer"`
-	Nama         string `json:"nama" gorm:"column:nama"`
-	Hp           string `json:"hp" gorm:"column:hp"`
-	Alamat       string `json:"alamat" gorm:"column:alamat"`
-	Rt           string `json:"rt" gorm:"column:rt"`
-	Rw           string `json:"rw" gorm:"column:rw"`
-	Kelurahan    string `json:"kelurahan" gorm:"column:kelurahan"`
-	Kecamatan    string `json:"kecamatan" gorm:"column:kecamatan"`
-	Kota         string `json:"kota" gorm:"column:kota"`
-	TglRencana   string `json:"tgl_rencana" gorm:"column:tgl_rencana"`
-	NamaHslaktiv string `json:"nama_hslaktiv" gorm:"column:nama_hslaktiv"`
-	IDHslaktiv   int    `json:"id_hslaktiv" gorm:"column:id_hslaktiv"`
-	KetRencana   string `json:"ket_rencana" gorm:"column:ket_rencana"`
-	IDRencanaDet int    `json:"id_rencana_det" gorm:"column:id_rencana_det"`
-	KetAktivitas string `json:"ket_aktivitas" gorm:"column:ket_aktivitas"`
+	IDRencana      int    `json:"id_rencana" gorm:"column:id_rencana"`
+	IDCustomer     int    `json:"id_customer" gorm:"column:id_customer"`
+	Nama           string `json:"nama" gorm:"column:nama"`
+	Hp             string `json:"hp" gorm:"column:hp"`
+	Alamat         string `json:"alamat" gorm:"column:alamat"`
+	Rt             string `json:"rt" gorm:"column:rt"`
+	Rw             string `json:"rw" gorm:"column:rw"`
+	Kelurahan      string `json:"kelurahan" gorm:"column:kelurahan"`
+	Kecamatan      string `json:"kecamatan" gorm:"column:kecamatan"`
+	Kota           string `json:"kota" gorm:"column:kota"`
+	TglRencana     string `json:"tgl_rencana" gorm:"column:tgl_rencana"`
+	NamaHslaktiv   string `json:"nama_hslaktiv" gorm:"column:nama_hslaktiv"`
+	IDHslaktiv     int    `json:"id_hslaktiv" gorm:"column:id_hslaktiv"`
+	KetRencana     string `json:"ket_rencana" gorm:"column:ket_rencana"`
+	IDRencanaDet   int    `json:"id_rencana_det" gorm:"column:id_rencana_det"`
+	KetAktivitas   string `json:"ket_aktivitas" gorm:"column:ket_aktivitas"`
 	Aktivitas      string `json:"aktivitas" gorm:"column:aktivitas"`
 	Jenis          string `json:"jenis" gorm:"column:jenis"`
 	Tujuan         string `json:"tujuan" gorm:"column:tujuan"`
@@ -177,10 +177,10 @@ type InquiryItem struct {
 	AssignedSales  string `json:"assigned_sales" gorm:"column:assigned_sales"`
 	IsLocked       bool   `json:"is_locked" gorm:"column:is_locked"`
 	IDSumbercust   string `json:"id_sumbercust" gorm:"column:id_sumbercust"`
-	UrlImg       string `json:"url_img" gorm:"column:url_img"`
-	NameImg      string `json:"name_img" gorm:"column:name_img"`
-	SelisihHari  int    `json:"selisih_hari" gorm:"column:selisih_hari"`
-	NoDO         string `json:"no_do" gorm:"column:no_do"`
+	UrlImg         string `json:"url_img" gorm:"column:url_img"`
+	NameImg        string `json:"name_img" gorm:"column:name_img"`
+	SelisihHari    int    `json:"selisih_hari" gorm:"column:selisih_hari"`
+	NoDO           string `json:"no_do" gorm:"column:no_do"`
 }
 
 // InquiryListRequest represents Datatables query parameters
@@ -1628,7 +1628,7 @@ func DashboardMetricsHandler(c *gin.Context) {
 	tgl2 := time.Date(now.Year(), now.Month()+1, 0, 23, 59, 59, 0, now.Location())
 	daysInMonth := tgl2.Day()
 
-	lastMonth := now.AddDate(0, -1, 0)
+	lastMonth := tgl1.AddDate(0, -1, 0)
 	lastTgl1 := time.Date(lastMonth.Year(), lastMonth.Month(), 1, 0, 0, 0, 0, now.Location())
 	lastTgl2 := time.Date(lastMonth.Year(), lastMonth.Month()+1, 0, 23, 59, 59, 0, now.Location())
 
@@ -1778,7 +1778,7 @@ func DashboardMetricsHandler(c *gin.Context) {
 		var lmCifRes struct{ TotalBaris int }
 		_ = config.DBPostgres.Table("gadai.transactions t").
 			Select("COUNT(t.doc_no) AS total_baris").
-			Where("t.loan_status = 'ACTIVE' AND t.application_status IN ('NEW') AND t.sales_employee_id IN ? AND COALESCE(t.submission_date, t.created_at) BETWEEN ? AND ?", validNumericIDs, lastTgl1Str, lastTgl2Str).
+			Where("t.loan_status IN ('ACTIVE', 'REDEEM', 'EXTEND') AND t.application_status IN ('NEW') AND t.sales_employee_id IN ? AND COALESCE(t.submission_date, t.created_at) BETWEEN ? AND ?", validNumericIDs, lastTgl1Str, lastTgl2Str).
 			Scan(&lmCifRes).Error
 		lastMonthCif = lmCifRes.TotalBaris
 	}
