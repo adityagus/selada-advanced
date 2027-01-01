@@ -591,7 +591,7 @@ const canEditProgress = (item: any) => {
     if (item.is_locked) return false
     return true
   }
-  return Number(item.id_hslaktiv) !== 3
+  return Number(item.id_hslaktiv) !== 7
 }
 
 const dynamicSoaList = ref<any[]>([])

@@ -641,6 +641,38 @@ func InputRencanaHandler(c *gin.Context) {
 		idCustomer = newCust.IDCustomer
 	}
 
+	// When an inquiry is already at Hot Prospect (id_hslaktiv == 3) and not transitioning to SBG (7),
+	// lock all fields except customer name so sales can align the name with SBG without altering other data.
+	if targetIDRencana > 0 && hslAktiv != 7 {
+		var currentDet models.RencanaDet
+		if err := tx.Table("inquiry.tb_rencana_det").
+			Where("id_rencana = ? AND COALESCE(status, 1) <> 0", targetIDRencana).
+			Order("id_rencana_det DESC").
+			First(&currentDet).Error; err == nil && currentDet.IDHslaktiv == 3 {
+			if cleanNama := strings.TrimSpace(req.Nama); cleanNama != "" && idCustomer > 0 {
+				if err := tx.Model(&models.Customer{}).Where("id_customer = ?", idCustomer).Update("nama", cleanNama).Error; err != nil {
+					log.Printf("Gagal memperbarui nama customer %d: %v", idCustomer, err)
+					tx.Rollback()
+					c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui nama customer"})
+					return
+				}
+			}
+			if err := tx.Commit().Error; err != nil {
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menyimpan transaksi"})
+				return
+			}
+			c.JSON(http.StatusOK, gin.H{
+				"message":      "Nama customer berhasil diperbarui",
+				"id_rencana":   targetIDRencana,
+				"id_customer":  idCustomer,
+				"ro_status":    ro,
+				"final_status": currentDet.IDHslaktiv,
+				"skipped_det":  true,
+			})
+			return
+		}
+	}
+
 	cleanAlamat := strings.TrimSpace(req.Alamat)
 	if idCustomer > 0 {
 		kotaCode := strings.TrimSpace(req.KdKota)
@@ -1499,7 +1531,7 @@ func fetchActiveSalesList() []SalesInfo {
 		query := config.DBMysqlPos.Table("tbl_user u").
 			Select("u.username, u.nama, u.id_jabatan, COALESCE(j.nm_jabatan, 'Sales') AS nm_jabatan").
 			Joins("LEFT JOIN mst_jabatan j ON j.id_jabatan = u.id_jabatan").
-			Where("u.id_jabatan IN (6, 17, 29)")
+			Where("u.id_jabatan IN (6, 17, 29) AND u.void = 1")
 
 		_ = query.Scan(&posRows).Error
 	}

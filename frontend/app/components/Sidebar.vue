@@ -107,6 +107,18 @@
           </NuxtLink>
         </div>
       </div>
+
+      <!-- Panduan Sistem -->
+      <NuxtLink
+        to="/panduan"
+        class="sidebar-nav-item"
+        :class="{ 'active': route.path === '/panduan' }"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <AppIcon name="info" class="w-5 h-5 flex-shrink-0" :class="route.path === '/panduan' ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'" />
+          <span v-show="isExpanded" class="font-medium text-sm truncate">Panduan</span>
+        </div>
+      </NuxtLink>
     </nav>
 
     <!-- Sidebar User Footer -->
