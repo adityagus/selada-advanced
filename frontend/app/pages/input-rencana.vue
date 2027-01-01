@@ -266,7 +266,17 @@
         </div>
 
         <div
-          v-if="isSecurity && customerInfo.isLocked"
+          v-if="isHotProspectNameOnly"
+          class="p-3.5 bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/30 rounded-xl text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2"
+        >
+          <AppIcon name="lock" class="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+          <span>
+            Status sudah <strong>Hot Prospect</strong>. Hanya <strong>Nama Customer</strong> yang dapat diubah untuk menyesuaikan dengan data SBG.
+          </span>
+        </div>
+
+        <div
+          v-else-if="isSecurity && customerInfo.isLocked"
           class="p-3.5 bg-emerald-50/80 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 rounded-xl text-xs text-emerald-900 dark:text-emerald-200 flex items-center gap-2"
         >
           <AppIcon name="lock" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
@@ -305,6 +315,7 @@
             </p>
           </div>
 
+          <fieldset :disabled="isHotProspectNameOnly" class="space-y-4 disabled:opacity-60" :class="{ 'pointer-events-none select-none': isHotProspectNameOnly }">
           <div>
             <label
               class="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1"
@@ -338,8 +349,10 @@
               {{ fieldErrors.alamat }}
             </p>
           </div>
+          </fieldset>
         </div>
 
+        <fieldset :disabled="isHotProspectNameOnly" class="space-y-4 disabled:opacity-60" :class="{ 'pointer-events-none select-none': isHotProspectNameOnly }">
         <div v-if="isSecurity" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
           <div>
             <label
@@ -492,7 +505,9 @@
             </p>
           </div>
         </div>
+        </fieldset>
 
+        <fieldset :disabled="isHotProspectNameOnly" class="disabled:opacity-60" :class="{ 'pointer-events-none select-none': isHotProspectNameOnly }">
         <div v-if="!isSecurity" class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label
@@ -521,9 +536,26 @@
             />
           </div>
         </div>
+        </fieldset>
 
         <div
-          v-if="!(isSecurity && customerInfo.isLocked)"
+          v-if="isHotProspectNameOnly"
+          class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800"
+        >
+          <button
+            @click="saveHotProspectNameOnly"
+            type="button"
+            class="min-h-[44px] px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer transition-all"
+            :disabled="isSubmitting"
+          >
+            <AppIcon name="loader" v-if="isSubmitting" class="w-3.5 h-3.5 animate-spin" />
+            <AppIcon v-else name="check" class="w-4 h-4" />
+            <span>Simpan Nama</span>
+          </button>
+        </div>
+
+        <div
+          v-else-if="!(isSecurity && customerInfo.isLocked)"
           class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-100"
         >
           <div class="flex flex-wrap items-center gap-2">
@@ -619,7 +651,18 @@
           >
         </div>
 
+        <div
+          v-if="isHotProspectNameOnly"
+          class="p-3.5 bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/30 rounded-xl text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2"
+        >
+          <AppIcon name="lock" class="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+          <span>
+            Status sudah <strong>Hot Prospect</strong>. Data alamat dan konsultasi dikunci; ubah <strong>Nama Customer</strong> pada tab Leads atau Hot Prospek.
+          </span>
+        </div>
+
         <!-- Alamat Form -->
+        <fieldset :disabled="isHotProspectNameOnly" class="space-y-5 disabled:opacity-60" :class="{ 'pointer-events-none select-none': isHotProspectNameOnly }">
         <div class="space-y-4">
           <div>
             <label
@@ -797,7 +840,7 @@
             <span>Kembali</span>
           </button>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div v-if="!isHotProspectNameOnly" class="flex flex-wrap items-center gap-2">
             <!-- Save progress and redirect to Inquiry page -->
             <button
               @click="submitWithStatus('Prospect', false, true)"
@@ -834,6 +877,7 @@
             </button>
           </div>
         </div>
+        </fieldset>
       </div>
 
       <!-- PANEL 3: HOT PROSPEK (Detail Transaksi, Produk & Barang Jaminan) -->
@@ -870,6 +914,47 @@
           >
         </div>
 
+        <div
+          v-if="isHotProspectNameOnly"
+          class="p-4 bg-amber-50/90 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 rounded-xl space-y-3"
+        >
+          <div class="flex items-start gap-2 text-xs text-amber-900 dark:text-amber-200">
+            <AppIcon name="lock" class="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+            <span>
+              Status data sudah <strong>Hot Prospect</strong>. Field produk dan barang jaminan dikunci — Anda hanya dapat mengubah <strong>Nama Customer</strong> agar sesuai dengan nama pada SBG.
+            </span>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+              Nama Customer <span class="text-rose-500">*</span>
+            </label>
+            <input
+              v-model="customerInfo.nama"
+              @input="fieldErrors.nama = ''"
+              type="text"
+              placeholder="Masukkan nama customer sesuai SBG..."
+              class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-500/20"
+              :class="{ '!border-rose-500 ring-2 ring-rose-200 dark:ring-rose-500/20': Boolean(fieldErrors.nama) }"
+            />
+            <p v-if="fieldErrors.nama" class="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
+              {{ fieldErrors.nama }}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button
+              @click="saveHotProspectNameOnly"
+              type="button"
+              class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer transition-all"
+              :disabled="isSubmitting"
+            >
+              <AppIcon name="loader" v-if="isSubmitting" class="w-3.5 h-3.5 animate-spin" />
+              <AppIcon v-else name="check" class="w-4 h-4" />
+              <span>Simpan Nama</span>
+            </button>
+          </div>
+        </div>
+
+        <fieldset :disabled="isHotProspectNameOnly" class="space-y-6 disabled:opacity-60" :class="{ 'pointer-events-none select-none': isHotProspectNameOnly }">
         <!-- 1. Pilihan Kartu Jenis Gadai (Gadai vs Cicilan) -->
         <div class="space-y-2">
           <label
@@ -1248,7 +1333,7 @@
             <span>Kembali</span>
           </button>
 
-          <div class="flex items-center gap-2">
+          <div v-if="!isHotProspectNameOnly" class="flex items-center gap-2">
             <button
               @click="promptSubmitHotProspect"
               type="button"
@@ -1265,6 +1350,7 @@
             </button>
           </div>
         </div>
+        </fieldset>
       </div>
 
       <!-- PANEL 4: SBG / DEAL (FORM REALISASI AKAD & TRANSAKSI) -->
@@ -1922,6 +2008,13 @@ const fetchCustomerHistory = async (targetId: string | number) => {
 // Wizard Tab & Status Control
 const activeTab = ref<string>("Leads");
 const dbStatus = ref<string>("Leads");
+const dbIdHslaktiv = ref<number>(0);
+const isHotProspectNameOnly = computed(
+  () =>
+    !isSecurity.value &&
+    (Number(dbIdHslaktiv.value) === 3 ||
+      dbStatus.value.toLowerCase() === "hot prospect"),
+);
 
 const customerInfo = reactive({
   id_customer: 0,
@@ -2561,6 +2654,7 @@ watch(
 
       const statusFromDb = found.nama_hslaktiv || found.status || "Leads";
       dbStatus.value = statusFromDb;
+      dbIdHslaktiv.value = Number(found.id_hslaktiv || 0);
       if (isInitialLoad) {
         form.newStatus = statusFromDb;
       }
@@ -2652,6 +2746,44 @@ const statusMap: Record<string, number> = {
 };
 
 const queryClient = useQueryClient();
+
+const saveHotProspectNameOnly = () => {
+  stepWarning.value = "";
+  const cleanNama = (customerInfo.nama || "").trim();
+  if (!cleanNama) {
+    fieldErrors.nama = "Nama Customer wajib diisi.";
+    return;
+  }
+  const payload: any = {
+    id_rencana: idRencana.value ? Number(idRencana.value) : undefined,
+    cust: "Lama",
+    custlama:
+      customerInfo.id_customer ||
+      (idRencana.value ? Number(idRencana.value) : 0),
+    nm: cleanNama,
+    hp: String(customerInfo.hp || ""),
+    hslaktiv: 3,
+    katcust: customerInfo.katcust || "1",
+  };
+  inputRencanaMutate(payload, {
+    onSuccess: () => {
+      customerInfo.nama = cleanNama;
+      queryClient.invalidateQueries({ queryKey: ["inquiries"] });
+      queryClient.invalidateQueries({ queryKey: ["inquiry-detail"] });
+      showAlert(
+        "Nama customer berhasil diperbarui. Silakan lanjut klik Submit SBG.",
+        "success",
+      );
+      router.push("/inquiry");
+    },
+    onError: (err: any) => {
+      showAlert(
+        err?.message || "Gagal memperbarui nama customer.",
+        "danger",
+      );
+    },
+  });
+};
 
 const submitAndLockToSbg = async () => {
   stepWarning.value = "";

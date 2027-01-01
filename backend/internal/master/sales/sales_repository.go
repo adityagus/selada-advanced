@@ -118,7 +118,7 @@ func (r *repository) GetActiveSales(ctx context.Context) ([]SalesUser, error) {
 	query := r.dbPOS.WithContext(ctx).Table("tbl_user u").
 		Select("u.username, u.nama, u.id_jabatan, COALESCE(j.nm_jabatan, 'Sales') AS nm_jabatan").
 		Joins("LEFT JOIN mst_jabatan j ON j.id_jabatan = u.id_jabatan").
-		Where("u.id_jabatan IN (6, 17, 29)")
+		Where("u.id_jabatan IN (6, 17, 29) AND u.void = 1")
 
 	_ = query.Scan(&posRows).Error
 
