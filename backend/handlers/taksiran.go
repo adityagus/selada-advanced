@@ -794,22 +794,26 @@ func GetElectronicScoringHandler(c *gin.Context) {
 			if strings.ToLower(sec.SectionType) == "reject" {
 				type RejectOpt struct {
 					OptionID     int    `gorm:"column:option_id"`
+					OptionCode   string `gorm:"column:option_code"`
 					OptionName   string `gorm:"column:option_name"`
 					DisplayOrder int    `gorm:"column:display_order"`
 				}
 				var rejectOpts []RejectOpt
 				_ = config.DBPostgres.Table("product.collateral_scoring_options").
-					Select("id AS option_id, option_name, display_order").
+					Select("id AS option_id, option_code, option_name, display_order").
 					Where("section_id = ? AND is_active = ?", sec.SectionID, true).
 					Order("display_order ASC, id ASC").
 					Scan(&rejectOpts).Error
 
 				for _, ro := range rejectOpts {
+					isReject := !strings.EqualFold(strings.TrimSpace(ro.OptionName), "NORMAL") &&
+						!strings.EqualFold(strings.TrimSpace(ro.OptionCode), "NORMAL")
 					finalOptions = append(finalOptions, gin.H{
 						"option_id":     ro.OptionID,
 						"option_name":   ro.OptionName,
 						"display_order": ro.DisplayOrder,
 						"selected":      nil,
+						"is_reject":     isReject,
 					})
 				}
 			} else {
